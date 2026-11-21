@@ -26,9 +26,9 @@ export const Welcome: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50/50 p-6">
-      <Card className="w-full max-w-xl shadow-xl border-slate-200">
-        <CardHeader className="text-center space-y-3 pb-6 border-b border-slate-100">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50/50 p-6 capitlize">
+      <Card className="w-full max-w-xl">
+        <CardHeader className="text-center space-y-3 pb-6">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-600 shadow-inner">
             <UserCheck className="h-7 w-7" />
           </div>

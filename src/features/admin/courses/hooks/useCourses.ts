@@ -55,18 +55,18 @@ export function useCourses() {
     setExpandedChapters((p) => ({ ...p, [id]: !p[id] }));
 
   const handleBuyFullCourse = (course: ICourse) => {
-    console.log('Buy Full Course:', {
-      courseId: course._id,
-      amount: course.discountPrice || course.price,
-    });
+    // console.log('Buy Full Course:', {
+    //   courseId: course._id,
+    //   amount: course.discountPrice || course.price,
+    // });
   };
 
   const handleBuyTopic = (course: ICourse, topic: ITopic) => {
-    console.log('Buy Topic:', {
-      courseId: course._id,
-      topicId: topic._id,
-      amount: topic.discountPrice || topic.price,
-    });
+    // console.log('Buy Topic:', {
+    //   courseId: course._id,
+    //   topicId: topic._id,
+    //   amount: topic.discountPrice || topic.price,
+    // });
   };
 
   return {

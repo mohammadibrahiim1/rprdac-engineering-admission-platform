@@ -32,7 +32,7 @@ import { toast } from "sonner";
 const AllTeachers = () => {
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [setIsExporting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [activeTab] = useState("summary");
 
   const [filters, setFilters] = useState({
@@ -114,7 +114,7 @@ const AllTeachers = () => {
 
   const clearFilters = () => {
     setFilters({
-      batch: "",
+      batch: [],
       status: "",
       paymentStatus: "",
       year: "",

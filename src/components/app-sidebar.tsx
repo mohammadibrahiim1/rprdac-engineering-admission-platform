@@ -404,27 +404,6 @@ export function AppSidebar({
         {isExpanded && (
           <div className="mt-4">
             <DropdownMenu>
-              <MotionDropdownTrigger
-                type="button"
-                whileTap={{ scale: 0.99 }}
-                className="flex w-full items-center justify-between rounded-[14px] border border-white/25 bg-white/14 px-3 py-2.5 text-left text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white/22 text-[14px] font-bold text-white">
-                    {workspaceInitial}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-semibold leading-snug text-white">
-                      {selectedWorkspace}
-                    </p>
-                    <p className="truncate text-[11px] font-normal leading-tight text-white/75">
-                      {isAdmin ? "Administrator" : user.role}
-                    </p>
-                  </div>
-                </div>
-                <ChevronDown className="h-4 w-4 shrink-0 text-white/85" />
-              </MotionDropdownTrigger>
-
               <DropdownMenuContent
                 align="start"
                 className="w-56 rounded-xl border-slate-200/90 bg-white p-1 text-slate-800 shadow-lg"
@@ -467,7 +446,7 @@ export function AppSidebar({
 
       {/* ========== HELP CARD + USER FOOTER ========== */}
       <SidebarFooter className="gap-3 bg-[#5EB1EE] px-3 pt-2 pb-4">
-         <div className="border-t border-white/15 pt-3">
+        <div className="border-t border-white/15 pt-3">
           <NavUser user={user} />
         </div>
       </SidebarFooter>

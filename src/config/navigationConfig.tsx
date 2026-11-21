@@ -80,7 +80,7 @@ export const APP_ROUTES: Record<string, RouteConfigItem> = {
   EXAM_ALL: {
     key: "ex1",
     panel: "exam",
-    title: "Exam Management",
+    title: "All Exam List",
     path: "/dashboard/exam/all",
     icon: ClipboardList,
   },
@@ -105,41 +105,41 @@ export const APP_ROUTES: Record<string, RouteConfigItem> = {
     path: "/dashboard/exam/results",
     icon: ClipboardList,
   },
-  EXAM_BATCH_RESULTS: {
-    key: "ex5",
-    panel: "exam",
-    title: "Batch Results",
-    path: "/dashboard/exam/batch-results",
-    icon: ClipboardList,
-  },
-  EXAM_MCQ_UPLOAD: {
-    key: "ex6",
-    panel: "exam",
-    title: "MCQ Upload",
-    path: "/dashboard/exam/mcq-upload",
-    icon: ClipboardList,
-  },
-  EXAM_STUDENTS: {
-    key: "ex7",
-    panel: "exam",
-    title: "Student Management",
-    path: "/dashboard/exam/students",
-    icon: ClipboardList,
-  },
-  EXAM_LOOKUP: {
-    key: "ex8",
-    panel: "exam",
-    title: "Student Result Lookup",
-    path: "/dashboard/exam/lookup",
-    icon: ClipboardList,
-  },
-  EXAM_DATA_MGMT: {
-    key: "ex9",
-    panel: "exam",
-    title: "Data Management",
-    path: "/dashboard/exam/data-management",
-    icon: ClipboardList,
-  },
+  // EXAM_BATCH_RESULTS: {
+  //   key: "ex5",
+  //   panel: "exam",
+  //   title: "Batch Results",
+  //   path: "/dashboard/exam/batch-results",
+  //   icon: ClipboardList,
+  // },
+  // EXAM_MCQ_UPLOAD: {
+  //   key: "ex6",
+  //   panel: "exam",
+  //   title: "MCQ Upload",
+  //   path: "/dashboard/exam/mcq-upload",
+  //   icon: ClipboardList,
+  // },
+  // EXAM_STUDENTS: {
+  //   key: "ex7",
+  //   panel: "exam",
+  //   title: "Student Management",
+  //   path: "/dashboard/exam/students",
+  //   icon: ClipboardList,
+  // },
+  // EXAM_LOOKUP: {
+  //   key: "ex8",
+  //   panel: "exam",
+  //   title: "Student Result Lookup",
+  //   path: "/dashboard/exam/lookup",
+  //   icon: ClipboardList,
+  // },
+  // EXAM_DATA_MGMT: {
+  //   key: "ex9",
+  //   panel: "exam",
+  //   title: "Data Management",
+  //   path: "/dashboard/exam/data-management",
+  //   icon: ClipboardList,
+  // },
 
   // Student Panel (s1, s2, s3...)
   STUDENT_ALL: {
@@ -484,31 +484,31 @@ export const sidebarData: SidebarData = {
           url: APP_ROUTES.EXAM_RESULTS.path,
           routeKey: APP_ROUTES.EXAM_RESULTS.key,
         },
-        {
-          title: APP_ROUTES.EXAM_BATCH_RESULTS.title,
-          url: APP_ROUTES.EXAM_BATCH_RESULTS.path,
-          routeKey: APP_ROUTES.EXAM_BATCH_RESULTS.key,
-        },
-        {
-          title: APP_ROUTES.EXAM_MCQ_UPLOAD.title,
-          url: APP_ROUTES.EXAM_MCQ_UPLOAD.path,
-          routeKey: APP_ROUTES.EXAM_MCQ_UPLOAD.key,
-        },
-        {
-          title: APP_ROUTES.EXAM_STUDENTS.title,
-          url: APP_ROUTES.EXAM_STUDENTS.path,
-          routeKey: APP_ROUTES.EXAM_STUDENTS.key,
-        },
-        {
-          title: APP_ROUTES.EXAM_LOOKUP.title,
-          url: APP_ROUTES.EXAM_LOOKUP.path,
-          routeKey: APP_ROUTES.EXAM_LOOKUP.key,
-        },
-        {
-          title: APP_ROUTES.EXAM_DATA_MGMT.title,
-          url: APP_ROUTES.EXAM_DATA_MGMT.path,
-          routeKey: APP_ROUTES.EXAM_DATA_MGMT.key,
-        },
+        // {
+        //   title: APP_ROUTES.EXAM_BATCH_RESULTS.title,
+        //   url: APP_ROUTES.EXAM_BATCH_RESULTS.path,
+        //   routeKey: APP_ROUTES.EXAM_BATCH_RESULTS.key,
+        // },
+        // {
+        //   title: APP_ROUTES.EXAM_MCQ_UPLOAD.title,
+        //   url: APP_ROUTES.EXAM_MCQ_UPLOAD.path,
+        //   routeKey: APP_ROUTES.EXAM_MCQ_UPLOAD.key,
+        // },
+        // {
+        //   title: APP_ROUTES.EXAM_STUDENTS.title,
+        //   url: APP_ROUTES.EXAM_STUDENTS.path,
+        //   routeKey: APP_ROUTES.EXAM_STUDENTS.key,
+        // },
+        // {
+        //   title: APP_ROUTES.EXAM_LOOKUP.title,
+        //   url: APP_ROUTES.EXAM_LOOKUP.path,
+        //   routeKey: APP_ROUTES.EXAM_LOOKUP.key,
+        // },
+        // {
+        //   title: APP_ROUTES.EXAM_DATA_MGMT.title,
+        //   url: APP_ROUTES.EXAM_DATA_MGMT.path,
+        //   routeKey: APP_ROUTES.EXAM_DATA_MGMT.key,
+        // },
       ],
     },
     {

@@ -600,34 +600,37 @@ const AllTeacherClasses = () => {
 
                             {/* status update */}
                             <td className="px-6 py-4">
-                              <button
-                                onClick={() =>
-                                  handleApprove(item?._id, "approve")
-                                }
-                                disabled={
-                                  item.status === "approve" ||
-                                  activeId === item?._id
-                                }
-                                className={`text-[10px] font-bold uppercase tracking-tight text-center rounded btn btn-xs btn-success text-white ${
-                                  item.status === "approve"
-                                    ? "opacity-50 cursor-not-allowed"
-                                    : ""
-                                }`}
-                              >
-                                {activeId === item?._id
-                                  ? "Updating..."
-                                  : "Approve"}
-                              </button>
+                              {(() => {
+                                const isApproved =
+                                  item?.status?.toLowerCase() === "approve" ||
+                                  item?.status?.toLowerCase() === "approved";
+                                const isUpdating = activeId === item?._id;
+                                const isDisabled = isApproved || isUpdating;
+
+                                return (
+                                  <button
+                                    type="button"
+                                    disabled={isDisabled}
+                                    onClick={() =>
+                                      handleApprove(item?._id, "approve")
+                                    }
+                                    className={`rounded px-2.5 py-1 text-[10px] font-bold uppercase tracking-tight text-center transition ${
+                                      isApproved
+                                        ? "cursor-not-allowed border border-slate-200 bg-slate-200 text-slate-500 opacity-75"
+                                        : isUpdating
+                                          ? "cursor-wait border border-green-200 bg-green-100 text-green-700"
+                                          : "cursor-pointer border border-green-600 bg-green-600 text-white hover:bg-green-700"
+                                    }`}
+                                  >
+                                    {isUpdating
+                                      ? "Updating..."
+                                      : isApproved
+                                        ? "Approved"
+                                        : "Approve"}
+                                  </button>
+                                );
+                              })()}
                             </td>
-                            {/* <td className="px-6 py-4">
-                              <div
-                              disabled={item.status === "approve"}
-                              onClick={()=>handleApprove(item?._id)}
-                                className={`text-[10px] font-bold uppercase tracking-tight text-center rounded btn btn-xs btn-success text-white`}
-                              >
-                                {isStatusUpdating ? "Updating..." : "Approve"}
-                              </div>
-                            </td> */}
 
                             {/* Actions */}
                             <td className="px-6 py-4 text-right">

@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import type {
   ExamBatch,
@@ -68,7 +69,7 @@ export function useExamForm(): UseExamFormReturn {
   const isAllSelected =
     batchIds.includes("all") ||
     (batches.length > 0 &&
-      batches.every((batch: ExamBatch) => batchIds.includes(batch._id)));
+      batches.every((batch: ExamBatch) => batchIds.includes(batch?._id)));
 
   const filteredBatches = useMemo(() => {
     const search = examBatchSearch.trim().toLowerCase();
@@ -216,7 +217,6 @@ export function useExamForm(): UseExamFormReturn {
     id: string,
     submissionData: ExamFormValues,
   ) => {
-    // RTK Query দিয়ে এক্সাম আপডেট করার রিয়েল API কল (PATCH মেথড)
     await updateExam({ id, data: submissionData }).unwrap();
   };
 
@@ -257,12 +257,15 @@ export function useExamForm(): UseExamFormReturn {
         if (editingExamId) {
           // এডিট মোড হলে আপডেট API কল হবে
           await updateExamHandler(editingExamId, submissionData);
+          toast.success("exam updated");
         } else {
           await createExamHandler(submissionData);
+          toast.success("exam created");
         }
 
         resetForm();
       } catch (error) {
+        toast.error(error?.data?.message);
       } finally {
         setSaving(false);
       }

@@ -21,15 +21,7 @@ const MainLayoutContent: React.FC = () => {
       <div className="flex min-h-screen min-w-0 flex-1 flex-col md:pl-1">
         {/* Fixed / Sticky Top AppHeader */}
         <header className="sticky top-0 z-30 w-full shrink-0 bg-white">
-          <AppHeader
-            userName="Kim"
-            workspaceName="Grandview"
-            isSidebarOpen={openMobile}
-            onToggleSidebar={toggleSidebar}
-            onSearch={(q) => console.log("Search:", q)}
-            onPeriodChange={(period) => console.log("Period:", period)}
-            onDateRangeChange={(range) => console.log("Date Range:", range)}
-          />
+          <AppHeader />
         </header>
 
         {/* Outlet Area: pt-1 = gap-1 from AppHeader, niche kono gap nei */}

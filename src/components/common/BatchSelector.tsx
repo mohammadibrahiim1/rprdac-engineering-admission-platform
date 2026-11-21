@@ -36,8 +36,6 @@ const BatchSelector = ({
 
   const { data: batchesData } = useGetBatchesQuery(searchTerm);
 
-  console.log("batches", batchesData);
-
   // Debounced search
   useEffect(() => {
     const timeout = window.setTimeout(() => {

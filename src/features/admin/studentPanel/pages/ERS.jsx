@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   GraduationCap,
@@ -18,81 +18,81 @@ import {
   FileText,
   CreditCard,
   Building2,
-} from 'lucide-react';
-import { useSelector } from 'react-redux';
-import useStudentManager from '../hooks/useStudentManager';
-import { StudentBillingContainer } from '../components/Financial/StudentBillingContainer';
-import InfoEditorCard from '../components/Financial/InfoEditorCard';
-import PaymentHistory from '../components/PaymentHistory';
-import { Link } from 'react-router-dom';
+} from "lucide-react";
+import { useSelector } from "react-redux";
+import useStudentManager from "../hooks/useStudentManager";
+import { StudentBillingContainer } from "../components/Financial/StudentBillingContainer";
+import InfoEditorCard from "../components/Financial/InfoEditorCard";
+import PaymentHistory from "../components/PaymentHistory";
+import { Link } from "react-router-dom";
 
 // ─── CONSTANTS ─────────────────────────────────────────────────────
-const SERVER = import.meta.env.VITE_SERVER_BASE_URL || '';
+const SERVER = import.meta.env.VITE_SERVER_BASE_URL || "";
 
 const STATUS_CONFIG = {
   approved: {
     icon: Receipt,
-    color: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-200',
-    dot: 'bg-emerald-500',
-    label: 'Approved',
+    color: "text-emerald-600",
+    bg: "bg-emerald-50",
+    border: "border-emerald-200",
+    dot: "bg-emerald-500",
+    label: "Approved",
   },
   active: {
     icon: Receipt,
-    color: 'text-sky-600',
-    bg: 'bg-sky-50',
-    border: 'border-sky-200',
-    dot: 'bg-sky-500',
-    label: 'Active',
+    color: "text-sky-600",
+    bg: "bg-sky-50",
+    border: "border-sky-200",
+    dot: "bg-sky-500",
+    label: "Active",
   },
   pending: {
     icon: Clock,
-    color: 'text-amber-600',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
-    dot: 'bg-amber-500',
-    label: 'Pending',
+    color: "text-amber-600",
+    bg: "bg-amber-50",
+    border: "border-amber-200",
+    dot: "bg-amber-500",
+    label: "Pending",
   },
   draft: {
     icon: Receipt,
-    color: 'text-gray-500',
-    bg: 'bg-gray-50',
-    border: 'border-gray-200',
-    dot: 'bg-gray-400',
-    label: 'Draft',
+    color: "text-gray-500",
+    bg: "bg-gray-50",
+    border: "border-gray-200",
+    dot: "bg-gray-400",
+    label: "Draft",
   },
   rejected: {
     icon: XCircle,
-    color: 'text-red-600',
-    bg: 'bg-red-50',
-    border: 'border-red-200',
-    dot: 'bg-red-500',
-    label: 'Rejected',
+    color: "text-red-600",
+    bg: "bg-red-50",
+    border: "border-red-200",
+    dot: "bg-red-500",
+    label: "Rejected",
   },
   dropped: {
     icon: XCircle,
-    color: 'text-orange-600',
-    bg: 'bg-orange-50',
-    border: 'border-orange-200',
-    dot: 'bg-orange-500',
-    label: 'Dropped',
+    color: "text-orange-600",
+    bg: "bg-orange-50",
+    border: "border-orange-200",
+    dot: "bg-orange-500",
+    label: "Dropped",
   },
   graduated: {
     icon: GraduationCap,
-    color: 'text-violet-600',
-    bg: 'bg-violet-50',
-    border: 'border-violet-200',
-    dot: 'bg-violet-500',
-    label: 'Graduated',
+    color: "text-violet-600",
+    bg: "bg-violet-50",
+    border: "border-violet-200",
+    dot: "bg-violet-500",
+    label: "Graduated",
   },
 };
 
 // ─── FORMATTERS ────────────────────────────────────────────────────
 const fmt = (n) =>
-  Number(n || 0).toLocaleString('en-US', {
-    currency: 'BDT',
-    style: 'currency',
+  Number(n || 0).toLocaleString("en-US", {
+    currency: "BDT",
+    style: "currency",
   });
 
 const fmtBDT = (n) => `${fmt(n)}`;
@@ -132,8 +132,8 @@ function StudentDetail({
             className="absolute inset-0 opacity-[0.07] "
             style={{
               backgroundImage:
-                'radial-gradient(circle at 20px 20px, white 1.5px, transparent 0)',
-              backgroundSize: '32px 32px',
+                "radial-gradient(circle at 20px 20px, white 1.5px, transparent 0)",
+              backgroundSize: "32px 32px",
             }}
           />
           <div className="relative flex items-center justify-between px-5 py-3">
@@ -158,7 +158,7 @@ function StudentDetail({
         <div className="relative px-6 pb-5 -mt-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="relative flex-shrink-0">
-              {student?.studentPhoto && student?.studentPhoto !== 'n/a' ? (
+              {student?.studentPhoto && student?.studentPhoto !== "n/a" ? (
                 <img
                   src={`${SERVER}${student?.studentPhoto}`}
                   alt={student?.name}
@@ -166,20 +166,20 @@ function StudentDetail({
                 />
               ) : (
                 <div className="flex items-center justify-center w-20 h-20 text-2xl font-black text-white rounded shadow-xl bg-gradient-to-br from-slate-700 to-indigo-900 ring-4 ring-white">
-                  {student.name?.[0]?.toUpperCase() || '?'}
+                  {student.name?.[0]?.toUpperCase() || "?"}
                 </div>
               )}
               <span
                 className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white shadow-sm ${
                   STATUS_CONFIG[student?.admissionStatus?.toLowerCase()]?.dot ||
-                  'bg-slate-400'
+                  "bg-slate-400"
                 }`}
               />
             </div>
             <div className="flex-1 pt-2">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <h2 className="text-lg font-bold text-white capitalize">
-                  {student.name || '—'}
+                  {student.name || "—"}
                 </h2>
                 <StatusPill status={student?.admissionStatus} />
               </div>
@@ -235,19 +235,19 @@ function StudentDetail({
               </div>
               {[
                 {
-                  label: 'Submitted By',
+                  label: "Submitted By",
                   value: student.audit.submittedBy?.name,
                 },
-                { label: 'Approved By', value: student.audit.approvedBy?.name },
+                { label: "Approved By", value: student.audit.approvedBy?.name },
                 {
-                  label: 'Last Updated By',
+                  label: "Last Updated By",
                   value: student.audit.lastUpdatedBy?.name,
                 },
                 {
-                  label: 'Last Updated At',
+                  label: "Last Updated At",
                   value: student.audit.lastUpdatedAt
                     ? new Date(student.audit.lastUpdatedAt).toLocaleString(
-                        'en-BD',
+                        "en-BD",
                       )
                     : null,
                 },
@@ -260,7 +260,7 @@ function StudentDetail({
                     {r.label}
                   </span>
                   <span className="text-xs text-slate-700">
-                    {r.value || '—'}
+                    {r.value || "—"}
                   </span>
                 </div>
               ))}
@@ -287,7 +287,7 @@ function StudentCard({ s, index, onClick }) {
       className="flex items-center w-full gap-4 px-4 py-3.5 text-left bg-white border border-slate-100 rounded hover:border-indigo-200 hover:shadow-md hover:shadow-indigo-50/60 group transition-all"
     >
       <div className="relative flex-shrink-0">
-        {s.studentPhoto && s.studentPhoto !== 'n/a' ? (
+        {s.studentPhoto && s.studentPhoto !== "n/a" ? (
           <img
             src={`${SERVER}${s.studentPhoto}`}
             alt={s.name}
@@ -295,7 +295,7 @@ function StudentCard({ s, index, onClick }) {
           />
         ) : (
           <div className="flex items-center justify-center w-10 h-10 font-bold capitalize text-slate-500 bg-gradient-to-br from-slate-100 to-slate-200 rounded-md">
-            {s.name?.[0] || '?'}
+            {s.name?.[0] || "?"}
           </div>
         )}
         <span
@@ -362,7 +362,7 @@ export default function ERS() {
   }, []);
 
   // Restore selected student from URL on mount or when student list changes
-  const studentId = searchParams.get('studentId');
+  const studentId = searchParams.get("studentId");
 
   useEffect(() => {
     if (!studentId || !students?.length) return;
@@ -394,8 +394,8 @@ export default function ERS() {
     // Preserve current phone param, add/update studentId
     setSearchParams((prev) => {
       const newParams = new URLSearchParams(prev);
-      newParams.set('studentId', s._id);
-      if (searchTerm) newParams.set('phone', searchTerm);
+      newParams.set("studentId", s._id);
+      if (searchTerm) newParams.set("phone", searchTerm);
       return newParams;
     });
   };
@@ -405,7 +405,7 @@ export default function ERS() {
     // Remove only studentId, keep phone for search
     setSearchParams((prev) => {
       const newParams = new URLSearchParams(prev);
-      newParams.delete('studentId');
+      newParams.delete("studentId");
       return newParams;
     });
   };
@@ -464,7 +464,7 @@ export default function ERS() {
                   {searchTerm && (
                     <button
                       type="button"
-                      onClick={() => setSearchTerm('')}
+                      onClick={() => setSearchTerm("")}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 rounded-md hover:bg-slate-200/60 transition-colors"
                       title="Clear search"
                     >
@@ -545,7 +545,7 @@ export default function ERS() {
               {!loading && students?.length > 0 ? (
                 <div className="space-y-2">
                   <p className="text-[11px] text-slate-400 font-semibold uppercase tracking-widest px-1 mb-3">
-                    {students?.length} result{students?.length !== 1 ? 's' : ''}
+                    {students?.length} result{students?.length !== 1 ? "s" : ""}
                   </p>
                   {students?.map((s, i) => (
                     <StudentCard

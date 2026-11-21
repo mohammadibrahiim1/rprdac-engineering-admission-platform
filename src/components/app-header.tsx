@@ -70,8 +70,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   const { user: authUser } = useAppSelector((state) => state?.auth);
 
-  console.log(authUser);
-
   // Default range matching the visual format: Feb 04 - Feb 11, 2024
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: new Date(2024, 1, 4),

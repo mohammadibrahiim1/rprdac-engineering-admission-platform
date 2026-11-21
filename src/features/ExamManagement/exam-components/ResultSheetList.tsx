@@ -41,7 +41,7 @@ export default function ResultSheetList() {
   const examRef = useRef<HTMLDivElement>(null);
 
   // RTK Query
-  const { data, isLoading, isError, refetch } = useGetResultSheetsQuery({
+  const { data, isLoading, isError, error, refetch } = useGetResultSheetsQuery({
     studentId,
     batch: selectedBatch,
     examId: selectedExamId,

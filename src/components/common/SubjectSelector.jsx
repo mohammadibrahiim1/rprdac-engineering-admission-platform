@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
-import { BookText, Search } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useGetSubjectsQuery } from '../../redux/features/subject/subjectApi';
+import { useState, useRef, useEffect, useMemo } from "react";
+import { BookText, Search } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useGetSubjectsQuery } from "../../redux/features/subject/subjectApi";
 
 const SubjectSelector = ({
   value,
@@ -10,7 +10,7 @@ const SubjectSelector = ({
   labelBase,
   inputBase,
 }) => {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
   const dropdownRef = useRef(null);
@@ -20,9 +20,9 @@ const SubjectSelector = ({
 
   useEffect(() => {
     if (value) {
-      if (typeof value === 'object') {
-        setSearch(value.title || '');
-      } else if (typeof value === 'string') {
+      if (typeof value === "object") {
+        setSearch(value.title || "");
+      } else if (typeof value === "string") {
         setSearch(value);
       }
     }
@@ -41,8 +41,8 @@ const SubjectSelector = ({
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const filteredSubjects = subjects?.filter((s) =>
@@ -51,14 +51,14 @@ const SubjectSelector = ({
 
   useEffect(() => {
     if (!value) {
-      setSearch('');
+      setSearch("");
       return;
     }
 
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       setSearch(value);
-    } else if (typeof value === 'object') {
-      setSearch(value?.title || value?.name || '');
+    } else if (typeof value === "object") {
+      setSearch(value?.title || value?.name || "");
     }
   }, [value, resetKey]);
 

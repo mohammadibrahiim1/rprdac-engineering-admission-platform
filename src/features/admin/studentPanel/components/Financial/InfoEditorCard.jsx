@@ -25,6 +25,7 @@ import {
 import { motion } from "framer-motion";
 import { useUpdateStudentInformationMutation } from "../../services/api/studentApi";
 import { useGetMessesQuery } from "@/redux/features/mess/messApi";
+import BatchSelector from "@/components/common/BatchSelector";
 
 const STATUS_CONFIG = {
   approved: {

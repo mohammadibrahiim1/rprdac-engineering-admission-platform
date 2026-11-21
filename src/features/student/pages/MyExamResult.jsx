@@ -1,9 +1,7 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { useStudentPortalData } from '../hooks/studentPortalData';
-import Loader from '../../../../components/Loader';
-import { formatDateDMY } from '../../../../constants/dateFormat';
-import { Award, Calendar, User } from 'lucide-react';
+import React from "react";
+import { motion } from "framer-motion";
+import { useStudentPortalData } from "../hooks/studentPortalData";
+import { Award, Calendar, User } from "lucide-react";
 
 // ফ্রেমার মোশন অ্যানিমেশন কনফিগ
 const containerVariants = {
@@ -41,7 +39,7 @@ const MyExamResult = () => {
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
           className="relative mb-8 p-6 sm:p-7 bg-gradient-to-br from-[#55004B] via-[#6a0060] to-[#800075] text-white shadow-xl overflow-hidden border border-purple-500/10"
         >
           <div className="absolute top-0 right-0 w-80 h-80 transform translate-x-20 -translate-y-20 rounded-full bg-white/10 blur-3xl pointer-events-none" />
@@ -57,24 +55,24 @@ const MyExamResult = () => {
                   See Your Result
                 </span>
                 <h1 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl capitalize">
-                  Result & Merit, {studentInfo?.name || 'Student'}!
+                  Result & Merit, {studentInfo?.name || "Student"}!
                 </h1>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-purple-100/90">
                   <span className="flex items-center gap-1 bg-black/15 px-2.5 py-1 rounded-md border border-white/5">
                     <User size={12} className="text-purple-300" />
-                    UID:{' '}
+                    UID:{" "}
                     <span className="text-white font-medium">
                       {studentInfo?.studentUniqueId ||
                         studentInfo?.userId ||
-                        'N/A'}
+                        "N/A"}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 bg-black/15 px-2.5 py-1 rounded-md border border-white/5">
                     <Award size={12} className="text-purple-300" />
-                    Batch:{' '}
+                    Batch:{" "}
                     <span className="text-white font-medium">
-                      {studentInfo?.batch || 'N/A'}
+                      {studentInfo?.batch || "N/A"}
                     </span>
                   </span>
                 </div>
@@ -84,10 +82,10 @@ const MyExamResult = () => {
             <div className="flex items-center self-start lg:self-center px-4 py-2 border shadow-sm bg-white/10 backdrop-blur-md border-white/10 rounded-md">
               <Calendar size={14} className="text-purple-200 mr-2" />
               <span className="text-xs font-bold text-white">
-                {new Date().toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
+                {new Date().toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
                 })}
               </span>
             </div>
@@ -137,7 +135,7 @@ const MyExamResult = () => {
 
                   return (
                     <motion.tr
-                      whileHover={{ backgroundColor: '#FAFAFA' }}
+                      whileHover={{ backgroundColor: "#FAFAFA" }}
                       key={record._id}
                       className="transition-colors group"
                     >
@@ -162,7 +160,7 @@ const MyExamResult = () => {
                           <div className="space-y-2">
                             <div className="font-semibold text-gray-800 text-[15px] flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                              {exam.model}{' '}
+                              {exam.model}{" "}
                               <span className="text-gray-400 font-normal text-xs">
                                 ({exam.examType})
                               </span>
@@ -171,25 +169,25 @@ const MyExamResult = () => {
                               <div>
                                 <span className="font-medium text-gray-700">
                                   Exam Date:
-                                </span>{' '}
+                                </span>{" "}
                                 <span>{formatDateDMY(exam?.examDate)}</span>
                               </div>
                               <div>
                                 <span className="font-medium text-gray-700">
                                   Dept:
-                                </span>{' '}
+                                </span>{" "}
                                 {exam.departmentId}
                               </div>
                               <div>
                                 <span className="font-medium text-gray-700">
                                   Semester:
-                                </span>{' '}
+                                </span>{" "}
                                 {exam.semester}
                               </div>
                               <div>
                                 <span className="font-medium text-gray-700">
                                   Total Marks:
-                                </span>{' '}
+                                </span>{" "}
                                 <span className="font-semibold text-gray-900">
                                   {exam.totalMarks}
                                 </span>
@@ -199,9 +197,9 @@ const MyExamResult = () => {
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide border
                                 ${
-                                  exam.status === 'Published'
-                                    ? 'bg-emerald-50/80 text-emerald-700 border-emerald-200'
-                                    : 'bg-amber-50/80 text-amber-700 border-amber-200'
+                                  exam.status === "Published"
+                                    ? "bg-emerald-50/80 text-emerald-700 border-emerald-200"
+                                    : "bg-amber-50/80 text-amber-700 border-amber-200"
                                 }`}
                               >
                                 {exam.status}
@@ -220,34 +218,34 @@ const MyExamResult = () => {
                         <div className="grid grid-cols-2 gap-2 max-w-sm">
                           {record.data &&
                             Object.entries(record.data).map(([key, val]) => {
-                              if (key === 'roll_no' || key === 'roll')
+                              if (key === "roll_no" || key === "roll")
                                 return null;
 
                               let bgClass =
-                                'bg-gray-50 text-gray-700 border-gray-200/60';
+                                "bg-gray-50 text-gray-700 border-gray-200/60";
                               const cleanKey = key.toLowerCase();
 
                               if (
-                                cleanKey.includes('mark') ||
-                                cleanKey.includes('score') ||
-                                cleanKey.includes('total')
+                                cleanKey.includes("mark") ||
+                                cleanKey.includes("score") ||
+                                cleanKey.includes("total")
                               ) {
                                 bgClass =
-                                  'bg-blue-50/60 text-blue-800 border-blue-200/40';
+                                  "bg-blue-50/60 text-blue-800 border-blue-200/40";
                               } else if (
-                                cleanKey.includes('grade') ||
-                                cleanKey.includes('gpa') ||
-                                cleanKey.includes('lg')
+                                cleanKey.includes("grade") ||
+                                cleanKey.includes("gpa") ||
+                                cleanKey.includes("lg")
                               ) {
                                 bgClass =
-                                  'bg-purple-50/70 text-purple-800 border-purple-200/40';
+                                  "bg-purple-50/70 text-purple-800 border-purple-200/40";
                               } else if (
-                                cleanKey.includes('status') ||
-                                cleanKey.includes('remarks') ||
-                                cleanKey.includes('pass')
+                                cleanKey.includes("status") ||
+                                cleanKey.includes("remarks") ||
+                                cleanKey.includes("pass")
                               ) {
                                 bgClass =
-                                  'bg-teal-50/60 text-teal-800 border-teal-200/40';
+                                  "bg-teal-50/60 text-teal-800 border-teal-200/40";
                               }
 
                               return (
@@ -256,7 +254,7 @@ const MyExamResult = () => {
                                   className={`flex flex-col p-2 rounded-md border text-xs transition-transform hover:scale-[1.01] ${bgClass}`}
                                 >
                                   <span className="text-[10px] uppercase tracking-wider font-semibold opacity-70 mb-0.5">
-                                    {key.replace('_', ' ')}
+                                    {key.replace("_", " ")}
                                   </span>
                                   <span className="font-bold text-[13px]">
                                     {String(val)}
@@ -270,11 +268,11 @@ const MyExamResult = () => {
                       {/* Created At */}
                       <td className="px-6 py-5 align-top text-right text-xs text-gray-400 font-mono">
                         {new Date(record.createdAt).toLocaleDateString(
-                          'en-US',
+                          "en-US",
                           {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
                           },
                         )}
                       </td>
@@ -325,7 +323,7 @@ const MyExamResult = () => {
                             {exam.model} ({exam.examType})
                           </span>
                           <span
-                            className={`text-[9px] px-1.5 py-0.2 rounded font-semibold border ${exam.status === 'Published' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}
+                            className={`text-[9px] px-1.5 py-0.2 rounded font-semibold border ${exam.status === "Published" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"}`}
                           >
                             {exam.status}
                           </span>
@@ -334,19 +332,19 @@ const MyExamResult = () => {
                           <div>
                             <span className="font-medium text-gray-600">
                               Dept:
-                            </span>{' '}
+                            </span>{" "}
                             {exam.departmentId}
                           </div>
                           <div>
                             <span className="font-medium text-gray-600">
                               Sem:
-                            </span>{' '}
+                            </span>{" "}
                             {exam.semester}
                           </div>
                           <div className="col-span-2">
                             <span className="font-medium text-gray-600">
                               Total Marks:
-                            </span>{' '}
+                            </span>{" "}
                             {exam.totalMarks}
                           </div>
                         </div>
@@ -366,14 +364,14 @@ const MyExamResult = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {record.data &&
                         Object.entries(record.data).map(([key, val]) => {
-                          if (key === 'roll_no' || key === 'roll') return null;
+                          if (key === "roll_no" || key === "roll") return null;
                           return (
                             <div
                               key={key}
                               className="p-2 bg-gray-50 rounded border border-gray-200/60 flex flex-col"
                             >
                               <span className="text-[9px] text-gray-400 uppercase font-medium">
-                                {key.replace('_', ' ')}
+                                {key.replace("_", " ")}
                               </span>
                               <span className="font-bold text-gray-800 text-xs mt-0.5">
                                 {String(val)}
