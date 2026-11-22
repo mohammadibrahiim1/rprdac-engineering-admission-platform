@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
   Building,
   ChevronRight,
   GraduationCap,
-  Home,
   House,
   Layers,
   LayoutDashboard,
@@ -33,7 +32,6 @@ export default function AcademicManager() {
   );
   const [batches, setBatches] = useState([{ title: "", slug: "" }]);
   const [search, setSearch] = useState("");
-  const [selectedIds, setSelectedIds] = useState([]);
   const [placeholder, setPlaceholder] = useState("");
 
   useEffect(() => {

@@ -11,7 +11,6 @@ import {
   FileText,
   Eye,
   X,
-  SlidersHorizontal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {

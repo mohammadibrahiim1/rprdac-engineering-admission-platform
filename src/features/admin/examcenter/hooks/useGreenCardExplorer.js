@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useSelector } from "react-redux";
+import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { useReactToPrint } from "react-to-print";
 
@@ -11,8 +12,6 @@ import {
   useGetSingleAdmitCardQuery,
   useUpdateSingleAdmitGreenCardMutation,
 } from "../../../../redux/features/examCenter/examcenterApi";
-
-import ExcelJS from "exceljs";
 
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
@@ -83,12 +82,9 @@ export const useGreenCardExplorer = () => {
     message: "",
   });
   const [formData, setFormData] = useState({});
-  const [photo, setPhoto] = useState(null);
-  const [useCamera, setUseCamera] = useState(false);
-  const [currentPhotoUrl, setCurrentPhotoUrl] = useState("");
-  const [newPhotoFile, setNewPhotoFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const webcamRef = useRef(null);
+  const [, setPhoto] = useState(null);
+  const [, setUseCamera] = useState(false);
+  const [, setCurrentPhotoUrl] = useState("");
 
   // Edit modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -230,16 +226,14 @@ export const useGreenCardExplorer = () => {
 
   // Export to Excel
 
-  const handleExport = async () => {
+  const handleExport = () => {
+    if (!Array.isArray(tableData) || tableData.length === 0) {
+      toast.error("No data available to export");
+      return;
+    }
+
     try {
-      if (!tableData || tableData.length === 0) {
-        toast.error("No data available to export");
-        return;
-      }
-
-      // ১. নতুন ওয়ার্কবুক তৈরি
-      const workbook = new ExcelJS.Workbook();
-
+      // 1. Top Banner Information (Rows 1 to 5)
       const headerInfo = [
         ["RPR DUET Admission Care"],
         [
@@ -247,116 +241,127 @@ export const useGreenCardExplorer = () => {
         ],
         ["Phone: +880 1742-590128 | +880 1901-852989"],
         ["Email: rpr.group2013@gmail.com"],
-        [""],
+        [], // Row 5 spacer
       ];
 
-      const detailData = tableData.map((card, index) => ({
-        "#": index + 1,
-        "Student Name": card.studentName || "N/A",
-        "Student ID": card.studentId || "N/A",
-        Phone: card.studentPhone || "N/A",
-        Institute: card.polytechnicName || "N/A",
-        Department: card.department || "N/A",
-        "Exam Type": card.examType || "N/A",
-        AcademicYear: card.academicYear || "N/A", // মূল কি (Key) ঠিক রাখা হয়েছে
-        "Amount (BDT)": card.amount || 0,
-        "Seller Name": card.seller?.name || "N/A",
-        "Created At": card.createdAt
-          ? new Date(card.createdAt).toLocaleDateString()
-          : "N/A",
-      }));
+      // 2. Table Headers & Mapped Rows (starting at Row 6)
+      const detailHeaders = [
+        "#",
+        "Student Name",
+        "Student ID",
+        "Phone",
+        "Institute",
+        "Department",
+        "Exam Type",
+        "AcademicYear",
+        "Amount (BDT)",
+        "Seller Name",
+        "Created At",
+      ];
 
-      // শিটের নাম নির্ধারণ (সামারি থাকলে 'Admit Cards', না থাকলে 'Data')
-      const mainSheetName =
-        summary && summary.length > 0 ? "Admit Cards" : "Data";
-      const ws = workbook.addWorksheet(mainSheetName);
+      const detailRows = tableData.map((card, index) => {
+        const createdAt = card?.createdAt
+          ? new Date(card.createdAt).toLocaleDateString("en-BD", {
+              timeZone: "Asia/Dhaka",
+            })
+          : "N/A";
 
-      // ২. হেডার ইনফো (A1 থেকে A5 পর্যন্ত) যোগ করা
-      headerInfo.forEach((row, rowIndex) => {
-        ws.addRow(row);
-      });
-
-      // হেডারগুলোর স্টাইলিং
-      ws.getRow(1).font = { bold: true, size: 14, color: { argb: "003366" } };
-      ws.getRow(2).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(3).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(4).font = { italic: true, size: 10, color: { argb: "555555" } };
-
-      // ৩. টেবিলের হেডার এবং ডেটা যোগ করা (অরিজিনাল কোডের A6 অনুযায়ী)
-      if (detailData.length > 0) {
-        const keys = Object.keys(detailData[0]);
-
-        // A6 এ টেবিল হেডার বসানো
-        const headerRow = ws.addRow(keys);
-        headerRow.font = { bold: true };
-
-        // ডেটা রো গুলো যোগ করা
-        detailData.forEach((item) => {
-          ws.addRow(keys.map((key) => item[key]));
-        });
-
-        // কলাম উইডথ সেটআপ (যাতে লেখা কেটে না যায়)
-        ws.columns = [
-          { width: 6 }, // #
-          { width: 22 }, // Student Name
-          { width: 15 }, // Student ID
-          { width: 15 }, // Phone
-          { width: 25 }, // Institute
-          { width: 15 }, // Department
-          { width: 15 }, // Exam Type
-          { width: 15 }, // Academic Year
-          { width: 15 }, // Amount (BDT)
-          { width: 20 }, // Seller Name
-          { width: 15 }, // Created At
+        return [
+          index + 1,
+          card?.studentName || "N/A",
+          card?.studentId || "N/A",
+          card?.studentPhone || "N/A",
+          card?.polytechnicName || "N/A",
+          card?.department || "N/A",
+          card?.examType || "N/A",
+          card?.academicYear || "N/A",
+          Number(card?.amount) || 0,
+          card?.seller?.name || "N/A",
+          createdAt === "Invalid Date" ? "N/A" : createdAt,
         ];
-      }
-
-      // ৪. সামারি ডেটা থাকলে দ্বিতীয় শিট তৈরি করা
-      if (summary && summary.length > 0) {
-        const summaryData = summary.map((s, index) => ({
-          "#": index + 1,
-          Session: s.session || "N/A",
-          "Total Cards": s.totalCards || 0,
-          "Total Revenue (BDT)": s.totalRevenue || 0,
-        }));
-
-        const wsSummary = workbook.addWorksheet("Session Summary");
-        if (summaryData.length > 0) {
-          const summaryKeys = Object.keys(summaryData[0]);
-
-          const summaryHeaderRow = wsSummary.addRow(summaryKeys);
-          summaryHeaderRow.font = { bold: true };
-
-          summaryData.forEach((item) => {
-            wsSummary.addRow(summaryKeys.map((key) => item[key]));
-          });
-
-          wsSummary.columns = [
-            { width: 6 }, // #
-            { width: 15 }, // Session
-            { width: 15 }, // Total Cards
-            { width: 22 }, // Total Revenue (BDT)
-          ];
-        }
-      }
-
-      // ৫. ফাইল জেনারেট এবং ব্রাউজারে ডাউনলোড ট্রিগার করা
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
-      const fileName = `Green_Card_Report_${new Date().toISOString().split("T")[0]}.xlsx`;
+      // 3. Build Main Worksheet from 2D Array
+      const hasSummary = Array.isArray(summary) && summary.length > 0;
+      const mainSheetName = hasSummary ? "Admit Cards" : "Data";
 
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.click();
-      window.URL.revokeObjectURL(url);
+      const ws = XLSX.utils.aoa_to_sheet([
+        ...headerInfo,
+        detailHeaders,
+        ...detailRows,
+      ]);
+
+      // Merge Top Banner Rows across all 11 table columns (A to K, indices 0 to 10)
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }, // A1:K1
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }, // A2:K2
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 10 } }, // A3:K3
+        { s: { r: 3, c: 0 }, e: { r: 3, c: 10 } }, // A4:K4
+      ];
+
+      // Configure Main Sheet Column Widths
+      const mainColumnWidths = [
+        6, // #
+        22, // Student Name
+        15, // Student ID
+        15, // Phone
+        25, // Institute
+        15, // Department
+        15, // Exam Type
+        15, // AcademicYear
+        15, // Amount (BDT)
+        20, // Seller Name
+        15, // Created At
+      ];
+      ws["!cols"] = mainColumnWidths.map((wch) => ({ wch }));
+
+      // 4. Create Workbook & Append Main Sheet
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, ws, mainSheetName);
+
+      // 5. Append Second Sheet ("Session Summary") if summary data exists
+      if (hasSummary) {
+        const summaryHeaders = [
+          "#",
+          "Session",
+          "Total Cards",
+          "Total Revenue (BDT)",
+        ];
+
+        const summaryRows = summary.map((s, index) => [
+          index + 1,
+          s?.session || "N/A",
+          Number(s?.totalCards) || 0,
+          Number(s?.totalRevenue) || 0,
+        ]);
+
+        const wsSummary = XLSX.utils.aoa_to_sheet([
+          summaryHeaders,
+          ...summaryRows,
+        ]);
+
+        const summaryColumnWidths = [
+          6, // #
+          15, // Session
+          15, // Total Cards
+          22, // Total Revenue (BDT)
+        ];
+        wsSummary["!cols"] = summaryColumnWidths.map((wch) => ({ wch }));
+
+        XLSX.utils.book_append_sheet(workbook, wsSummary, "Session Summary");
+      }
+
+      // 6. Generate Filename (Bangladesh Date) & Trigger Download
+      const safeDate = new Date().toLocaleDateString("en-CA", {
+        timeZone: "Asia/Dhaka",
+      });
+      const fileName = `Green_Card_Report_${safeDate}.xlsx`;
+
+      XLSX.writeFile(workbook, fileName);
 
       toast.success("Excel file downloaded successfully!");
     } catch (error) {
+      console.error("Failed to export Excel file:", error);
       toast.error("Failed to export Excel file");
     }
   };
@@ -395,7 +400,7 @@ export const useGreenCardExplorer = () => {
         closeEditModal();
         setPhoto(null);
       }
-    } catch (err) {
+    } catch {
       toast.error("Green Card Update Failed!");
     }
   };

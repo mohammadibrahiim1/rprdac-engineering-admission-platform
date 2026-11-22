@@ -25,13 +25,12 @@ export type UserRole =
   | "nursing"
   | string;
 
-/* -------------------------------------------------------------------------- */
-/*                            Route Config Types                              */
-/* -------------------------------------------------------------------------- */
-
 export interface RouteItem {
   key: string;
   name: string;
+  path?: string;
+  icon?: ComponentType<{ size?: number; className?: string }>;
+  roles?: UserRole[];
 }
 
 export interface PanelConfig {

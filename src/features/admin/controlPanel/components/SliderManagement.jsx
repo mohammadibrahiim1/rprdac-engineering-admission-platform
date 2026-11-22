@@ -1,5 +1,4 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from "framer-motion";
 import {
   SlidersHorizontal,
   Loader2,
@@ -8,9 +7,7 @@ import {
   AlertCircle,
   Pencil,
   Image as ImageIcon,
-} from 'lucide-react';
-
-const SERVER = import.meta.env.VITE_SERVER_BASE_URL || '';
+} from "lucide-react";
 
 const SliderManagement = ({ manager }) => {
   const {
@@ -228,7 +225,7 @@ const SliderManagement = ({ manager }) => {
                     return (
                       <tr
                         key={item._id || item.id}
-                        className={`transition-colors ${isSelected ? 'bg-indigo-50/30' : 'hover:bg-slate-50/60'}`}
+                        className={`transition-colors ${isSelected ? "bg-indigo-50/30" : "hover:bg-slate-50/60"}`}
                       >
                         <td className="px-6 py-3.5">
                           <input

@@ -5,7 +5,6 @@ import {
   Files,
   Trash2,
   AlertCircle,
-  Check,
   Pencil,
   Image as ImageIcon,
 } from "lucide-react";

@@ -1,44 +1,25 @@
 // components/ClassList.jsx
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   useGetAllTeacherQuery,
   useUpdatePaymentAndGenerateTeacherInvoiceMutation,
 } from "../../../../../redux/features/teacher/teacherApi";
-import { useGetBatchesQuery } from "../../../../../redux/features/batch/batchApi";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertCircle,
-  Calendar,
   CheckCircle,
   Clock,
   DollarSign,
   Download,
   Eye,
   EyeOff,
-  Filter,
-  Mail,
   Phone,
-  RefreshCw,
-  Search,
   User,
-  Users,
-  X,
   XCircle,
   Loader2,
-  ChevronDown,
-  ChevronUp,
   CreditCard,
   BookOpen,
   BarChart3,
-  FileText,
-  BadgeCheck,
-  Wallet,
-  ChevronRight,
-  Home,
-  LayoutGrid,
-  Activity,
-  Layers,
-  Banknote,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -48,9 +29,7 @@ import TeacherPaymentModal from "../components/TeacherPaymentModal";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const PayTeachers = () => {
-  const [search, setSearch] = useState("");
   const [selectedTeacher, setSelectedTeacher] = useState(null);
-  const [showFilters, setShowFilters] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -65,11 +44,6 @@ const PayTeachers = () => {
     page: 1,
     limit: 10,
   });
-
-  const { data: batches, isLoading: batchesLoading } =
-    useGetBatchesQuery(search);
-
-  const allBatches = batches?.data || [];
 
   const {
     data,
@@ -112,34 +86,6 @@ const PayTeachers = () => {
     setPaymentModalOpen(true);
   };
 
-  const handleChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value, page: 1 });
-  };
-
-  const handleSelectChange = (name, value) => {
-    setFilters({
-      ...filters,
-      [name]: value === "all" ? "" : value,
-      page: 1,
-    });
-  };
-
-  const handlePageChange = (dir) => {
-    setFilters((prev) => ({
-      ...prev,
-      page: dir === "next" ? prev.page + 1 : Math.max(prev.page - 1, 1),
-    }));
-  };
-
-  // Count active filters
-  const activeFiltersCount = Object.entries(filters).filter(
-    ([key, value]) =>
-      value !== "" &&
-      value !== 10 &&
-      value !== 1 &&
-      !["page", "limit"].includes(key),
-  ).length;
-
   const [expandedRows, setExpandedRows] = useState(new Set());
   const [expandedLoans, setExpandedLoans] = useState(new Set());
 
@@ -157,24 +103,6 @@ const PayTeachers = () => {
       newSet.has(teacherId) ? newSet.delete(teacherId) : newSet.add(teacherId);
       return newSet;
     });
-  };
-
-  const toggleTeacherSelection = (teacherId) => {
-    setSelectedTeacher((prev) => {
-      if (prev.includes(teacherId)) {
-        return prev.filter((id) => id !== teacherId); // uncheck
-      } else {
-        return [...prev, teacherId]; // check
-      }
-    });
-  };
-
-  const toggleSelectAll = () => {
-    if (selectedTeacher?.length === teachers?.length) {
-      setSelectedTeacher([]); // unselect all
-    } else {
-      setSelectedTeacher(teachers.map((t) => t.teacherInfo._id)); // select all
-    }
   };
 
   const getStatusBadge = (status) => {
@@ -208,44 +136,6 @@ const PayTeachers = () => {
       limit: 10,
     });
   };
-
-  const filterFields = [
-    {
-      label: "Batch",
-      name: "batch",
-      icon: <Layers className="w-4 h-4" />,
-      type: "select",
-      options: ["All Batches", ...allBatches.map((b) => b.title)],
-      loading: batchesLoading,
-    },
-    {
-      label: "Status",
-      name: "status",
-      icon: <Activity className="w-4 h-4" />,
-      type: "select",
-      options: ["All Status", "pending", "approve", "rejected"],
-    },
-    {
-      label: "Payment",
-      name: "paymentStatus",
-      icon: <CreditCard className="w-4 h-4" />,
-      type: "select",
-      options: ["All Payments", "paid", "unpaid"],
-    },
-    {
-      label: "Month",
-      name: "month",
-      icon: <Calendar className="w-4 h-4" />,
-      type: "month",
-    },
-    {
-      label: "Limit",
-      name: "limit",
-      icon: <LayoutGrid className="w-4 h-4" />,
-      type: "select",
-      options: ["5 items", "10 items", "20 items", "50 items"],
-    },
-  ];
 
   return (
     <div className="min-h-screen ">
@@ -293,18 +183,6 @@ const PayTeachers = () => {
                   with automated precision, transparent logs, and ease of
                   management.
                 </motion.p>
-
-                {/* Quick Status Badges */}
-                {/* <div className="flex flex-wrap gap-3 mt-8">
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-white backdrop-blur-md">
-                    <Wallet className="w-3.5 h-3.5 text-yellow-500" />
-                    Total Disbursed: ৳ 4.5M
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-white backdrop-blur-md">
-                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    Verified System
-                  </div>
-                </div> */}
               </motion.div>
             </div>
 
@@ -403,18 +281,6 @@ const PayTeachers = () => {
                       Manage institutional staff, class distribution, and
                       payroll.
                     </p>
-                    {/* <label className="flex items-center gap-2 mt-5 text-xs font-semibold cursor-pointer text-slate-600">
-                      <input
-                        type="checkbox"
-                        checked={
-                          teachers.length > 0 &&
-                          selectedTeacher.length === teachers.length
-                        }
-                        onChange={toggleSelectAll}
-                        className="w-4 h-4 text-indigo-600 rounded cursor-pointer border-slate-300 focus:ring-indigo-500"
-                      />
-                      Select All
-                    </label> */}
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="px-3 py-1 text-xs font-bold text-indigo-700 border border-indigo-100 rounded-full bg-indigo-50">
@@ -485,7 +351,7 @@ const PayTeachers = () => {
                 {/* --- Teachers List --- */}
                 {!teachersLoading && !teachersError && teachers?.length > 0 && (
                   <div className="divide-y divide-slate-100">
-                    {teachers?.map((teacher, index) => (
+                    {teachers?.map((teacher) => (
                       <motion.div
                         key={teacher.teacherInfo._id}
                         initial={{ opacity: 0 }}

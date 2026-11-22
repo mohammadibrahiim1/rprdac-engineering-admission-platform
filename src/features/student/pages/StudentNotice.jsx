@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSelector } from "react-redux";
 import {
@@ -6,7 +6,6 @@ import {
   FileText,
   Download,
   Sparkles,
-  AlertCircle,
   Users,
   GraduationCap,
   Inbox,
@@ -23,10 +22,7 @@ import {
   Megaphone,
   Zap,
 } from "lucide-react";
-import {
-  useGetAnnouncementsQuery,
-  useGetStudentAnnouncementsQuery,
-} from "../../../../redux/features/announcement/announcementApi";
+import { useGetStudentAnnouncementsQuery } from "../../../../redux/features/announcement/announcementApi";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL;

@@ -435,7 +435,9 @@ const AddResults: React.FC = () => {
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => download(r._id, r.title)}
+                                onClick={() => {
+                                  if (r._id) remove(r._id);
+                                }}
                                 className="text-amber-600 hover:text-orange-700 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                                 title="Download"
                               >

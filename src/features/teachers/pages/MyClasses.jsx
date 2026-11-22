@@ -2,12 +2,9 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Calendar,
-  Filter,
   Clock,
   CheckCircle,
   X,
-  BookOpen,
   Search,
   Phone,
   AlertCircle,
@@ -696,7 +693,7 @@ const MyClasses = () => {
       doc.save(fileName);
       toast.success("PDF generated successfully!");
     } catch (err) {
-      toast.error("PDF generation failed.");
+      toast.error(err?.data?.message);
     } finally {
       setIsGeneratingPDF(false);
     }

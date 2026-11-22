@@ -1,5 +1,8 @@
 import { useState, useCallback } from "react";
-import { AdmissionTimelineItem } from "../timeline-types/Timeline.types";
+import {
+  AdmissionTimelineItem,
+  TimelineFormData,
+} from "../timeline-types/Timeline.types";
 
 import {
   useCreateAdmissionTimelineMutation,
@@ -95,7 +98,7 @@ export const useAdmissionTimelineContainer =
     const handleDeleteSelected = useCallback(
       async (ids: string[]): Promise<void> => {
         try {
-          await deleteTimeline({ ids }).unwrap();
+          await deleteTimeline(ids).unwrap();
           refetch();
         } catch (err: any) {
           alert(

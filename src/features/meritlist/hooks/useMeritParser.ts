@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 
 export interface FileDetails {
   name: string;
@@ -77,60 +77,49 @@ export const useMeritParser = (): UseMeritParserReturn => {
 
       setFileDetails({ name: file.name, size: formattedSize });
 
-      // 1. Load Excel buffer via ExcelJS
+      // 1. Load Excel buffer via SheetJS
       const buffer = await file.arrayBuffer();
-      const workbook = new ExcelJS.Workbook();
-      await workbook.xlsx.load(buffer);
-
-      const worksheet = workbook.worksheets[0];
-      if (!worksheet) {
-        throw new Error("Excel file is empty.");
-      }
-
-      // 2. Extract worksheet rows into 2D array
-      const sheetData: (string | number | Date | null)[][] = [];
-      const maxColumns = worksheet.columnCount || 1;
-
-      worksheet.eachRow({ includeEmpty: true }, (row) => {
-        const rowData: (string | number | Date | null)[] = [];
-        for (let colNumber = 1; colNumber <= maxColumns; colNumber++) {
-          const cell = row.getCell(colNumber);
-          const val = cell.value;
-
-          if (val === null || val === undefined) {
-            rowData.push("");
-          } else if (typeof val === "object") {
-            if (val instanceof Date) {
-              rowData.push(val.toISOString().slice(0, 10));
-            } else if (
-              "result" in val &&
-              val.result !== undefined &&
-              val.result !== null
-            ) {
-              rowData.push(
-                typeof val.result === "object"
-                  ? String(val.result)
-                  : (val.result as string | number),
-              );
-            } else if (
-              "text" in val &&
-              val.text !== undefined &&
-              val.text !== null
-            ) {
-              rowData.push(String(val.text));
-            } else {
-              rowData.push(String(val));
-            }
-          } else {
-            rowData.push(val as string | number);
-          }
-        }
-        sheetData.push(rowData);
+      const workbook = XLSX.read(buffer, {
+        type: "array",
+        cellDates: true, // Ensures Excel dates are parsed as JS Date objects
       });
 
-      if (!sheetData.length) {
+      const firstSheetName = workbook.SheetNames[0];
+      if (!firstSheetName) {
         throw new Error("Excel file is empty.");
       }
+
+      const worksheet = workbook.Sheets[firstSheetName];
+
+      // 2. Extract worksheet rows into a 2D array
+      // header: 1 returns a 2D array of arrays; defval: "" ensures empty cells are preserved
+      const rawSheetData = XLSX.utils.sheet_to_json<
+        (string | number | boolean | Date | null)[]
+      >(worksheet, {
+        header: 1,
+        defval: "",
+        blankrows: true,
+      });
+
+      if (!rawSheetData.length) {
+        throw new Error("Excel file is empty.");
+      }
+
+      // Normalize values (especially Date objects) to match your original 2D array format
+      const sheetData: (string | number | Date | null)[][] = rawSheetData.map(
+        (row) =>
+          row.map((cell) => {
+            if (cell === null || cell === undefined) return "";
+            if (cell instanceof Date) {
+              // Adjust for local timezone offset if needed, or slice ISO string directly
+              return cell.toISOString().slice(0, 10);
+            }
+            if (typeof cell === "boolean") {
+              return String(cell);
+            }
+            return cell as string | number;
+          }),
+      );
 
       const metadata: MeritParserMeta = {
         exam: "",
@@ -176,7 +165,6 @@ export const useMeritParser = (): UseMeritParserReturn => {
         if (modelMatch && modelMatch[1]) {
           metadata.model = modelMatch[1].trim();
         } else {
-          // Fixed broken regex syntax
           const backupModelMatch = rowText.match(/(Model[\s-]\d+)/i);
           if (backupModelMatch) {
             metadata.model = backupModelMatch[1].replace(" ", "-").trim();

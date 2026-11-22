@@ -17,16 +17,11 @@ import Webcam from "react-webcam";
 const EditGreenCardModal = ({
   isOpen,
   onClose,
-  // Props from Hook
   formData,
-  handleChange,
   handleUpdateCard,
   isLoading,
   isUpdating,
-  photo,
-  setPhoto,
   currentPhotoUrl,
-  // Dropdown Data
   institutesData,
   departmentsData,
   sessionOptions,

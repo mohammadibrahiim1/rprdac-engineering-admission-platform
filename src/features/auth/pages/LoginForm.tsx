@@ -61,7 +61,7 @@ export function LoginForm() {
               <Fingerprint size={17} />
             </span>
             <span className="text-sm font-semibold tracking-tight text-slate-900">
-              northstar<span className="text-sky-600">.</span>
+              RPRDAC<span className="text-sky-600">.</span>
             </span>
           </Link>
 

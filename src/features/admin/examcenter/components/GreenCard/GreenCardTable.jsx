@@ -1,21 +1,16 @@
-// @ts-nocheck
-
-// @ts-ignore
-import React from 'react';
 import {
   Loader2,
   FileText,
   PencilLine,
-  Trash2,
   CheckCircle,
   Clock,
   AlertCircle,
-} from 'lucide-react';
-import FilterGreenCard from './FilterGreenCard';
+} from "lucide-react";
+import FilterGreenCard from "./FilterGreenCard";
 
 // @ts-ignore
 const formatCurrency = (amount) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BDT' }).format(
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "BDT" }).format(
     amount,
   );
 
@@ -142,7 +137,7 @@ const GreenCardTable = ({
                   <tr
                     key={card?._id}
                     className={`group transition-colors hover:bg-blue-50/40 ${
-                      selectedIds.includes(card._id) ? 'bg-blue-50/60' : ''
+                      selectedIds.includes(card._id) ? "bg-blue-50/60" : ""
                     }`}
                   >
                     <td className="px-4 py-3">
@@ -197,10 +192,10 @@ const GreenCardTable = ({
                     </td>
                     <td className="px-4 py-3 text-[xs]">
                       <p className="capitalize text-slate-800">
-                        {card.seller?.name || 'N/A'}
+                        {card.seller?.name || "N/A"}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {card.seller?.phone || 'N/A'}
+                        {card.seller?.phone || "N/A"}
                       </p>
                     </td>
                     <td className="px-4 py-3 text-xs">
@@ -216,17 +211,17 @@ const GreenCardTable = ({
                     <td className="px-4 py-3 text-center text-xs">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                          card.status === 'Paid'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : card.status === 'Pending'
-                              ? 'bg-amber-50 text-amber-700'
-                              : 'bg-red-50 text-red-700'
+                          card.status === "Paid"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : card.status === "Pending"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-red-50 text-red-700"
                         }`}
                       >
-                        {card.status === 'Paid' && <CheckCircle size={10} />}
-                        {card.status === 'Pending' && <Clock size={10} />}
-                        {card.status !== 'Paid' &&
-                          card.status !== 'Pending' && (
+                        {card.status === "Paid" && <CheckCircle size={10} />}
+                        {card.status === "Pending" && <Clock size={10} />}
+                        {card.status !== "Paid" &&
+                          card.status !== "Pending" && (
                             <AlertCircle size={10} />
                           )}
                         {card.status}

@@ -1,11 +1,5 @@
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  useMemo,
-  useCallback,
-} from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState, useMemo } from "react";
+import { useParams } from "react-router-dom";
 import { useFetchEmployeeDutiesQuery } from "../../../../redux/features/staff/employeeApi";
 import {
   Loader2,
@@ -43,14 +37,14 @@ const StatementOfAEmployee = () => {
     paymentStatus: "",
   });
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
-  const [includeLoan, setIncludeLoan] = useState(true);
+  const [, setIsDatePickerOpen] = useState(false);
+  const [includeLoan] = useState(true);
   const [expandedYears, setExpandedYears] = useState(new Set());
   const [expandedMonths, setExpandedMonths] = useState(new Set());
   const datePickerRef = useRef(null);
 
   // Fetch data
-  const { data, isLoading, isError, error, refetch, isFetching } =
+  const { data, isLoading, isError, error, refetch } =
     useFetchEmployeeDutiesQuery({
       employeeId: id,
       ...filters,
@@ -181,7 +175,7 @@ const StatementOfAEmployee = () => {
 
           return format(parsedDate, "dd-MM-yyyy");
         } catch (err) {
-          return "N/A";
+          return err;
         }
       };
 
@@ -556,7 +550,7 @@ const StatementOfAEmployee = () => {
       setIsGeneratingPDF(false);
       toast.success("PDF generated successfully!");
     } catch (err) {
-      toast.error("Failed to generate PDF.");
+      toast.error(err?.data?.message);
       setIsGeneratingPDF(false);
     }
   };

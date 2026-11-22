@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import { useTeacherPaymentAndGenerateInvoiceMutation } from "../../../../redux/features/teacher/teacherApi";
-import { useProcessEmployeePaymentMutation } from "../../../../redux/features/staff/employeeApi";
 import { useProcessNursingPaymentMutation } from "../../../../redux/features/Nursing/NursingApi";
 
 export default function NursingPaymentModal({

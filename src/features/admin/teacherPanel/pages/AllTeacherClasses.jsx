@@ -1,18 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { jsPDF } from "jspdf";
 import {
   Search,
   Download,
   Edit2,
-  Save,
   X,
-  Filter,
   ChevronLeft,
   ChevronRight,
   Loader2,
-  AlertCircle,
-  Home,
   Calendar,
   Clock,
   Users,
@@ -63,8 +59,7 @@ const AllTeacherClasses = () => {
 
   const [updateClass, { isLoading: isUpdating }] = useUpdateClassMutation();
 
-  const [updateCourseStatus, { isLoading: isStatusUpdating }] =
-    useUpdateCourseStatusMutation();
+  const [updateCourseStatus] = useUpdateCourseStatusMutation();
 
   const [deleteTeacherClass, { isLoading: isDeletingClass }] =
     useDeleteTeacherClassMutation();
@@ -219,7 +214,7 @@ const AllTeacherClasses = () => {
             6: { fontStyle: "bold" },
           },
           margin: { left: margin, right: margin },
-          didDrawPage: (data) => {
+          didDrawPage: () => {
             drawFooter(doc.internal.getNumberOfPages());
           },
         });
@@ -295,7 +290,7 @@ const AllTeacherClasses = () => {
       doc.save(`Statement_${teacher?.userName || "Teacher"}.pdf`);
       setIsGeneratingPDF(false);
       toast.success("PDF Downloaded Successfully!");
-    } catch (err) {
+    } catch {
       toast.error("Error generating PDF");
       setIsGeneratingPDF(false);
     }

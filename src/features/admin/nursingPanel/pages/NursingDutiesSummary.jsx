@@ -1,29 +1,16 @@
-import React, { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import {
   Download,
-  Search,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Loader2,
   XCircle,
-  Frown,
-  Users,
-  Calendar,
   Clock,
-  Home,
-  ChevronRightIcon,
   Filter,
-  X,
   RefreshCw,
-  FileText,
   DollarSign,
   CheckCircle,
   AlertCircle,
-  FileSpreadsheet,
-  Receipt,
   CreditCard,
-  SlidersHorizontal,
   User,
   Phone,
   EyeOff,
@@ -31,17 +18,15 @@ import {
   File,
   Banknote,
   BookOpen,
-  BarChart3,
   ReceiptText,
   Zap,
 } from "lucide-react";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { saveAs } from "file-saver";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { useGetAllNursingDutiesSummaryQuery } from "@/redux/features/Nursing/NursingApi";
@@ -73,7 +58,7 @@ const NursingDutiesSummary = () => {
   const [selectedNursing, setSelectedNursing] = useState(null);
 
   // Data fetching
-  const { data, isError, error, isLoading, refetch, isFetching } =
+  const { data, error, isLoading, refetch, isFetching } =
     useGetAllNursingDutiesSummaryQuery(filters);
 
   // Debounce search
@@ -150,14 +135,6 @@ const NursingDutiesSummary = () => {
     setSearchInput("");
   }, []);
 
-  const handleChange = (name, value) => {
-    setFilters({ ...filters, [name]: value, page: 1 });
-  };
-
-  const handlePageChange = (newPage) => {
-    setFilters({ ...filters, page: newPage });
-  };
-
   const handleLimitChange = (newLimit) => {
     const limit = newLimit === "all" ? pagination.totalItems : Number(newLimit);
     setFilters({ ...filters, limit, page: 1 });
@@ -197,32 +174,13 @@ const NursingDutiesSummary = () => {
       : "text-rose-800 border-rose-300";
   };
 
-  // const handleAction = (action, nursing) => {
-  //   switch (action) {
-  //     case "statement":
-  //       toast.success(`Opening statement for ${nursing.name}`);
-  //       // Navigate to statement page
-  //       break;
-  //     case "invoice":
-  //       toast.success(`Generating invoice for ${nursing.name}`);
-  //       // Navigate to invoice page
-  //       break;
-  //     case "payment":
-  //       toast.success(`Processing payment for ${nursing.name}`);
-  //       // Navigate to payment page
-  //       break;
-  //     default:
-  //       break;
-  //   }
-  // };
-
   const handleNursingPayment = (emp) => {
     setSelectedNursing(emp);
     setPaymentModalOpen(true);
   };
 
-  const exportToExcel = async () => {
-    if (dutiesSummary.length === 0) {
+  const exportToExcel = () => {
+    if (!Array.isArray(dutiesSummary) || dutiesSummary.length === 0) {
       toast.error("No data to export");
       return;
     }
@@ -230,6 +188,7 @@ const NursingDutiesSummary = () => {
     try {
       const now = new Date();
       const dateTime = now.toLocaleString("en-BD", {
+        timeZone: "Asia/Dhaka",
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -245,10 +204,18 @@ const NursingDutiesSummary = () => {
       const contacts =
         "+880 1742 590 128 | +880 1901 852 989 | rpr.group2013@gmail.com";
 
+      // Safely normalize phone numbers whether passed as string or number
       const formatPhone = (phone) => {
-        if (!phone) return "N/A";
-        const digits = phone.replace(/\D/g, "");
-        return digits.length === 11 ? digits : digits.padStart(11, "0");
+        if (phone === undefined || phone === null || phone === "") return "N/A";
+        const digits = String(phone).replace(/\D/g, "");
+        if (!digits) return "N/A";
+        const normalized =
+          digits.length === 13 && digits.startsWith("880")
+            ? digits.slice(2)
+            : digits;
+        return normalized.length >= 11
+          ? normalized
+          : normalized.padStart(11, "0");
       };
 
       const headers = [
@@ -266,104 +233,95 @@ const NursingDutiesSummary = () => {
         "Unpaid Amount",
       ];
 
-      const dataRows = dutiesSummary?.map((nursing, i) => [
-        (filters.page - 1) * filters.limit + (i + 1),
+      const safePage = Math.max(1, Number(filters?.page) || 1);
+      const safeLimit = Math.max(1, Number(filters?.limit) || 10);
+
+      const dataRows = dutiesSummary.map((nursing, i) => [
+        (safePage - 1) * safeLimit + (i + 1),
         nursing?.nursingInfo?.userId || "N/A",
         nursing?.nursingInfo?.userName || "N/A",
         formatPhone(nursing?.nursingInfo?.phone),
-        nursing?.totalDuties || 0,
-        nursing?.paidDuties || 0,
-        nursing?.unpaidDuties || 0,
-        nursing?.approvedDuties || 0,
-        nursing?.pendingDuties || 0,
-        nursing?.approvedAmount || 0,
-        nursing?.paidAmount || 0,
-        nursing?.unpaidAmount || 0,
+        Number(nursing?.totalDuties) || 0,
+        Number(nursing?.paidDuties) || 0,
+        Number(nursing?.unpaidDuties) || 0,
+        Number(nursing?.approvedDuties) || 0,
+        Number(nursing?.pendingDuties) || 0,
+        Number(nursing?.approvedAmount) || 0,
+        Number(nursing?.paidAmount) || 0,
+        Number(nursing?.unpaidAmount) || 0,
       ]);
 
-      // ১. ওয়ার্কবুক ও ওয়ার্কশিট তৈরি
-      const workbook = new ExcelJS.Workbook();
-      const ws = workbook.addWorksheet("Nursing Summary");
-
-      // ২. এক্সেল শিটে রো গুলো ক্রমানুসারে যোগ করা (আপনার আগের sheetData স্ট্রাকচার অনুযায়ী)
-      ws.addRow([companyName]);
-      ws.addRow([address]);
-      ws.addRow([contacts]);
-      ws.addRow([""]);
-      ws.addRow(["NURSING PERFORMANCE SUMMARY REPORT"]);
-      ws.addRow([""]);
-      ws.addRow([`Generated on: ${dateTime}`]);
-      ws.addRow([""]);
-      ws.addRow(["FILTERS APPLIED:"]);
-      ws.addRow(["Start Date:", filters.startDate || "N/A"]);
-      ws.addRow(["End Date:", filters.endDate || "N/A"]);
-      ws.addRow(["Month:", filters.month || "N/A"]);
-      ws.addRow(["Year:", filters.year || "N/A"]);
-      ws.addRow(["Status:", filters.status || "N/A"]);
-      ws.addRow(["Payment Status:", filters.paymentStatus || "N/A"]);
-      ws.addRow([""]);
-      ws.addRow(headers); // মূল টেবিল হেডার (Row 17)
-
-      // ডেটা রো গুলো যোগ করা
-      ws.addRows(dataRows);
-
-      // ৩. প্রফেশনাল স্টাইলিং ও ফন্ট সেটআপ
-      ws.getRow(1).font = { bold: true, size: 14, color: { argb: "003366" } };
-      ws.getRow(2).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(3).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(5).font = { bold: true, size: 12, color: { argb: "0047AB" } };
-      ws.getRow(7).font = { italic: true, size: 10 };
-      ws.getRow(9).font = { bold: true, size: 10, color: { argb: "333333" } };
-
-      // মূল টেবিলের হেডার রো (headers) বোল্ড করা
-      ws.getRow(17).font = { bold: true };
-
-      // ৪. সুন্দর কলাম উইডথ (Column Widths) সেটআপ
-      ws.columns = [
-        { width: 6 }, // #
-        { width: 15 }, // ID
-        { width: 25 }, // Name
-        { width: 16 }, // Phone
-        { width: 14 }, // Total Duties
-        { width: 10 }, // Paid
-        { width: 10 }, // Unpaid
-        { width: 12 }, // Approved
-        { width: 12 }, // Pending
-        { width: 16 }, // Total Amount
-        { width: 16 }, // Paid Amount
-        { width: 16 }, // Unpaid Amount
+      // 1. Assemble 2D Array of Arrays (AOA)
+      const sheetData = [
+        [companyName], // Row 1 (index 0)
+        [address], // Row 2 (index 1)
+        [contacts], // Row 3 (index 2)
+        [], // Row 4 (index 3 - Spacer)
+        ["NURSING PERFORMANCE SUMMARY REPORT"], // Row 5 (index 4)
+        [], // Row 6 (index 5 - Spacer)
+        [`Generated on: ${dateTime}`], // Row 7 (index 6)
+        [], // Row 8 (index 7 - Spacer)
+        ["FILTERS APPLIED:"], // Row 9 (index 8)
+        ["Start Date:", filters?.startDate || "N/A"], // Row 10 (index 9)
+        ["End Date:", filters?.endDate || "N/A"], // Row 11 (index 10)
+        ["Month:", filters?.month || "N/A"], // Row 12 (index 11)
+        ["Year:", filters?.year || "N/A"], // Row 13 (index 12)
+        ["Status:", filters?.status || "N/A"], // Row 14 (index 13)
+        ["Payment Status:", filters?.paymentStatus || "N/A"], // Row 15 (index 14)
+        [], // Row 16 (index 15 - Spacer)
+        headers, // Row 17 (index 16)
+        ...dataRows,
       ];
 
-      // ৫. ফাইল জেনারেট এবং ব্রাউজারে ডাউনলোড ট্রিগার করা
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
+      // 2. Create Worksheet from AOA
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
 
-      const formattedDateNow = format(now, "yyyy-MM-dd");
+      // 3. Merge Top Banner Rows across all 12 table columns (A to L, indices 0 to 11)
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } }, // A1:L1
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 11 } }, // A2:L2
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 11 } }, // A3:L3
+        { s: { r: 4, c: 0 }, e: { r: 4, c: 11 } }, // A5:L5
+        { s: { r: 6, c: 0 }, e: { r: 6, c: 11 } }, // A7:L7
+      ];
+
+      // 4. Configure Column Widths
+      const columnWidths = [
+        6, // #
+        15, // ID
+        25, // Name
+        16, // Phone
+        14, // Total Duties
+        10, // Paid
+        10, // Unpaid
+        12, // Approved
+        12, // Pending
+        16, // Total Amount
+        16, // Paid Amount
+        16, // Unpaid Amount
+      ];
+      ws["!cols"] = columnWidths.map((wch) => ({ wch }));
+
+      // 5. Optional Row Heights
+      ws["!rows"] = [];
+      ws["!rows"][16] = { hpt: 22 }; // Table header row (Row 17)
+
+      // 6. Create Workbook & Trigger Download
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, ws, "Nursing Summary");
+
+      const formattedDateNow = now.toLocaleDateString("en-CA", {
+        timeZone: "Asia/Dhaka",
+      });
       const fileName = `Nursing_Summary_${formattedDateNow}.xlsx`;
 
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.click();
-      window.URL.revokeObjectURL(url);
+      XLSX.writeFile(workbook, fileName);
 
       toast.success("Report exported successfully");
     } catch (error) {
+      console.error("Failed to export nursing summary:", error);
       toast.error("Failed to export report. Please try again.");
     }
-  };
-
-  // Format currency
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat("en-BD", {
-      style: "currency",
-      currency: "BDT",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount || 0);
   };
 
   return (

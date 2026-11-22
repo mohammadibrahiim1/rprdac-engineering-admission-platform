@@ -1,14 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
-import ExcelJS from "exceljs";
+import { useEffect, useMemo, useState } from "react";
 import { api, DEMO } from "./api.js";
+import * as XLSX from "xlsx";
 import "./StudentManagement.css";
 
 const STORAGE_KEY = "rpr-external-students-demo-v1";
 
-const normalizeId = value =>
-  String(value ?? "").trim().toUpperCase();
+const normalizeId = (value) =>
+  String(value ?? "")
+    .trim()
+    .toUpperCase();
 
-const normalizeHeader = value =>
+const normalizeHeader = (value) =>
   String(value ?? "")
     .trim()
     .toLowerCase()
@@ -43,9 +45,7 @@ function loadUploadedFiles() {
   if (!DEMO) return [];
 
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "null"
-    );
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
 
     if (!saved) return [];
 
@@ -53,12 +53,14 @@ function loadUploadedFiles() {
     if (Array.isArray(saved)) {
       if (saved.length === 0) return [];
 
-      return [{
-        id: "legacy-import",
-        name: "Previous Imported Students",
-        uploadedAt: "",
-        students: saved
-      }];
+      return [
+        {
+          id: "legacy-import",
+          name: "Previous Imported Students",
+          uploadedAt: "",
+          students: saved,
+        },
+      ];
     }
 
     if (Array.isArray(saved.files)) {
@@ -66,7 +68,6 @@ function loadUploadedFiles() {
     }
 
     return [];
-
   } catch (error) {
     console.error("Excel data read error:", error);
     return [];
@@ -74,13 +75,10 @@ function loadUploadedFiles() {
 }
 
 export default function StudentManagement() {
-
   const [website, setWebsite] = useState([]);
   const [batches, setBatches] = useState([]);
 
-  const [uploadedFiles, setUploadedFiles] = useState(
-    loadUploadedFiles
-  );
+  const [uploadedFiles, setUploadedFiles] = useState(loadUploadedFiles);
 
   const [query, setQuery] = useState("");
   const [searched, setSearched] = useState("");
@@ -98,14 +96,13 @@ export default function StudentManagement() {
         const list = await api.getBatches();
 
         const groups = await Promise.all(
-          list.map(batch => api.getStudents(batch.id))
+          list.map((batch) => api.getStudents(batch.id)),
         );
 
         if (!active) return;
 
         setBatches(list);
         setWebsite(groups.flat());
-
       } catch (error) {
         if (active) {
           setNotice("Student load failed: " + error.message);
@@ -125,10 +122,7 @@ export default function StudentManagement() {
   // Website Student Map
   const websiteMap = useMemo(() => {
     return new Map(
-      website.map(student => [
-        normalizeId(student.id),
-        student
-      ])
+      website.map((student) => [normalizeId(student.id), student]),
     );
   }, [website]);
 
@@ -136,8 +130,8 @@ export default function StudentManagement() {
   const excelMap = useMemo(() => {
     const map = new Map();
 
-    uploadedFiles.forEach(file => {
-      file.students.forEach(student => {
+    uploadedFiles.forEach((file) => {
+      file.students.forEach((student) => {
         const id = normalizeId(student.id);
 
         if (id) {
@@ -150,25 +144,20 @@ export default function StudentManagement() {
   }, [uploadedFiles]);
 
   // Total Unique Students
-  const allIds = new Set([
-    ...websiteMap.keys(),
-    ...excelMap.keys()
-  ]);
+  const allIds = new Set([...websiteMap.keys(), ...excelMap.keys()]);
 
-  const externalCount = [...excelMap.keys()]
-    .filter(id => !websiteMap.has(id)).length;
+  const externalCount = [...excelMap.keys()].filter(
+    (id) => !websiteMap.has(id),
+  ).length;
 
-  const duplicateCount = [...excelMap.keys()]
-    .filter(id => websiteMap.has(id)).length;
+  const duplicateCount = [...excelMap.keys()].filter((id) =>
+    websiteMap.has(id),
+  ).length;
 
   // Search Student
-  const foundWebsite = websiteMap.get(
-    normalizeId(searched)
-  );
+  const foundWebsite = websiteMap.get(normalizeId(searched));
 
-  const foundExcel = excelMap.get(
-    normalizeId(searched)
-  );
+  const foundExcel = excelMap.get(normalizeId(searched));
 
   const found = foundWebsite || foundExcel;
 
@@ -180,9 +169,8 @@ export default function StudentManagement() {
 
   const batchLabel =
     found?.batch ||
-    batches.find(
-      batch => String(batch.id) === String(found?.batchId)
-    )?.name ||
+    batches.find((batch) => String(batch.id) === String(found?.batchId))
+      ?.name ||
     "—";
 
   // Save uploaded file records
@@ -190,18 +178,12 @@ export default function StudentManagement() {
     if (!DEMO) return false;
 
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ files })
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ files }));
 
       setUploadedFiles(files);
       return true;
-
     } catch (error) {
-      setNotice(
-        "Unable to save Excel data. Browser storage may be full."
-      );
+      setNotice("Unable to save Excel data. Browser storage may be full.");
 
       console.error(error);
       return false;
@@ -210,80 +192,85 @@ export default function StudentManagement() {
 
   // Excel Import
   async function importStudents(event) {
-
-    const file = event.target.files?.[0];
+    const input = event?.target;
+    const file = input?.files?.[0];
 
     if (!file) return;
 
     setBusy(true);
 
     try {
-      const workbook = new ExcelJS.Workbook();
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
 
-      await workbook.xlsx.load(
-        await file.arrayBuffer()
-      );
+      const firstSheetName = workbook.SheetNames?.[0];
+      if (!firstSheetName) {
+        throw new Error("Worksheet not found");
+      }
 
-      const sheet = workbook.worksheets[0];
-
+      const sheet = workbook.Sheets[firstSheetName];
       if (!sheet) {
         throw new Error("Worksheet not found");
       }
 
-      let headerRow = 0;
-      let cols = {};
+      // Extract worksheet into a 2D array (preserves empty cells & keeps numbers/strings intact)
+      const rows = XLSX.utils.sheet_to_json(sheet, {
+        header: 1,
+        defval: "",
+        blankrows: false,
+      });
 
-      for (
-        let i = 1;
-        i <= Math.min(10, sheet.rowCount);
-        i++
-      ) {
-        const row = sheet.getRow(i);
+      if (!Array.isArray(rows) || rows.length === 0) {
+        throw new Error("Excel file is empty");
+      }
+
+      // Helper to safely convert any cell value to a trimmed string
+      const getCellText = (val) => {
+        if (val === undefined || val === null) return "";
+        if (typeof cellText === "function") return cellText(val);
+        return String(val).trim();
+      };
+
+      // 1. Scan top 10 rows to detect the header row and map column indices
+      let headerRowIndex = -1;
+      let cols = {};
+      const maxScanRows = Math.min(10, rows.length);
+
+      for (let i = 0; i < maxScanRows; i++) {
+        const row = rows[i] || [];
         const current = {};
 
-        row.eachCell((cell, index) => {
+        row.forEach((cellVal, colIndex) => {
+          const header = normalizeHeader(getCellText(cellVal));
+          if (!header) return;
 
-          const header = normalizeHeader(
-            cellText(cell)
-          );
-
-          Object.entries(headerNames).forEach(
-            ([field, names]) => {
-              if (names.includes(header)) {
-                current[field] = index;
-              }
+          Object.entries(headerNames).forEach(([field, names]) => {
+            // Only assign the first matching column for each field so duplicates don't overwrite it
+            if (current[field] === undefined && names.includes(header)) {
+              current[field] = colIndex;
             }
-          );
-
+          });
         });
 
-        if (current.id && current.name) {
-          headerRow = i;
+        if (current.id !== undefined && current.name !== undefined) {
+          headerRowIndex = i;
           cols = current;
           break;
         }
       }
 
-      if (!headerRow) {
-        throw new Error(
-          "Student ID and Student Name columns required"
-        );
+      if (headerRowIndex === -1) {
+        throw new Error("Student ID and Student Name columns required");
       }
 
+      // 2. Parse student records below the header row
       const studentsMap = new Map();
 
-      for (
-        let i = headerRow + 1;
-        i <= sheet.rowCount;
-        i++
-      ) {
+      for (let i = headerRowIndex + 1; i < rows.length; i++) {
+        const row = rows[i] || [];
 
-        const row = sheet.getRow(i);
-
-        const get = field =>
-          cols[field]
-            ? cellText(row.getCell(cols[field]))
-            : "";
+        const get = (field) =>
+          cols[field] !== undefined ? getCellText(row[cols[field]]) : "";
 
         const id = normalizeId(get("id"));
         const name = get("name");
@@ -295,87 +282,75 @@ export default function StudentManagement() {
           name,
           phone: get("phone"),
           batch: get("batch"),
-          department: get("department")
+          department: get("department"),
         });
       }
 
       if (studentsMap.size === 0) {
-        throw new Error(
-          "No valid students found in Excel"
-        );
+        throw new Error("No valid students found in Excel");
       }
 
-      // Store each Excel file separately
+      // 3. Store each Excel file separately
       const newFile = {
         id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
         name: file.name,
         uploadedAt: new Date().toISOString(),
-        students: [...studentsMap.values()]
+        students: [...studentsMap.values()],
       };
 
-      const updatedFiles = [
-        ...uploadedFiles,
-        newFile
-      ];
+      const safeUploadedFiles = Array.isArray(uploadedFiles)
+        ? uploadedFiles
+        : [];
+      const updatedFiles = [...safeUploadedFiles, newFile];
 
-      const saved = saveUploadedFiles(updatedFiles);
+      const saved = await saveUploadedFiles(updatedFiles);
 
       if (saved) {
         setNotice(
-          `${file.name} uploaded successfully! ` +
-          `${studentsMap.size} students found.`
+          `${file.name} uploaded successfully! ${studentsMap.size} students found.`,
         );
       }
-
     } catch (error) {
-
       setNotice(
-        "Excel Import Failed: " + error.message
+        "Excel Import Failed: " +
+          (error instanceof Error ? error.message : "Unknown error"),
       );
-
     } finally {
-
       setBusy(false);
-      event.target.value = "";
+      if (input) {
+        input.value = "";
+      }
     }
   }
 
   // Delete individual uploaded Excel file
   function deleteUploadedFile(fileId) {
-
-    const selectedFile = uploadedFiles.find(
-      file => file.id === fileId
-    );
+    const selectedFile = uploadedFiles.find((file) => file.id === fileId);
 
     if (!selectedFile) return;
 
     const confirmed = window.confirm(
       `Are you sure you want to delete "${selectedFile.name}"?\n\n` +
-      "Students imported only from this file will be removed."
+        "Students imported only from this file will be removed.",
     );
 
     if (!confirmed) return;
 
-    const updatedFiles = uploadedFiles.filter(
-      file => file.id !== fileId
-    );
+    const updatedFiles = uploadedFiles.filter((file) => file.id !== fileId);
 
     const saved = saveUploadedFiles(updatedFiles);
 
     if (saved) {
-      setNotice(
-        `${selectedFile.name} deleted successfully!`
-      );
+      setNotice(`${selectedFile.name} deleted successfully!`);
     }
   }
 
   // Delete All Imported Excel Files
   function deleteAllFiles() {
-
     if (uploadedFiles.length === 0) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to delete ALL uploaded Excel files?"
+      "Are you sure you want to delete ALL uploaded Excel files?",
     );
 
     if (!confirmed) return;
@@ -383,9 +358,7 @@ export default function StudentManagement() {
     const saved = saveUploadedFiles([]);
 
     if (saved) {
-      setNotice(
-        "All uploaded Excel files deleted successfully!"
-      );
+      setNotice("All uploaded Excel files deleted successfully!");
     }
   }
 
@@ -394,118 +367,91 @@ export default function StudentManagement() {
     background: "#fff",
     borderRadius: "12px",
     border: "1px solid #e5e7eb",
-    marginBottom: "20px"
+    marginBottom: "20px",
   };
 
   return (
-  <div className="rpr-students">
-
+    <div className="rpr-students">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">
-            STUDENT DIRECTORY
-          </div>
+          <div className="eyebrow">STUDENT DIRECTORY</div>
 
           <h1>Student Management</h1>
 
-          <p>
-            Student ID Search | Website Priority |
-            Excel Fallback
-          </p>
+          <p>Student ID Search | Website Priority | Excel Fallback</p>
         </div>
       </div>
 
       {DEMO && (
         <div className="info-banner">
-          Demo Mode: Website Student Database
-          is not connected yet.
+          Demo Mode: Website Student Database is not connected yet.
         </div>
       )}
 
       {/* Statistics */}
 
       <div className="results-stats">
-
         {[
           ["Website Students", websiteMap.size],
           ["External Students", externalCount],
           ["Matched in Both", duplicateCount],
-          ["Unique Students", allIds.size]
+          ["Unique Students", allIds.size],
         ].map(([label, value]) => (
-
           <div className="stat-card" key={label}>
-            <div className="stat-label">
-              {label}
-            </div>
+            <div className="stat-label">{label}</div>
 
-            <div className="stat-value">
-              {value}
-            </div>
+            <div className="stat-value">{value}</div>
           </div>
-
         ))}
-
       </div>
 
       {/* Student Search */}
 
       <section style={cardStyle}>
-
         <h2>Search Student by ID</h2>
 
         <form
-          onSubmit={event => {
+          onSubmit={(event) => {
             event.preventDefault();
             setSearched(query.trim());
           }}
           style={{
             display: "flex",
             gap: "12px",
-            marginTop: "15px"
+            marginTop: "15px",
           }}
         >
-
           <input
             style={{
               flex: 1,
               padding: "12px",
-              minWidth: 0
+              minWidth: 0,
             }}
             value={query}
-            onChange={event =>
-              setQuery(event.target.value)
-            }
+            onChange={(event) => setQuery(event.target.value)}
             placeholder="Enter Student ID"
           />
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={loading}
-          >
+          <button type="submit" className="btn btn-primary" disabled={loading}>
             Search Student
           </button>
-
         </form>
 
-        {searched && !loading && (
-
-          found ? (
-
+        {searched &&
+          !loading &&
+          (found ? (
             <div style={{ marginTop: "20px" }}>
-
               <div className="info-banner">
                 <strong>{source}</strong>
 
-                {foundWebsite && foundExcel &&
+                {foundWebsite &&
+                  foundExcel &&
                   " — Also found in Excel. Counted once."}
               </div>
 
               <div className="table-wrap">
-
                 <table>
                   <tbody>
-
                     <tr>
                       <th>Student ID</th>
                       <td>{found.id}</td>
@@ -535,33 +481,20 @@ export default function StudentManagement() {
                       <th>Source</th>
                       <td>{source}</td>
                     </tr>
-
                   </tbody>
                 </table>
-
               </div>
-
             </div>
-
           ) : (
-
-            <div
-              className="info-banner"
-              style={{ marginTop: "15px" }}
-            >
+            <div className="info-banner" style={{ marginTop: "15px" }}>
               Student ID not found.
             </div>
-
-          )
-
-        )}
-
+          ))}
       </section>
 
       {/* Excel Upload */}
 
       <section style={cardStyle}>
-
         <h2>Upload Student Excel</h2>
 
         <p style={{ margin: "12px 0" }}>
@@ -580,36 +513,27 @@ export default function StudentManagement() {
         {busy && <p>Importing Excel...</p>}
 
         {notice && (
-          <div
-            className="info-banner"
-            style={{ marginTop: "15px" }}
-          >
+          <div className="info-banner" style={{ marginTop: "15px" }}>
             {notice}
           </div>
         )}
-
       </section>
 
       {/* Uploaded Files List */}
 
       <section style={cardStyle}>
-
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: "12px"
+            gap: "12px",
           }}
         >
-
-          <h2>
-            Uploaded Excel Files ({uploadedFiles.length})
-          </h2>
+          <h2>Uploaded Excel Files ({uploadedFiles.length})</h2>
 
           {uploadedFiles.length > 0 && DEMO && (
-
             <button
               type="button"
               onClick={deleteAllFiles}
@@ -620,31 +544,19 @@ export default function StudentManagement() {
                 border: "1px solid #fecaca",
                 background: "#fee2e2",
                 color: "#b91c1c",
-                cursor: "pointer"
+                cursor: "pointer",
               }}
             >
               Delete All Files
             </button>
-
           )}
-
         </div>
 
         {uploadedFiles.length === 0 ? (
-
-          <p style={{ marginTop: "20px" }}>
-            No Excel files uploaded yet.
-          </p>
-
+          <p style={{ marginTop: "20px" }}>No Excel files uploaded yet.</p>
         ) : (
-
-          <div
-            className="table-wrap"
-            style={{ marginTop: "20px" }}
-          >
-
+          <div className="table-wrap" style={{ marginTop: "20px" }}>
             <table>
-
               <thead>
                 <tr>
                   <th>File Name</th>
@@ -655,63 +567,44 @@ export default function StudentManagement() {
               </thead>
 
               <tbody>
-
-                {uploadedFiles.map(file => (
-
+                {uploadedFiles.map((file) => (
                   <tr key={file.id}>
-
                     <td>
                       <strong>{file.name}</strong>
                     </td>
 
-                    <td>
-                      {file.students.length}
-                    </td>
+                    <td>{file.students.length}</td>
 
                     <td>
                       {file.uploadedAt
-                        ? new Date(
-                            file.uploadedAt
-                          ).toLocaleString("en-GB")
+                        ? new Date(file.uploadedAt).toLocaleString("en-GB")
                         : "Previous Import"}
                     </td>
 
                     <td>
-
                       <button
                         type="button"
                         disabled={busy || !DEMO}
-                        onClick={() =>
-                          deleteUploadedFile(file.id)
-                        }
+                        onClick={() => deleteUploadedFile(file.id)}
                         style={{
                           background: "#fee2e2",
                           color: "#b91c1c",
                           padding: "8px 12px",
                           border: "1px solid #fecaca",
                           borderRadius: "6px",
-                          cursor: "pointer"
+                          cursor: "pointer",
                         }}
                       >
                         🗑 Delete
                       </button>
-
                     </td>
-
                   </tr>
-
                 ))}
-
               </tbody>
-
             </table>
-
           </div>
-
         )}
-
       </section>
-
     </div>
   );
 }

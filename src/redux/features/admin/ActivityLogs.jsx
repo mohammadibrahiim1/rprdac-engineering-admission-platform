@@ -14,8 +14,8 @@ import {
   FileText,
   ArrowRight,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 
-import ExcelJS from "exceljs";
 import { useGetStudentsActivityLogsQuery } from "@/features/admin/studentPanel/services/api/studentApi";
 
 const ActivityLogs = () => {
@@ -77,9 +77,10 @@ const ActivityLogs = () => {
     setSearchParams({});
   };
 
-  const exportToExcel = async () => {
+  const exportToExcel = () => {
     if (!data?.logs || data.logs.length === 0) return;
 
+    // 1. Format the data (same logic as before)
     const formattedData = data.logs.map((log) => {
       const changes = Object.keys(log.updatedData || {})
         .map((key) => {
@@ -100,35 +101,23 @@ const ActivityLogs = () => {
       };
     });
 
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Activity Logs");
+    // 2. Convert JSON array to a SheetJS worksheet
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
 
-    if (formattedData.length > 0) {
-      const keys = Object.keys(formattedData[0]);
-      worksheet.columns = keys.map((key) => ({
-        header: key,
-        key: key,
-        width: 25,
-      }));
+    // 3. Set column widths (equivalent to width: 25 in ExcelJS)
+    const columnKeys = Object.keys(formattedData[0]);
+    worksheet["!cols"] = columnKeys.map(() => ({ wch: 25 }));
 
-      worksheet.getRow(1).font = { bold: true };
-    }
+    // 4. Create a new workbook and append the worksheet
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Activity Logs");
 
-    worksheet.addRows(formattedData);
+    // 5. Generate filename and trigger automatic browser download
+    const fileName = `Logs_${data.student?.studentId || "Student"}_${new Date()
+      .toISOString()
+      .slice(0, 10)}.xlsx`;
 
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-
-    const fileName = `Logs_${data.student?.studentId || "Student"}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-
-    const url = window.URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = fileName;
-    anchor.click();
-    window.URL.revokeObjectURL(url);
+    XLSX.writeFile(workbook, fileName);
   };
 
   return (

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import * as XLSX from "xlsx";
+import { toast } from "sonner";
 import {
-  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -23,18 +24,14 @@ import {
   RefreshCw,
   AlertCircle,
   Check,
-  ArrowUpRight,
   Receipt,
   User,
   CreditCard,
-  Tag,
   Truck,
 } from "lucide-react";
-import { toast } from "sonner";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import ExcelJS from "exceljs";
-import PostCardModal from "../components/PostCardModal";
+
 import {
   useDeleteOrderMutation,
   useGetOrdersQuery,
@@ -48,8 +45,6 @@ const isSameDate = (d1, d2) =>
   d1.getFullYear() === d2.getFullYear() &&
   d1.getMonth() === d2.getMonth() &&
   d1.getDate() === d2.getDate();
-
-const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
 /* ─── STATUS CONFIG ─────────────────────────────────────────── */
 const STATUS_CONFIG = {
@@ -244,13 +239,7 @@ const Orders = () => {
       // SAFE TEXT
       const T = (v) => (v === null || v === undefined ? "" : String(v));
 
-      // NOTO SERIF BENGALI FONT SETUP (VFS placeholder or standard fallback)
-      // Note: jsPDF e bangla text er jonno Base64 string use korte hoy.
-      // Jodi base64 string thake tahole niche add korte paren:
-      // doc.addFileVFS('NotoSerifBengali.ttf', 'YOUR_BASE64_STRING');
-      // doc.addFont('NotoSerifBengali.ttf', 'NotoSerifBengali', 'normal');
-
-      const setFont = (text = "", bold = false) => {
+      (text = "", bold = false) => {
         const isBangla = /[\u0980-\u09FF]/.test(T(text));
         doc.setFont(
           isBangla ? "helvetica" : "helvetica",
@@ -525,135 +514,144 @@ const Orders = () => {
       // SAVE
       doc.save(`invoice_${T(order?.orderId)}.pdf`);
     } catch (err) {
-      toast.error("PDF failed");
+      toast.error(err?.data?.message);
     }
   };
 
   /* ── Excel Export ───────────────────────────────────────── */
 
-  const handleDownloadExcel = async () => {
-    if (!orders?.length) {
+  const handleDownloadExcel = () => {
+    if (!Array.isArray(orders) || orders.length === 0) {
       toast.error("No orders to export!");
       return;
     }
 
     try {
-      // ১. ওয়ার্কবুক ও ওয়ার্কশিট তৈরি
-      const workbook = new ExcelJS.Workbook();
-      const ws = workbook.addWorksheet("Orders");
+      // 1. Header Banner & Table Columns
+      const headerRows = [
+        ["", "RPR DUET Admission Care"],
+        [
+          "",
+          "M.A. Samad Villa In front of DUET Campus, Gazipur, Bangladesh | +880 1742 590 128 | rpr.group2013@gmail.com",
+        ],
+        ["", "Orders Sheet"],
+        [
+          "SL",
+          "Order ID",
+          "Name",
+          "Phone",
+          "Institute",
+          "Department",
+          "Session",
+          "Payment Method",
+          "Amount Paid",
+          "Payment Status",
+          "Txn ID",
+          "Items",
+          "Sl No",
+          "Quantity",
+          "Unit Price",
+          "Sub Total",
+          "Delivery Charge",
+          "Discount",
+          "Total Payable",
+        ],
+      ];
 
-      // ২. হেডার এবং ব্রান্ডিং রো যোগ করা
-      ws.addRow(["", "RPR DUET Admission Care"]);
-      ws.addRow([
-        "",
-        "M.A. Samad Villa In front of DUET Campus, Gazipur, Bangladesh | +880 1742 590 128 | rpr.group2013@gmail.com",
-      ]);
-      ws.addRow(["", "Orders Sheet"]);
-      ws.addRow([
-        "SL",
-        "Order ID",
-        "Name",
-        "Phone",
-        "Institute",
-        "Department",
-        "Session",
-        "Payment Method",
-        "Amount Paid",
-        "Payment Status",
-        "Txn ID",
-        "Items",
-        "Sl No",
-        "Quantity",
-        "Unit Price",
-        "Sub Total",
-        "Delivery Charge",
-        "Discount",
-        "Total Payable",
-      ]);
+      // Helper to safely extract and join array field values
+      const joinValues = (arr, getter) => {
+        const mapped = arr
+          .map(getter)
+          .filter((val) => val !== undefined && val !== null && val !== "");
+        return mapped.length > 0 ? mapped.join(", ") : "—";
+      };
 
-      // স্টাইলিং
-      ws.getRow(1).font = { bold: true, size: 14 };
-      ws.getRow(2).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(3).font = { bold: true, size: 11, color: { argb: "0047AB" } };
-      ws.getRow(4).font = { bold: true };
+      // Helper to safely format numeric/currency fields without losing 0
+      const formatValue = (val, prefix = "") => {
+        return val !== undefined && val !== null && val !== ""
+          ? `${prefix}${val}`
+          : "—";
+      };
 
-      // ৩. অর্ডার ডেটা ম্যাপ করা
-      const data = orders.map((order, i) => {
-        const itemTitles =
-          order.items?.map((item) => item?.title || "").join(", ") || "—";
-        const itemSL =
-          order.items?.map((item) => item?.sl_no || "").join(", ") || "—";
-        const itemQuantities =
-          order.items?.map((item) => item?.quantity || "").join(", ") || "—";
-        const itemPrices =
-          order.items?.map((item) => item?.eachItemPrice || "").join(", ") ||
-          "—";
-        const discounts =
-          order.discounts?.map((item) => item?.amount || "").join(", ") || "—";
+      // 2. Map Order Data
+      const dataRows = orders.map((order, i) => {
+        const items = Array.isArray(order?.items) ? order.items : [];
+        const discountsList = Array.isArray(order?.discounts)
+          ? order.discounts
+          : [];
+
+        const itemTitles = joinValues(items, (item) => item?.title);
+        const itemSL = joinValues(items, (item) => item?.sl_no);
+        const itemQuantities = joinValues(items, (item) => item?.quantity);
+        const itemPrices = joinValues(items, (item) => item?.eachItemPrice);
+        const discounts = joinValues(discountsList, (item) => item?.amount);
 
         return [
           i + 1,
-          order.orderId || "N/A",
-          order.name || "—",
-          order.phone || "—",
-          order.institute || "—",
-          order.department || "—",
-          order.session || "—",
-          order.payment?.method || "—",
-          order.payment?.amountPaid ? `৳${order.payment.amountPaid}` : "—",
-          order.payment?.status || "—",
-          order.payment?.transactionId || "—",
+          order?.orderId || "N/A",
+          order?.name || "—",
+          order?.phone || "—",
+          order?.institute || "—",
+          order?.department || "—",
+          order?.session || "—",
+          order?.payment?.method || "—",
+          formatValue(order?.payment?.amountPaid, "৳"),
+          order?.payment?.status || "—",
+          order?.payment?.transactionId || "—",
           itemTitles,
           itemSL,
           itemQuantities,
           itemPrices,
-          order.subtotal || "—",
-          order.payment?.deliveryCharge || "—",
+          formatValue(order?.subtotal),
+          formatValue(order?.payment?.deliveryCharge),
           discounts,
-          order.totalAmount || "—",
+          formatValue(order?.totalAmount),
         ];
       });
 
-      ws.addRows(data);
+      // 3. Build Worksheet from 2D Array
+      const worksheet = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows]);
 
-      // ৪. কলাম উইডথ সেটআপ
-      ws.columns = [
-        { width: 5 }, // SL
-        { width: 15 }, // Order ID
-        { width: 20 }, // Name
-        { width: 15 }, // Phone
-        { width: 20 }, // Institute
-        { width: 15 }, // Department
-        { width: 10 }, // Session
-        { width: 15 }, // Payment Method
-        { width: 12 }, // Amount Paid
-        { width: 10 }, // Payment Status
-        { width: 18 }, // Txn ID
-        { width: 25 }, // Items
-        { width: 12 }, // Sl No
-        { width: 12 }, // Quantity
-        { width: 12 }, // Unit Price
-        { width: 15 }, // Sub Total
-        { width: 10 }, // Delivery Charge
-        { width: 15 }, // Discount
-        { width: 15 }, // Total Payable
+      // 4. Merge Top Banner Cells across columns B to S (indices 1 to 18)
+      worksheet["!merges"] = [
+        { s: { r: 0, c: 1 }, e: { r: 0, c: 18 } },
+        { s: { r: 1, c: 1 }, e: { r: 1, c: 18 } },
+        { s: { r: 2, c: 1 }, e: { r: 2, c: 18 } },
       ];
 
-      // ৫. বাফার তৈরি এবং ব্রাউজারের নেটিভ পদ্ধতিতে ডাউনলোড ট্রিগার করা
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
+      // 5. Configure Column Widths
+      const columnWidths = [
+        5, // SL
+        15, // Order ID
+        20, // Name
+        15, // Phone
+        20, // Institute
+        15, // Department
+        10, // Session
+        15, // Payment Method
+        12, // Amount Paid
+        12, // Payment Status
+        18, // Txn ID
+        25, // Items
+        12, // Sl No
+        12, // Quantity
+        12, // Unit Price
+        15, // Sub Total
+        14, // Delivery Charge
+        15, // Discount
+        15, // Total Payable
+      ];
+      worksheet["!cols"] = columnWidths.map((wch) => ({ wch }));
 
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "Orders_RPR_DUET.xlsx";
-      anchor.click();
-      window.URL.revokeObjectURL(url);
+      // 6. Create Workbook & Trigger Download
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+      XLSX.writeFile(workbook, "Orders_RPR_DUET.xlsx");
 
       toast.success("Excel exported!");
     } catch (error) {
+      console.error("Order Excel export failed:", error);
       toast.error("Failed to export orders. Please try again.");
     }
   };

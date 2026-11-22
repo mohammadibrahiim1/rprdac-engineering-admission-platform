@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Banknote, Filter, Save, X } from "lucide-react";
-import React, { useEffect, useMemo } from "react";
+import { Banknote, Save, X } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import BatchSelector from "@/components/common/BatchSelector";
 import SubjectSelector from "@/components/common/SubjectSelector";
 import DepartmentSelector from "@/components/common/DepartmentSelector";

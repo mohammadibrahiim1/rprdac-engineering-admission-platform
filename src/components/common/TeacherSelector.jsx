@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { Search, User, Phone } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useGetOnlyTeachersQuery } from '../../redux/features/users/userApi';
+import { useEffect, useRef, useState } from "react";
+import { Search, User, Phone } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useGetOnlyTeachersQuery } from "../../redux/features/users/userApi";
 
-const TeacherSelector = ({ onSelect, resetKey, labelBase, inputBase }) => {
-  const [teacherQuery, setTeacherQuery] = useState('');
-  const [search, setSearch] = useState('');
+const TeacherSelector = ({ onSelect, resetKey, inputBase }) => {
+  const [teacherQuery, setTeacherQuery] = useState("");
+  const [search, setSearch] = useState("");
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -31,12 +31,12 @@ const TeacherSelector = ({ onSelect, resetKey, labelBase, inputBase }) => {
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   useEffect(() => {
-    setTeacherQuery('');
+    setTeacherQuery("");
     setSelectedTeacher(null);
   }, [resetKey]);
 
@@ -57,9 +57,9 @@ const TeacherSelector = ({ onSelect, resetKey, labelBase, inputBase }) => {
 
   return (
     <div className="space-y-3 rounded-xl">
-      <div className={'flex items-center gap-2 text-slate-800'}>
+      <div className={"flex items-center gap-2 text-slate-800"}>
         <User size={18} className="text-blue-600" />
-        <h2 className={'text-sm font-semibold tracking-wider uppercase'}>
+        <h2 className={"text-sm font-semibold tracking-wider uppercase"}>
           Select Teacher
         </h2>
       </div>
@@ -116,7 +116,7 @@ const TeacherSelector = ({ onSelect, resetKey, labelBase, inputBase }) => {
         {selectedTeacher ? (
           <div className="flex flex-col gap-2 p-4 mt-6 border border-blue-100 rounded-lg bg-blue-50/50">
             <div className="flex items-center gap-2 text-blue-700">
-              <User size={14} />{' '}
+              <User size={14} />{" "}
               <span className="text-sm font-semibold uppercase">
                 {selectedTeacher?.userName}
               </span>

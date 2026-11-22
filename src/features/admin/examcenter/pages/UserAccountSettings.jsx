@@ -2,19 +2,13 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   User,
-  Camera,
   Edit3,
   Save,
-  X,
   Shield,
   CheckCircle2,
   Loader2,
-  BadgeCheck,
   Smartphone,
-  Mail,
   CameraIcon,
-  Home,
-  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useSelector } from "react-redux";
@@ -24,15 +18,6 @@ import {
 } from "../../../../redux/features/users/userApi";
 
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.25, ease: [0.25, 0.1, 0.25, 1] },
-  },
-};
 
 const UserAccountSettings = () => {
   const auth = useSelector((state) => state?.auth?.user);

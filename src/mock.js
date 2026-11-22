@@ -1,38 +1,9 @@
 // DEMO ONLY. Sample student records. Production mode NEVER reads these records.
-import { getMCQExam } from "./mcqStore.js";
 import { findStudentById, getExcelStudents } from "./studentLookup.js";
 const DEMO_KEY = "rpr-exam-management-demo-v1";
 
 const batches = [{ id: "test-2026", name: "Test Batch" }];
-const firstNames = [
-  "Rahim",
-  "Karim",
-  "Sumon",
-  "Rakib",
-  "Rifat",
-  "Nusrat",
-  "Tamim",
-  "Shuvo",
-  "Mim",
-  "Sadia",
-  "Arif",
-  "Fahim",
-];
-const lastNames = [
-  "Ahmed",
-  "Hasan",
-  "Islam",
-  "Hossain",
-  "Rahman",
-  "Akter",
-  "Chowdhury",
-  "Sarker",
-  "Khan",
-  "Jahan",
-  "Mahmud",
-  "Alam",
-];
-const departments = ["EEE", "Civil", "Mechanical", "Computer", "Power"];
+
 const students = [];
 // ==============================
 // RPR BATCH MANAGEMENT

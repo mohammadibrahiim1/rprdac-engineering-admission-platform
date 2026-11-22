@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X } from 'lucide-react';
-import { useSystemLockBatchSearch } from '../hooks/useSystemLockBatchSearch';
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, X } from "lucide-react";
+import { useSystemLockBatchSearch } from "../hooks/useSystemLockBatchSearch";
 
 export const SystemLockBatchSelector = ({ value, onChange, error }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,8 +18,8 @@ export const SystemLockBatchSelector = ({ value, onChange, error }) => {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleSelect = (batchTitle) => {
@@ -29,8 +29,8 @@ export const SystemLockBatchSelector = ({ value, onChange, error }) => {
   };
 
   const handleClear = () => {
-    onChange('');
-    setBatchQuery('');
+    onChange("");
+    setBatchQuery("");
   };
 
   return (
@@ -50,7 +50,7 @@ export const SystemLockBatchSelector = ({ value, onChange, error }) => {
             onChange(e.target.value);
           }}
           className={`w-full pl-10 pr-8 py-2 text-sm border rounded-lg focus:outline-none focus:border-[#143F6B] focus:ring-1 focus:ring-[#143F6B] transition-all ${
-            error ? 'border-red-500' : 'border-gray-200'
+            error ? "border-red-500" : "border-gray-200"
           }`}
         />
         {value && (

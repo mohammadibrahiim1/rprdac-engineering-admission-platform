@@ -1,6 +1,4 @@
-import { useEffect, useRef } from 'react';
-
-const ratePerSecond = 0.0277777778;
+import { useEffect, useRef } from "react";
 
 export default function UpdateNursingPopover({
   openPopover,
@@ -25,7 +23,7 @@ export default function UpdateNursingPopover({
 
         {popoverData && (
           <p className="mb-3 text-sm text-gray-500">
-            Editing Duty of:{' '}
+            Editing Duty of:{" "}
             <span className="font-semibold">{popoverData?.employeeName}</span>
             <p className="font-semibold">{popoverData?._id}</p>
           </p>

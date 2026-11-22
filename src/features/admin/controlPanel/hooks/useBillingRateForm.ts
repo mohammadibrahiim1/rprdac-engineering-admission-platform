@@ -33,7 +33,9 @@ export function useBillingRateForm(
     userType: userTypeFilter,
   });
 
-  const usersList: IUser[] = userData?.data?.users || userData?.data || [];
+  const usersList: IUser[] = Array.isArray(userData?.data)
+    ? userData.data
+    : (userData?.data?.users ?? []);
 
   // React Hook Form Setup
   const {

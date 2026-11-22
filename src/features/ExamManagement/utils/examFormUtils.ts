@@ -63,7 +63,7 @@ export function buildExamPatch(
         case "date":
         case "session":
         case "status":
-          patch[key] = values[key];
+          patch.status = values.status;
           break;
         case "batchIds":
           patch.batchIds = values.batchIds;

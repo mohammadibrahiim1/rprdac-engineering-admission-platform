@@ -18,7 +18,8 @@ import {
   useDeleteSolutionCopyMutation,
   useGetAllSolutionCopyQuery,
 } from "../services/solutionCopyApi";
-import { ISolutionCopy } from "../types/SolutionCopy.types";
+import type { ISolutionCopy } from "../types/SolutionCopy.types";
+
 import { toast } from "sonner";
 
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL as string;

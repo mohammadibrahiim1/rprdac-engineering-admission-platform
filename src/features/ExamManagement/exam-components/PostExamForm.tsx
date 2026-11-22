@@ -43,7 +43,6 @@ import { Separator } from "@/components/ui/separator";
 
 interface PostExamFormProps {
   batches?: ExamBatch[];
-  onSubmit: ExamSubmitHandler;
 }
 
 interface RootState {
@@ -58,9 +57,7 @@ interface RootState {
   };
 }
 
-export const PostExamForm: FC<PostExamFormProps> = ({
-  onSubmit: _onSubmit,
-}) => {
+export const PostExamForm: FC<PostExamFormProps> = () => {
   const {
     form,
     batches: fetchedBatches,

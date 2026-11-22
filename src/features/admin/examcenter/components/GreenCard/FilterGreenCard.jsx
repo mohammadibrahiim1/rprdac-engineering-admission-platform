@@ -1,54 +1,18 @@
-// @ts-ignore
-import React from 'react';
-// @ts-ignore
-import { Search, Download, Trash2, Loader2 } from 'lucide-react';
-// @ts-ignore
-import { useGreenCardExplorer } from '../../hooks/useGreenCardExplorer';
+import { Download, Trash2, Loader2 } from "lucide-react";
 
-// @ts-ignore
 const FilterGreenCard = ({
   tableData,
-  // @ts-ignore
-  academicYear,
-  // @ts-ignore
-  summary,
-  // @ts-ignore
-  pagination,
-  // @ts-ignore
-  isLoading,
-  // @ts-ignore
   handleSearchChange,
   search,
-  // @ts-ignore
-  handleSetSession,
-  // @ts-ignore
   range,
   handleRangeChange,
-  // @ts-ignore
   limit,
   setLimit,
-  // @ts-ignore
   selectedIds,
-  // @ts-ignore
-  toggleSelect,
-  // @ts-ignore
-  toggleSelectAll,
-  // @ts-ignore
   handleReset,
-  // @ts-ignore
   handleDeleteSelected,
-  // @ts-ignore
   isDeleting,
-  // @ts-ignore
   handleExport,
-  // @ts-ignore
-  handleEdit,
-  // @ts-ignore
-  SERVER,
-  // @ts-ignore
-  page,
-  // @ts-ignore
-  setPage,
 }) => {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 bg-white mt-6">

@@ -1,14 +1,14 @@
-import React, { useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, CalendarDays, LockKeyhole, X } from 'lucide-react';
-import { Controller } from 'react-hook-form';
+import { useMemo } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, CalendarDays, LockKeyhole, X } from "lucide-react";
+import { Controller } from "react-hook-form";
 
-import { useSystemLockForm } from '../hooks/useSystemLockForm';
-import { LOCK_SCOPES } from '../constants/lockScopes';
-import { validateLockForm } from '../utils/validateLock';
-import { SystemLockBatchSelector } from './SystemLockBatchSelector';
-import { SystemLockScopeSelector } from './SystemLockScopeSelector';
-import { generateDynamicSessions } from '../utils/generateDynamicSessions';
+import { useSystemLockForm } from "../hooks/useSystemLockForm";
+import { LOCK_SCOPES } from "../constants/lockScopes";
+import { validateLockForm } from "../utils/validateLock";
+import { SystemLockBatchSelector } from "./SystemLockBatchSelector";
+import { SystemLockScopeSelector } from "./SystemLockScopeSelector";
+import { generateDynamicSessions } from "../utils/generateDynamicSessions";
 
 export const SystemLockModal = ({
   isOpen,
@@ -29,8 +29,8 @@ export const SystemLockModal = ({
     formState: { errors },
   } = useSystemLockForm(selectedLock);
 
-  const scope = watch('scope');
-  const isActive = watch('isActive');
+  const scope = watch("scope");
+  const isActive = watch("isActive");
   const isEditMode = Boolean(selectedLock?._id);
 
   // Memoize dynamic sessions list so it computes once on load
@@ -42,7 +42,7 @@ export const SystemLockModal = ({
     if (!isValid) {
       Object.entries(validationErrors).forEach(([field, message]) => {
         setError(field, {
-          type: 'manual',
+          type: "manual",
           message,
         });
       });
@@ -66,21 +66,21 @@ export const SystemLockModal = ({
     }
 
     if (formData.scope === LOCK_SCOPES.STUDENT_UPDATE) {
-      payload.batchName = formData.batchName?.trim() || '';
+      payload.batchName = formData.batchName?.trim() || "";
     }
 
     if (formData.scope === LOCK_SCOPES.SESSION_LOCK) {
-      payload.session = formData.session?.trim() || '';
+      payload.session = formData.session?.trim() || "";
     }
 
     if (isEditMode) {
-      if (typeof handleUpdate === 'function') {
+      if (typeof handleUpdate === "function") {
         await handleUpdate(payload, selectedLock, onClose);
       }
       return;
     }
 
-    if (typeof handleCreate === 'function') {
+    if (typeof handleCreate === "function") {
       await handleCreate(payload, selectedLock, onClose);
     }
   };
@@ -98,7 +98,7 @@ export const SystemLockModal = ({
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className="my-auto flex w-full max-w-xl flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl"
           >
             {/* Header */}
@@ -113,7 +113,7 @@ export const SystemLockModal = ({
                     id="system-lock-title"
                     className="text-sm font-bold tracking-tight text-gray-900 sm:text-base"
                   >
-                    {isEditMode ? 'Edit System Lock' : 'Create System Lock'}
+                    {isEditMode ? "Edit System Lock" : "Create System Lock"}
                   </h2>
 
                   <p className="mt-0.5 text-[11px] leading-4 text-gray-500 sm:text-xs">
@@ -158,9 +158,9 @@ export const SystemLockModal = ({
                         onChange={(value) => {
                           field.onChange(value);
                           if (value !== LOCK_SCOPES.STUDENT_UPDATE)
-                            setValue('batchName', '');
+                            setValue("batchName", "");
                           if (value !== LOCK_SCOPES.SESSION_LOCK)
-                            setValue('session', '');
+                            setValue("session", "");
                         }}
                       />
                     )}
@@ -195,13 +195,13 @@ export const SystemLockModal = ({
                     </label>
                     <select
                       id="session"
-                      {...register('session', {
-                        required: 'Academic session is required',
+                      {...register("session", {
+                        required: "Academic session is required",
                       })}
                       className={`block w-full rounded-lg border bg-white px-3 py-2.5 text-xs text-gray-800 outline-none transition cursor-pointer sm:text-sm ${
                         errors.session
-                          ? 'border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'
-                          : 'border-gray-200 hover:border-gray-300 focus:border-[#143F6B] focus:ring-2 focus:ring-[#143F6B]/10'
+                          ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
+                          : "border-gray-200 hover:border-gray-300 focus:border-[#143F6B] focus:ring-2 focus:ring-[#143F6B]/10"
                       }`}
                     >
                       <option value="">-- Choose Session --</option>
@@ -246,7 +246,7 @@ export const SystemLockModal = ({
                         <input
                           id="startDate"
                           type="datetime-local"
-                          {...register('startDate')}
+                          {...register("startDate")}
                           className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-xs text-gray-800 outline-none transition hover:border-gray-300 focus:border-[#143F6B] focus:ring-2 focus:ring-[#143F6B]/10 sm:text-sm"
                         />
                       </div>
@@ -261,7 +261,7 @@ export const SystemLockModal = ({
                         <input
                           id="endDate"
                           type="datetime-local"
-                          {...register('endDate')}
+                          {...register("endDate")}
                           className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-xs text-gray-800 outline-none transition hover:border-gray-300 focus:border-[#143F6B] focus:ring-2 focus:ring-[#143F6B]/10 sm:text-sm"
                         />
                       </div>
@@ -277,8 +277,8 @@ export const SystemLockModal = ({
                     </h3>
                     <p className="mt-0.5 text-[11px] leading-4 text-gray-500">
                       {isActive
-                        ? 'This lock is currently enabled.'
-                        : 'This lock is currently disabled.'}
+                        ? "This lock is currently enabled."
+                        : "This lock is currently disabled."}
                     </p>
                   </div>
 
@@ -288,17 +288,17 @@ export const SystemLockModal = ({
                     aria-checked={Boolean(isActive)}
                     aria-label="Toggle lock status"
                     onClick={() =>
-                      setValue('isActive', !isActive, {
+                      setValue("isActive", !isActive, {
                         shouldDirty: true,
                       })
                     }
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#143F6B]/20 ${
-                      isActive ? 'bg-[#143F6B]' : 'bg-gray-300'
+                      isActive ? "bg-[#143F6B]" : "bg-gray-300"
                     }`}
                   >
                     <span
                       className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                        isActive ? 'translate-x-5' : 'translate-x-0.5'
+                        isActive ? "translate-x-5" : "translate-x-0.5"
                       }`}
                     />
                   </button>
@@ -340,12 +340,12 @@ export const SystemLockModal = ({
                   {isSubmitting ? (
                     <>
                       <span className="mr-2 h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                      {isEditMode ? 'Updating...' : 'Creating...'}
+                      {isEditMode ? "Updating..." : "Creating..."}
                     </>
                   ) : isEditMode ? (
-                    'Update Lock'
+                    "Update Lock"
                   ) : (
-                    'Create Lock'
+                    "Create Lock"
                   )}
                 </button>
               </footer>

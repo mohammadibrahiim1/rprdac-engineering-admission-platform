@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,17 +8,13 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
-  TrendingUp,
-  Clock,
   X,
   Search,
   UserCircle,
   CheckCircle,
   Phone,
-  RefreshCw,
   PlusCircle,
   Calendar,
-  Wallet,
   Pencil,
   Banknote,
 } from "lucide-react";
@@ -65,7 +61,6 @@ const NursingLoanRequest = () => {
   const {
     data,
     isLoading: isFetching,
-    isFetching: isRefetching,
     refetch,
     error: apiError,
   } = useGetLoansQuery({
@@ -176,7 +171,7 @@ const NursingLoanRequest = () => {
     }
   };
 
-  const handleDeleteSelected = async (id) => {
+  const handleDeleteSelected = async () => {
     if (!window.confirm("Delete selected loan requests permanently?")) return;
 
     try {

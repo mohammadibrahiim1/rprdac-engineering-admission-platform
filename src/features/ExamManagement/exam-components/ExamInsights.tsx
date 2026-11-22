@@ -38,6 +38,7 @@ export function ExamInsights({
   mode,
   onClose,
   onEdit,
+  getBatchNames,
 }: InsightProps) {
   const marks = SEED_MARKS[exam.id] ?? [];
   const ranked = marks
@@ -65,7 +66,7 @@ export function ExamInsights({
         <CardTitle>{exam.title}</CardTitle>
         <CardDescription>
           {exam.subject} · {exam.date} · {exam.examType} ·{" "}
-          {(exam.batchIds, batches)}
+          {getBatchNames(exam.batchIds)}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -141,7 +142,14 @@ export function ExamInsights({
                         </span>
                       </td>
                       <td className="px-3 py-2">
-                        <Badge variant={row.passed ? "success" : "secondary"}>
+                        <Badge
+                          variant="secondary"
+                          className={
+                            row.passed
+                              ? "border-green-200 bg-green-50 text-green-700"
+                              : "border-red-200 bg-red-50 text-red-700"
+                          }
+                        >
                           {row.grade}
                         </Badge>
                       </td>

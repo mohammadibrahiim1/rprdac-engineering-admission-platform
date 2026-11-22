@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { useLoaderData } from "react-router-dom";
 
@@ -204,10 +204,7 @@ const AllEmployeeLoans = () => {
                   </thead>
                   <tbody className="font-semibold text-[#101750]">
                     {currentLoans?.map(
-                      (
-                        { _id, createdAt, user, status, amount, userDetails },
-                        index,
-                      ) => (
+                      ({ _id, createdAt, user, status, amount }, index) => (
                         <tr key={_id}>
                           <th className="p-4 px-4 text-xs text-left align-middle border-t-0 border-l-0 border-r-0 whitespace-nowrap">
                             {index + 1}

@@ -6,9 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  XCircle,
-  Frown,
-  User,
   Calendar,
   DollarSign,
   Zap,
@@ -31,21 +28,18 @@ import { formatDateDMY } from "@/constants/dateFormat";
 
 import {
   useDeleteEmployeeDutyMutation,
-  useGetAllEmployeeDutiesWithSummaryQuery,
   useGetEmployeeAllDutiesQuery,
   useUpdateEmployeeDutyMutation,
   useUpdateEmployeeDutyStatusMutation,
 } from "../../../../redux/features/staff/employeeApi";
 
 const EmployeeAllDuties = () => {
-  const [page, setPage] = useState(1);
+  const [, setPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedDuty, setSelectedDuty] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [activeId, setActiveId] = useState(null);
 
   const [filters, setFilters] = useState({
@@ -64,8 +58,6 @@ const EmployeeAllDuties = () => {
     data: rawData,
     isLoading,
     isFetching,
-    isError,
-    error,
     refetch,
   } = useGetEmployeeAllDutiesQuery(filters);
 
@@ -75,15 +67,10 @@ const EmployeeAllDuties = () => {
   const [updateEmployeeDuty, { isLoading: isUpdating }] =
     useUpdateEmployeeDutyMutation();
 
-  const [updateEmployeeDutyStatus, { isLoading: isUpdatingStatus }] =
-    useUpdateEmployeeDutyStatusMutation();
+  const [updateEmployeeDutyStatus] = useUpdateEmployeeDutyStatusMutation();
 
   const duties = useMemo(() => rawData?.duties || [], [rawData?.duties]);
   const pagination = rawData || {};
-
-  const handleChange = (name, value) => {
-    setFilters({ ...filters, [name]: value, page: 1 });
-  };
 
   const handleEditClick = useCallback((item) => {
     setSelectedDuty(item);
@@ -293,7 +280,6 @@ const EmployeeAllDuties = () => {
       status: "",
       paymentStatus: "",
     });
-    setDebouncedSearch("");
   }, []);
 
   // Save duty PDF
@@ -470,7 +456,7 @@ const EmployeeAllDuties = () => {
             6: { fontStyle: "bold" }, // Amount column
           },
           margin: { left: margin, right: margin },
-          didDrawPage: (data) => {
+          didDrawPage: () => {
             drawFooter(doc.internal.getNumberOfPages());
           },
         });
@@ -551,7 +537,7 @@ const EmployeeAllDuties = () => {
 
       toast.success("PDF Downloaded Successfully!");
     } catch (err) {
-      toast.error("Error generating PDF");
+      toast.error(err?.data?.message);
     } finally {
       setIsGeneratingPDF(false);
     }

@@ -2,13 +2,17 @@ import { useState, useEffect, useMemo } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 import {
+  BulkExamMarksFormInput,
   BulkExamMarksFormValues,
   bulkExamMarksZodSchema,
   IExam,
   IStudent,
 } from "../types/ExamMarksEntry.types";
+
+import { StudentMarkPayloadItem } from "../types/Exam.types";
+
 import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 import { useGetStudentsQuery } from "@/features/admin/studentPanel/services/api/studentApi";
 import {
@@ -30,7 +34,11 @@ export function useExamMarksEntry() {
     useGetBatchesQuery(examBatchSearch);
 
   // Form Setup
-  const form = useForm<BulkExamMarksFormValues>({
+  const form = useForm<
+    BulkExamMarksFormInput,
+    unknown,
+    BulkExamMarksFormValues
+  >({
     resolver: zodResolver(bulkExamMarksZodSchema),
     defaultValues: {
       batchId: "",
@@ -80,7 +88,7 @@ export function useExamMarksEntry() {
     data: examsResponse,
     isLoading: isLoadingExams,
     refetch: refetchExams,
-  } = useGetExamsQuery(selectedBatchId, {
+  } = useGetExamsQuery(undefined, {
     skip: !selectedBatchId,
   });
 
@@ -180,22 +188,6 @@ export function useExamMarksEntry() {
       .replace(/[\s_-]+/g, "");
   };
 
-  const getExcelCellValue = (cell: ExcelJS.Cell): unknown => {
-    const value = cell.value;
-
-    if (value === null || value === undefined) return "";
-
-    if (typeof value === "object") {
-      if ("result" in value) return (value as any).result ?? "";
-      if ("richText" in value)
-        return (value as any).richText.map((item: any) => item.text).join("");
-      if ("text" in value) return (value as any).text ?? "";
-      if ("hyperlink" in value) return (value as any).text ?? "";
-    }
-
-    return value;
-  };
-
   const parseExcelNumber = (
     value: unknown,
     columnName: string,
@@ -230,60 +222,91 @@ export function useExamMarksEntry() {
 
     const reader = new FileReader();
 
-    reader.onload = async (event) => {
+    reader.onload = (event) => {
       try {
         const buffer = event.target?.result;
+
         if (!(buffer instanceof ArrayBuffer)) {
           throw new Error("Unable to read Excel file.");
         }
 
-        const workbook = new ExcelJS.Workbook();
-        await workbook.xlsx.load(buffer);
+        // Read workbook using SheetJS
+        const workbook = XLSX.read(buffer, {
+          type: "array",
+          cellDates: false,
+        });
 
-        const worksheet = workbook.worksheets[0];
-        if (!worksheet || worksheet.rowCount < 2) {
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = firstSheetName
+          ? workbook.Sheets[firstSheetName]
+          : undefined;
+
+        if (!worksheet) {
+          throw new Error("Excel file contains no worksheet.");
+        }
+
+        // Convert worksheet into a 2D array
+        const rows = XLSX.utils.sheet_to_json<unknown[]>(worksheet, {
+          header: 1,
+          defval: "",
+          raw: true,
+          blankrows: true,
+        });
+
+        if (rows.length < 2) {
           throw new Error("Excel file contains no student records.");
         }
 
         // ===== Headers =====
-        const headerRow = worksheet.getRow(1);
+        const headerRow: unknown[] = rows[0] ?? [];
         const headerMap = new Map<string, number>();
 
-        headerRow.eachCell({ includeEmpty: false }, (cell, columnNumber) => {
-          const header = normalizeHeader(getExcelCellValue(cell));
+        headerRow.forEach((value, columnIndex) => {
+          const header = normalizeHeader(value);
+
           if (!header) return;
+
           if (headerMap.has(header)) {
             throw new Error(`Duplicate Excel column: ${header}`);
           }
-          headerMap.set(header, columnNumber);
+
+          headerMap.set(header, columnIndex);
         });
 
         const findColumn = (aliases: string[]): number | undefined => {
           for (const alias of aliases) {
             const column = headerMap.get(alias);
-            if (column !== undefined) return column;
+
+            if (column !== undefined) {
+              return column;
+            }
           }
+
           return undefined;
         };
 
         const studentIdColumn = findColumn(["studentid", "studentcode", "id"]);
+
         const answeredColumn = findColumn([
           "mcqanswered",
           "totalanswered",
           "answered",
         ]);
+
         const correctColumn = findColumn([
           "mcqcorrect",
           "mcqright",
           "correct",
           "right",
         ]);
+
         const incorrectColumn = findColumn([
           "mcqincorrect",
           "mcqwrong",
           "incorrect",
           "wrong",
         ]);
+
         const marksColumn = findColumn([
           "mcqmarks",
           "mcqscore",
@@ -291,15 +314,15 @@ export function useExamMarksEntry() {
           "score",
         ]);
 
-        if (!studentIdColumn) {
+        if (studentIdColumn === undefined) {
           throw new Error("Student ID column is missing in Excel.");
         }
 
         if (
-          !answeredColumn &&
-          !correctColumn &&
-          !incorrectColumn &&
-          !marksColumn
+          answeredColumn === undefined &&
+          correctColumn === undefined &&
+          incorrectColumn === undefined &&
+          marksColumn === undefined
         ) {
           throw new Error("No MCQ marks columns found in Excel.");
         }
@@ -308,62 +331,76 @@ export function useExamMarksEntry() {
         const excelStudentMap = new Map<string, ExcelMarkRecord>();
         const excelErrors: string[] = [];
 
-        worksheet.eachRow((row, rowNumber) => {
-          if (rowNumber === 1) return;
+        const getRowValue = (row: unknown[], columnIndex: number): unknown =>
+          row[columnIndex] ?? "";
 
-          const rawStudentId = getExcelCellValue(row.getCell(studentIdColumn));
+        for (let rowIndex = 1; rowIndex < rows.length; rowIndex++) {
+          const row = rows[rowIndex] ?? [];
+          const rowNumber = rowIndex + 1;
+
+          const rawStudentId = getRowValue(row, studentIdColumn);
+
           if (
             rawStudentId === null ||
             rawStudentId === undefined ||
             String(rawStudentId).trim() === ""
           ) {
-            return;
+            continue;
           }
 
           const studentId = normalizeStudentId(rawStudentId);
-          if (!studentId) return;
+
+          if (!studentId) continue;
 
           if (excelStudentMap.has(studentId)) {
             excelErrors.push(
               `Duplicate Student ID ${studentId} at row ${rowNumber}`,
             );
-            return;
+            continue;
           }
 
           const record: ExcelMarkRecord = {
             studentId,
-            mcqAnswered: answeredColumn
-              ? parseExcelNumber(
-                  getExcelCellValue(row.getCell(answeredColumn)),
-                  "MCQ Answered",
-                  studentId,
-                )
-              : undefined,
-            mcqCorrect: correctColumn
-              ? parseExcelNumber(
-                  getExcelCellValue(row.getCell(correctColumn)),
-                  "MCQ Correct",
-                  studentId,
-                )
-              : undefined,
-            mcqIncorrect: incorrectColumn
-              ? parseExcelNumber(
-                  getExcelCellValue(row.getCell(incorrectColumn)),
-                  "MCQ Incorrect",
-                  studentId,
-                )
-              : undefined,
-            mcqMarks: marksColumn
-              ? parseExcelNumber(
-                  getExcelCellValue(row.getCell(marksColumn)),
-                  "MCQ Marks",
-                  studentId,
-                )
-              : undefined,
+
+            mcqAnswered:
+              answeredColumn !== undefined
+                ? parseExcelNumber(
+                    getRowValue(row, answeredColumn),
+                    "MCQ Answered",
+                    studentId,
+                  )
+                : undefined,
+
+            mcqCorrect:
+              correctColumn !== undefined
+                ? parseExcelNumber(
+                    getRowValue(row, correctColumn),
+                    "MCQ Correct",
+                    studentId,
+                  )
+                : undefined,
+
+            mcqIncorrect:
+              incorrectColumn !== undefined
+                ? parseExcelNumber(
+                    getRowValue(row, incorrectColumn),
+                    "MCQ Incorrect",
+                    studentId,
+                  )
+                : undefined,
+
+            mcqMarks:
+              marksColumn !== undefined
+                ? parseExcelNumber(
+                    getRowValue(row, marksColumn),
+                    "MCQ Marks",
+                    studentId,
+                  )
+                : undefined,
           };
 
           excelStudentMap.set(studentId, record);
-        });
+        }
 
         if (excelErrors.length > 0) {
           throw new Error(
@@ -377,26 +414,32 @@ export function useExamMarksEntry() {
 
         // ===== Current Form Students =====
         const currentStudents = form.getValues("studentsMarks");
+
         if (currentStudents.length === 0) {
           throw new Error("No students found in the selected batch.");
         }
 
         const batchStudentMap = new Map<string, number>();
+
         currentStudents.forEach((student, index) => {
           const studentId = normalizeStudentId(student.studentId);
+
           if (!studentId) {
             throw new Error(`Student at index ${index} has no Student ID.`);
           }
+
           if (batchStudentMap.has(studentId)) {
             throw new Error(
               `Duplicate Student ID in selected batch: ${studentId}`,
             );
           }
+
           batchStudentMap.set(studentId, index);
         });
 
         // ===== Validate Excel IDs against batch =====
         const unmatchedIds: string[] = [];
+
         for (const excelId of excelStudentMap.keys()) {
           if (!batchStudentMap.has(excelId)) {
             unmatchedIds.push(excelId);
@@ -420,6 +463,7 @@ export function useExamMarksEntry() {
 
         for (const [excelId, excelRecord] of excelStudentMap) {
           const formIndex = batchStudentMap.get(excelId);
+
           if (formIndex === undefined) {
             throw new Error(`Student mapping failed: ${excelId}`);
           }
@@ -463,6 +507,7 @@ export function useExamMarksEntry() {
         );
       } catch (error) {
         console.error("Excel marks import error:", error);
+
         toast.error(
           error instanceof Error ? error.message : "Excel upload failed.",
         );
@@ -512,7 +557,7 @@ export function useExamMarksEntry() {
     const maxWritten = Number(selectedExam?.writtenFullMarks) ?? fullMarks;
 
     // Validate & Format each student's data to strictly match backend Zod schema
-    const formattedStudentsMarks = [];
+    const formattedStudentsMarks: StudentMarkPayloadItem[] = [];
 
     for (let i = 0; i < values.studentsMarks.length; i++) {
       const s = values.studentsMarks[i];

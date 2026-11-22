@@ -1,33 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from "react";
 import {
-  AlertTriangle,
-  Loader2,
   Receipt,
   User,
   Calendar,
   Award,
   Printer,
-  Download,
   CheckCircle2,
   FileText,
   ChevronRight,
-  Building2,
-  Phone,
-  Mail,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useStudentPortalData } from '../hooks/studentPortalData';
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { useStudentPortalData } from "../hooks/studentPortalData";
 
 const StudentInvoice = () => {
-  const {
-    studentInvoices,
-    isInvoiceLoading,
-    isInvoiceError,
-    invoiceErrorMessage,
-    money,
-    studentInfo,
-    refetchInvoices,
-  } = useStudentPortalData();
+  const { studentInvoices, invoiceErrorMessage, money, studentInfo } =
+    useStudentPortalData();
 
   // State to hold the currently selected invoice for the right pane
   const [selectedInvoice, setSelectedInvoice] = useState(null);
@@ -45,11 +32,11 @@ const StudentInvoice = () => {
     const printContent = invoicePrintRef.current;
     if (!printContent) return;
 
-    const windowPrint = window.open('', '', 'width=900,height=650');
+    const windowPrint = window.open("", "", "width=900,height=650");
     windowPrint.document.write(`
       <html>
         <head>
-          <title>Invoice - ${selectedInvoice?.invoiceNumber || 'Details'}</title>
+          <title>Invoice - ${selectedInvoice?.invoiceNumber || "Details"}</title>
           <script src="https://cdn.tailwindcss.com"></script>
           <style>
             @media print {
@@ -79,7 +66,7 @@ const StudentInvoice = () => {
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
           className="relative mb-8 p-6 sm:p-7 bg-gradient-to-br from-[#55004B] via-[#6a0060] to-[#800075] text-white shadow-xl overflow-hidden border border-purple-500/10"
         >
           <div className="absolute top-0 right-0 w-80 h-80 transform translate-x-20 -translate-y-20 rounded-full bg-white/10 blur-3xl pointer-events-none" />
@@ -95,24 +82,24 @@ const StudentInvoice = () => {
                   Student Portal Dashboard
                 </span>
                 <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl capitalize">
-                  Welcome back, {studentInfo?.name || 'Student'}!
+                  Welcome back, {studentInfo?.name || "Student"}!
                 </h1>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-purple-100/90">
                   <span className="flex items-center gap-1 bg-black/15 px-2.5 py-1 rounded-lg border border-white/5">
                     <User size={12} className="text-purple-300" />
-                    UID:{' '}
+                    UID:{" "}
                     <span className="text-white font-medium">
                       {studentInfo?.studentUniqueId ||
                         studentInfo?.userId ||
-                        'N/A'}
+                        "N/A"}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 bg-black/15 px-2.5 py-1 rounded-lg border border-white/5">
                     <Award size={12} className="text-purple-300" />
-                    Batch:{' '}
+                    Batch:{" "}
                     <span className="text-white font-medium">
-                      {studentInfo?.batch || 'N/A'}
+                      {studentInfo?.batch || "N/A"}
                     </span>
                   </span>
                 </div>
@@ -125,10 +112,10 @@ const StudentInvoice = () => {
                 Ledger Sync:
               </span>
               <span className="text-xs font-bold text-white">
-                {new Date().toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
+                {new Date().toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
                 })}
               </span>
             </div>
@@ -182,8 +169,8 @@ const StudentInvoice = () => {
                             transition={{ duration: 0.15, delay: index * 0.03 }}
                             className={`cursor-pointer transition-all ${
                               isSelected
-                                ? 'bg-purple-50/70 border-l-4 border-l-[#55004B]'
-                                : 'hover:bg-slate-50/60'
+                                ? "bg-purple-50/70 border-l-4 border-l-[#55004B]"
+                                : "hover:bg-slate-50/60"
                             }`}
                           >
                             <td className="px-4 py-3 text-xs text-center font-mono text-slate-400">
@@ -205,16 +192,16 @@ const StudentInvoice = () => {
                               {invoice.createdAt
                                 ? new Date(
                                     invoice.createdAt,
-                                  ).toLocaleDateString('en-GB')
-                                : 'N/A'}
+                                  ).toLocaleDateString("en-GB")
+                                : "N/A"}
                             </td>
                             <td className="px-3 py-3 text-right text-slate-400">
                               <ChevronRight
                                 size={14}
                                 className={
                                   isSelected
-                                    ? 'text-[#55004B] translate-x-0.5'
-                                    : ''
+                                    ? "text-[#55004B] translate-x-0.5"
+                                    : ""
                                 }
                               />
                             </td>
@@ -279,19 +266,19 @@ const StudentInvoice = () => {
                       </div>
                       <div className="text-right">
                         <span className="inline-block bg-purple-50 text-[#55004B] font-mono text-xs font-bold px-2.5 py-1 rounded-md border border-purple-100">
-                          {selectedInvoice.invoiceNumber || 'INV-000'}
+                          {selectedInvoice.invoiceNumber || "INV-000"}
                         </span>
                         <p className="text-[11px] font-mono text-slate-400 mt-1">
-                          Date:{' '}
+                          Date:{" "}
                           {selectedInvoice.createdAt
                             ? new Date(
                                 selectedInvoice.createdAt,
-                              ).toLocaleDateString('en-GB', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
+                              ).toLocaleDateString("en-GB", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
                               })
-                            : 'N/A'}
+                            : "N/A"}
                         </p>
                       </div>
                     </div>
@@ -302,20 +289,20 @@ const StudentInvoice = () => {
                         Billed To:
                       </p>
                       <p className="font-bold text-slate-900 text-sm">
-                        {studentInfo?.name || 'Student Name'}
+                        {studentInfo?.name || "Student Name"}
                       </p>
                       <p className="text-slate-500">
-                        Student ID:{' '}
+                        Student ID:{" "}
                         <span className="font-mono font-medium text-slate-700">
                           {studentInfo?.studentId ||
                             studentInfo?.userId ||
-                            'N/A'}
+                            "N/A"}
                         </span>
                       </p>
                       <p className="text-slate-500">
-                        Batch / Program:{' '}
+                        Batch / Program:{" "}
                         <span className="font-medium text-slate-700">
-                          {studentInfo?.batch || 'N/A'}
+                          {studentInfo?.batch || "N/A"}
                         </span>
                       </p>
                     </div>
@@ -325,7 +312,7 @@ const StudentInvoice = () => {
                       <div className="flex justify-between py-1.5 border-b border-slate-100">
                         <span className="text-slate-500">Payment Method</span>
                         <span className="font-semibold text-slate-700 uppercase">
-                          {selectedInvoice.paymentMethod || 'Cash'}
+                          {selectedInvoice.paymentMethod || "Cash"}
                         </span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-100">
@@ -365,9 +352,9 @@ const StudentInvoice = () => {
                         Verified & Processed
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono text-right">
-                        Auth ID:{' '}
+                        Auth ID:{" "}
                         {selectedInvoice._id?.slice(-6).toUpperCase() ||
-                          'SYS-OK'}
+                          "SYS-OK"}
                       </div>
                     </div>
                   </div>

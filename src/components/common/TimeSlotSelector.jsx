@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Clock, Search } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from "react";
+import { Clock } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 const timeSlots = [
-  { id: 1, slot: '09:30 AM - 11:00 AM' },
-  { id: 2, slot: '11:00 AM - 12:30 PM' },
-  { id: 3, slot: '09:30 AM - 12:30 PM' },
-  { id: 4, slot: '02:30 PM - 04:00 PM' },
-  { id: 5, slot: '04:00 PM - 05:30 PM' },
-  { id: 6, slot: '02:30 PM - 05:30 PM' },
-  { id: 7, slot: '06:30 PM - 08:00 PM' },
-  { id: 8, slot: '08:00 PM - 09:30 PM' },
-  { id: 9, slot: '06:30 PM - 09:30 PM' },
+  { id: 1, slot: "09:30 AM - 11:00 AM" },
+  { id: 2, slot: "11:00 AM - 12:30 PM" },
+  { id: 3, slot: "09:30 AM - 12:30 PM" },
+  { id: 4, slot: "02:30 PM - 04:00 PM" },
+  { id: 5, slot: "04:00 PM - 05:30 PM" },
+  { id: 6, slot: "02:30 PM - 05:30 PM" },
+  { id: 7, slot: "06:30 PM - 08:00 PM" },
+  { id: 8, slot: "08:00 PM - 09:30 PM" },
+  { id: 9, slot: "06:30 PM - 09:30 PM" },
 ];
 
 const TimeSlotSelector = ({
@@ -20,17 +20,17 @@ const TimeSlotSelector = ({
   labelBase,
   inputBase,
 }) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [, setSelected] = useState(null);
 
   const dropdownRef = useRef(null);
 
   useEffect(() => {
     if (value) {
-      if (typeof value === 'object') {
-        setQuery(value.title || '');
-      } else if (typeof value === 'string') {
+      if (typeof value === "object") {
+        setQuery(value.title || "");
+      } else if (typeof value === "string") {
         setQuery(value);
       }
     }
@@ -43,8 +43,8 @@ const TimeSlotSelector = ({
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const filteredSlots = timeSlots?.filter((slot) =>
@@ -53,14 +53,14 @@ const TimeSlotSelector = ({
 
   useEffect(() => {
     if (!value) {
-      setQuery('');
+      setQuery("");
       return;
     }
 
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       setQuery(value);
-    } else if (typeof value === 'object') {
-      setQuery(value?.title || value?.name || '');
+    } else if (typeof value === "object") {
+      setQuery(value?.title || value?.name || "");
     }
   }, [value, resetKey]);
 

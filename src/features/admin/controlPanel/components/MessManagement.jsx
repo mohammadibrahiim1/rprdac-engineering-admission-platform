@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Trash2, Plus, Search, Building, Edit, Loader } from "lucide-react";
 
 import {

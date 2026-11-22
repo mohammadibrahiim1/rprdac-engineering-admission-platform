@@ -1,33 +1,23 @@
-import React, { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useGetAllEmployeeDutiesWithSummaryQuery } from "../../../../redux/features/staff/employeeApi";
 import {
   AlertCircle,
   CheckCircle,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
-  FileText,
-  Loader,
   Search,
   User,
-  Users,
   Filter,
-  ArrowUpRight,
   Phone,
   Banknote,
   Zap,
-  X,
   RefreshCw,
   Plus,
   Loader2,
   XCircle,
-  Frown,
-  Calendar,
   Clock,
-  Home,
-  ChevronRightIcon,
   EyeOff,
   Eye,
   File,
@@ -38,12 +28,12 @@ import {
   BarChart3,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import EmployeeFilterSidebar from "../components/EmployeeFilterSidebar";
 import EmployeePaymentModal from "../components/EmployeePaymentModal";
 
-import ExcelJS from "exceljs";
 import { formatTimeAMPM } from "@/constants/timeFormat";
 import { formatDutyTime } from "@/constants/formateDutyTime";
 
@@ -70,7 +60,7 @@ const AllEmployees = () => {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
 
   // Data fetching
-  const { data, isError, error, isLoading, refetch, isFetching } =
+  const { data, error, isLoading, refetch, isFetching } =
     useGetAllEmployeeDutiesWithSummaryQuery(filters);
 
   // Debounce search
@@ -158,10 +148,6 @@ const AllEmployees = () => {
     setPaymentModalOpen(true);
   };
 
-  const handleChange = (name, value) => {
-    setFilters({ ...filters, [name]: value, page: 1 });
-  };
-
   const handlePageChange = (newPage) => {
     setFilters({ ...filters, page: newPage });
   };
@@ -209,24 +195,8 @@ const AllEmployees = () => {
       : "text-rose-800 border-rose-300";
   };
 
-  const handleAction = (action, employee) => {
-    switch (action) {
-      case "statement":
-        toast.success(`Opening statement for ${employee.userName}`);
-        break;
-      case "invoice":
-        toast.success(`Generating invoice for ${employee.userName}`);
-        break;
-      case "payment":
-        toast.success(`Processing payment for ${employee.userName}`);
-        break;
-      default:
-        break;
-    }
-  };
-
-  const exportToExcel = async () => {
-    if (!employees || employees.length === 0) {
+  const exportToExcel = () => {
+    if (!Array.isArray(employees) || employees.length === 0) {
       toast.error("No data to export");
       return;
     }
@@ -234,6 +204,7 @@ const AllEmployees = () => {
     try {
       const now = new Date();
       const dateTime = now.toLocaleString("en-BD", {
+        timeZone: "Asia/Dhaka",
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -249,13 +220,27 @@ const AllEmployees = () => {
       const contacts =
         "+880 1742 590 128 | +880 1901 852 989 | rpr.group2013@gmail.com";
 
+      // Safely normalize phone numbers (strips +880 country prefix if 13 digits)
       const formatPhone = (phone) => {
-        if (!phone) return "N/A";
-        const digits = phone.toString().replace(/\D/g, "");
-        return digits.length === 11 ? digits : digits.padStart(11, "0");
+        if (phone === undefined || phone === null || phone === "") return "N/A";
+        const digits = String(phone).replace(/\D/g, "");
+        if (!digits) return "N/A";
+        const normalized =
+          digits.length === 13 && digits.startsWith("880")
+            ? digits.slice(2)
+            : digits;
+        return normalized.length >= 11
+          ? normalized
+          : normalized.padStart(11, "0");
       };
 
-      // ১. হেডার অ্যারে
+      // Safely format currency amounts to 2 decimal places as actual numbers
+      const formatAmount = (val) => {
+        const num = Number(val);
+        return Number.isFinite(num) ? Number(num.toFixed(2)) : 0;
+      };
+
+      // 1. Table Headers
       const headers = [
         "#",
         "ID",
@@ -273,107 +258,100 @@ const AllEmployees = () => {
         "Net Payable (After Loan)",
       ];
 
-      // ২. ডাটা ম্যাপিং
+      // Safe pagination defaults in case filters.page or filters.limit is missing
+      const safePage = Math.max(1, Number(filters?.page) || 1);
+      const safeLimit = Math.max(1, Number(filters?.limit) || 10);
+
+      // 2. Map Employee Rows
       const dataRows = employees.map((emp, i) => [
-        (filters.page - 1) * filters.limit + (i + 1),
+        (safePage - 1) * safeLimit + (i + 1),
         emp?.userId || emp?.employeeInfo?.userId || "N/A",
         emp?.userName || emp?.employeeInfo?.userName || "N/A",
-        formatPhone(emp?.phone || emp?.employeeInfo?.phone || ""),
-        emp?.totalDuties || 0,
-        emp?.approvedDuties || 0,
-        emp?.pendingDuties || 0,
-        Number(emp?.totalAmount || 0).toFixed(2),
-        Number(emp?.approvedAmount || 0).toFixed(2),
-        Number(emp?.paidAmount || 0).toFixed(2),
-        Number(emp?.unpaidAmount || 0).toFixed(2),
-        Number(emp?.loanAmount || 0).toFixed(2),
-        Number(emp?.payableAmount || 0).toFixed(2),
-        Number(emp?.netPayable || 0).toFixed(2),
+        formatPhone(emp?.phone || emp?.employeeInfo?.phone),
+        Number(emp?.totalDuties) || 0,
+        Number(emp?.approvedDuties) || 0,
+        Number(emp?.pendingDuties) || 0,
+        formatAmount(emp?.totalAmount),
+        formatAmount(emp?.approvedAmount),
+        formatAmount(emp?.paidAmount),
+        formatAmount(emp?.unpaidAmount),
+        formatAmount(emp?.loanAmount),
+        formatAmount(emp?.payableAmount),
+        formatAmount(emp?.netPayable),
       ]);
 
-      // ৩. ওয়ার্কবুক ও ওয়ার্কশিট তৈরি
-      const workbook = new ExcelJS.Workbook();
-      const ws = workbook.addWorksheet("Employee Summary");
-
-      // ৪. এক্সেল শিটে রো গুলো ক্রমানুসারে যোগ করা (SheetData স্ট্রাকচার অনুযায়ী)
-      ws.addRow([companyName]);
-      ws.addRow([address]);
-      ws.addRow([contacts]);
-      ws.addRow([""]);
-      ws.addRow(["EMPLOYEE PERFORMANCE & PAYMENT SUMMARY REPORT"]);
-      ws.addRow([""]);
-      ws.addRow([`Generated on: ${dateTime}`]);
-      ws.addRow([""]);
-      ws.addRow(["FILTERS APPLIED:"]);
-      ws.addRow(["Start Date:", filters.startDate || "All"]);
-      ws.addRow(["End Date:", filters.endDate || "All"]);
-      ws.addRow(["Month:", filters.month || "All"]);
-      ws.addRow(["Year:", filters.year || "All"]);
-      ws.addRow(["Status:", filters.status || "All"]);
-      ws.addRow([""]);
-      ws.addRow(headers); // মূল টেবিল হেডার (Row 16)
-
-      // ডেটা রো গুলো যুক্ত করা
-      ws.addRows(dataRows);
-
-      // ৫. প্রফেশনাল স্টাইলিং ও ফন্ট সেটআপ
-      ws.getRow(1).font = { bold: true, size: 14, color: { argb: "003366" } };
-      ws.getRow(2).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(3).font = { italic: true, size: 10, color: { argb: "555555" } };
-      ws.getRow(5).font = { bold: true, size: 12, color: { argb: "0047AB" } };
-      ws.getRow(7).font = { italic: true, size: 10 };
-      ws.getRow(9).font = { bold: true, size: 10, color: { argb: "333333" } };
-
-      // মূল টেবিলের হেডার রো (Row 16) বোল্ড করা
-      ws.getRow(16).font = { bold: true };
-
-      // ৬. কলাম উইডথ সেটআপ
-      ws.columns = [
-        { width: 5 }, // #
-        { width: 10 }, // ID
-        { width: 20 }, // Name
-        { width: 15 }, // Phone
-        { width: 12 }, // Total Duties
-        { width: 10 }, // Approved
-        { width: 10 }, // Pending
-        { width: 15 }, // Total Amount
-        { width: 15 }, // Approved Amount
-        { width: 15 }, // Paid Amount
-        { width: 15 }, // Unpaid/Due Amount
-        { width: 15 }, // Loan Amount
-        { width: 18 }, // Payable
-        { width: 20 }, // Net Payable
+      // 3. Assemble 2D Array of Arrays (AOA)
+      const sheetData = [
+        [companyName], // Row 1 (index 0)
+        [address], // Row 2 (index 1)
+        [contacts], // Row 3 (index 2)
+        [], // Row 4 (index 3 - Spacer)
+        ["EMPLOYEE PERFORMANCE & PAYMENT SUMMARY REPORT"], // Row 5 (index 4)
+        [], // Row 6 (index 5 - Spacer)
+        [`Generated on: ${dateTime}`], // Row 7 (index 6)
+        [], // Row 8 (index 7 - Spacer)
+        ["FILTERS APPLIED:"], // Row 9 (index 8)
+        ["Start Date:", filters?.startDate || "All"], // Row 10 (index 9)
+        ["End Date:", filters?.endDate || "All"], // Row 11 (index 10)
+        ["Month:", filters?.month || "All"], // Row 12 (index 11)
+        ["Year:", filters?.year || "All"], // Row 13 (index 12)
+        ["Status:", filters?.status || "All"], // Row 14 (index 13)
+        [], // Row 15 (index 14 - Spacer)
+        headers, // Row 16 (index 15)
+        ...dataRows,
       ];
 
-      // ৭. বাফার তৈরি এবং ব্রাউজারে ফাইল ডাউনলোড ট্রিগার করা
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      // 4. Create Worksheet from AOA
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
+
+      // 5. Merge Top Banner Rows across all 14 columns (A to N, indices 0 to 13)
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 13 } }, // A1:N1
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 13 } }, // A2:N2
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 13 } }, // A3:N3
+        { s: { r: 4, c: 0 }, e: { r: 4, c: 13 } }, // A5:N5
+        { s: { r: 6, c: 0 }, e: { r: 6, c: 13 } }, // A7:N7
+      ];
+
+      // 6. Configure Column Widths
+      const columnWidths = [
+        6, // #
+        12, // ID
+        22, // Name
+        16, // Phone
+        14, // Total Duties
+        11, // Approved
+        11, // Pending
+        16, // Total Amount
+        17, // Approved Amount
+        15, // Paid Amount
+        19, // Unpaid/Due Amount
+        15, // Loan Amount
+        22, // Payable (Appr - Paid)
+        24, // Net Payable (After Loan)
+      ];
+      ws["!cols"] = columnWidths.map((wch) => ({ wch }));
+
+      // 7. Create Workbook & Trigger Download (Bangladesh Date)
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, ws, "Employee Summary");
+
+      const localDate = now.toLocaleDateString("en-CA", {
+        timeZone: "Asia/Dhaka",
       });
+      const fileName = `Employee_Report_${localDate}.xlsx`;
 
-      const fileName = `Employee_Report_${now.toISOString().split("T")[0]}.xlsx`;
-
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.click();
-      window.URL.revokeObjectURL(url);
+      XLSX.writeFile(workbook, fileName);
 
       toast.success("Detailed report exported successfully");
     } catch (error) {
-      toast.error("Failed to export employee report. Please try again.");
+      console.error("Failed to export employee report:", error);
+      toast.error(
+        error?.data?.message ||
+          error?.message ||
+          "Failed to export report. Please try again.",
+      );
     }
-  };
-
-  // Format currency
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat("en-BD", {
-      style: "currency",
-      currency: "BDT",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount || 0);
   };
 
   const getSerialNumber = (index) => {

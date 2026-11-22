@@ -54,7 +54,6 @@ export interface UseEditStudentInformationReturn {
 /* ══════════════════════════════════════════════════════════ */
 export const useEditStudentInformation =
   (): UseEditStudentInformationReturn => {
-    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
     const [activeTab, setActiveTab] = useState<string>("personal");
@@ -64,8 +63,12 @@ export const useEditStudentInformation =
 
     const [updateStudentInformation] = useUpdateStudentInformationMutation();
 
+    const { id } = useParams<{ id: string }>();
+
     const { data: studentData, isLoading: isStudentLoading } =
-      useGetStudentByIdQuery(id, { skip: !id });
+      useGetStudentByIdQuery(id ?? "", {
+        skip: !id,
+      });
 
     // Safely extract student record from API response
     const student = useMemo<StudentRecord | undefined>(() => {

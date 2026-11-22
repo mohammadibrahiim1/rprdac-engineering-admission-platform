@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
+import { toast } from "sonner";
+
 import {
   Users,
   CheckCircle2,
@@ -24,7 +26,6 @@ import { StudentSessionCard } from "../components/AllStudents/StudentSessionCard
 import { StudentFilterBar } from "../components/AllStudents/StudentFilterBar";
 
 import { generateAttendanceSheetPDF } from "../utils/generateAttendanceSheetPDF";
-import { toast } from "sonner";
 
 const pageVariants = {
   hidden: { opacity: 0 },
@@ -290,117 +291,62 @@ const AllStudents = () => {
     }
   };
 
-  // Excel Export Handler using exceljs
-  const handleExportExcel = async () => {
-    if (!students.length) {
+  const totalPages = meta?.totalPages || 1;
+
+  const handleExportExcel = (): void => {
+    if (!students || students.length === 0) {
       toast.error("No students available to export!");
       return;
     }
-    if (selectedColumnKeys.length === 0) {
+
+    if (!selectedColumnKeys || selectedColumnKeys.length === 0) {
       toast.error("Please select at least one column to export!");
       return;
     }
 
+    const activeColumns = (EXPORT_COLUMNS || []).filter((col) =>
+      selectedColumnKeys.includes(col.key),
+    );
+
+    if (activeColumns.length === 0) {
+      toast.error("No valid columns matched your selection!");
+      return;
+    }
+
     try {
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet("Students Report");
-
-      // Row 1: Title
-      worksheet.mergeCells("A1:E1");
-      const titleCell = worksheet.getCell("A1");
-      titleCell.value = "RPR DUET Admission Care";
-      titleCell.font = {
-        name: "Arial",
-        size: 16,
-        bold: true,
-        color: { argb: "FFFFFFFF" },
-      };
-      titleCell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FF4F46E5" }, // Indigo-600
-      };
-      titleCell.alignment = { horizontal: "center", vertical: "middle" };
-      worksheet.getRow(1).height = 30;
-
-      // Row 2: Subtitle
-      worksheet.mergeCells("A2:E2");
-      const subCell1 = worksheet.getCell("A2");
-      subCell1.value = "Phone: +880 1700-000000 | Address: Dhaka, Bangladesh";
-      subCell1.font = {
-        name: "Arial",
-        size: 10,
-        italic: true,
-        color: { argb: "FF334155" },
-      };
-      subCell1.alignment = { horizontal: "center", vertical: "middle" };
-      worksheet.getRow(2).height = 20;
-
-      // Row 3: Session & Batch
-      worksheet.mergeCells("A3:E3");
       const sessionText = selectedSession
         ? `Session: ${selectedSession}`
         : "All Sessions";
       const batchText = selectedBatch
         ? `Batch: ${selectedBatch}`
         : "All Batches";
-      const subCell2 = worksheet.getCell("A3");
-      subCell2.value = `${sessionText}  |  ${batchText}`;
-      subCell2.font = {
-        name: "Arial",
-        size: 10,
-        bold: true,
-        color: { argb: "FF0F172A" },
-      };
-      subCell2.alignment = { horizontal: "center", vertical: "middle" };
-      worksheet.getRow(3).height = 20;
 
-      // Blank Row spacer
-      worksheet.addRow([]);
+      // 1. Build 2D Array of Arrays (AOA) for the worksheet
+      const aoa: (string | number)[][] = [
+        ["RPR DUET Admission Care"], // Row 1 (index 0): Title
+        ["Phone: +880 1700-000000 | Address: Dhaka, Bangladesh"], // Row 2 (index 1): Subtitle
+        [`${sessionText}  |  ${batchText}`], // Row 3 (index 2): Session & Batch
+        [], // Row 4 (index 3): Blank spacer row
+        activeColumns.map((col) => col.label), // Row 5 (index 4): Table Headers
+      ];
 
-      // Filter active columns based on user selection
-      const activeColumns = EXPORT_COLUMNS?.filter((col) =>
-        selectedColumnKeys.includes(col.key),
-      );
-
-      // Table Header Row
-      const headerRow = worksheet.addRow(activeColumns.map((col) => col.label));
-      headerRow.font = {
-        name: "Arial",
-        size: 10,
-        bold: true,
-        color: { argb: "FFFFFFFF" },
-      };
-      headerRow.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FF1E293B" }, // Slate-800
-      };
-      headerRow.alignment = { horizontal: "center", vertical: "middle" };
-      headerRow.height = 24;
-
-      // Table Data Rows
-      students.forEach((student: any, index: number) => {
-        const rowData = activeColumns.map((col) => {
+      // 2. Map Student Data Rows
+      students.forEach((student: Record<string, any>, index: number) => {
+        const rowData = activeColumns.map((col): string | number => {
           if (col.key === "serial") return index + 1;
 
           // Handle paymentAudit nested objects (e.g., paymentAudit_receivedBy_name)
           if (col.key.startsWith("paymentAudit_")) {
             const parts = col.key.replace("paymentAudit_", "").split("_");
-            if (parts.length === 1) {
-              const part = parts[0];
-              if (part !== undefined) {
-                const val = student.paymentAudit?.[part];
-                return val !== undefined && val !== null ? String(val) : "";
-              }
-              return "";
-            } else if (parts.length === 2) {
-              const [parentKey, childKey] = parts;
-              if (parentKey !== undefined && childKey !== undefined) {
-                const val = student.paymentAudit?.[parentKey]?.[childKey];
-                return val !== undefined && val !== null ? String(val) : "";
-              }
+            if (parts.length === 1 && parts[0]) {
+              const val = student.paymentAudit?.[parts[0]];
+              return val !== undefined && val !== null ? String(val) : "";
             }
+            if (parts.length >= 2 && parts[0] && parts[1]) {
+              const val = student.paymentAudit?.[parts[0]]?.[parts[1]];
+              return val !== undefined && val !== null ? String(val) : "";
+            }
+            return "";
           }
 
           // Handle general audit nested objects
@@ -421,58 +367,68 @@ const AllStudents = () => {
             : "";
         });
 
-        const dataRow = worksheet.addRow(rowData);
-        dataRow.font = { name: "Arial", size: 9, color: { argb: "FF1E293B" } };
-        dataRow.alignment = { horizontal: "left", vertical: "middle" };
-        dataRow.height = 20;
+        aoa.push(rowData);
       });
 
-      // Borders for data cells
-      worksheet.eachRow((row, rowNumber) => {
-        if (rowNumber >= 5) {
-          row.eachCell((cell) => {
-            cell.border = {
-              top: { style: "thin", color: { argb: "FFCBD5E1" } },
-              left: { style: "thin", color: { argb: "FFCBD5E1" } },
-              bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
-              right: { style: "thin", color: { argb: "FFCBD5E1" } },
-            };
-          });
-        }
-      });
+      // 3. Create Worksheet from AOA
+      const worksheet = XLSX.utils.aoa_to_sheet(aoa);
 
-      // Auto-fit column widths
-      worksheet.columns.forEach((column) => {
+      // 4. Dynamic Header Merging (spans across activeColumns width, minimum 5 columns)
+      const mergeEndCol = Math.max(activeColumns.length - 1, 4);
+      worksheet["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: mergeEndCol } }, // A1:E1 (or wider)
+        { s: { r: 1, c: 0 }, e: { r: 1, c: mergeEndCol } }, // A2:E2 (or wider)
+        { s: { r: 2, c: 0 }, e: { r: 2, c: mergeEndCol } }, // A3:E3 (or wider)
+      ];
+
+      // 5. Auto-fit Column Widths (skipping merged title rows 0-2 so they don't stretch Col A)
+      worksheet["!cols"] = activeColumns.map((_, colIndex) => {
         let maxLength = 10;
-        column.eachCell?.({ includeEmpty: true }, (cell) => {
-          const columnValue = cell.value ? String(cell.value) : "";
-          if (columnValue.length > maxLength) {
-            maxLength = columnValue.length;
+        for (let rowIndex = 4; rowIndex < aoa.length; rowIndex++) {
+          const cellValue = aoa[rowIndex]?.[colIndex];
+          const strLen =
+            cellValue !== undefined && cellValue !== null
+              ? String(cellValue).length
+              : 0;
+          if (strLen > maxLength) {
+            maxLength = strLen;
           }
-        });
-        column.width = Math.min(Math.max(maxLength + 3, 12), 35);
+        }
+        return { wch: Math.min(Math.max(maxLength + 3, 12), 35) };
       });
 
-      // Write and Download File
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `Students_Report_${selectedBatch || "All_Batches"}_${selectedSession || "All_Sessions"}.xlsx`;
-      anchor.click();
-      window.URL.revokeObjectURL(url);
+      // 6. Optional Row Heights
+      worksheet["!rows"] = [
+        { hpt: 30 }, // Row 1
+        { hpt: 20 }, // Row 2
+        { hpt: 20 }, // Row 3
+        { hpt: 15 }, // Row 4 spacer
+        { hpt: 24 }, // Row 5 header
+      ];
+
+      // 7. Create Workbook & Trigger Sanitized Browser Download
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Students Report");
+
+      const safeBatch = String(selectedBatch || "All_Batches").replace(
+        /[^a-zA-Z0-9_-]/g,
+        "_",
+      );
+      const safeSession = String(selectedSession || "All_Sessions").replace(
+        /[^a-zA-Z0-9_-]/g,
+        "_",
+      );
+      const fileName = `Students_Report_${safeBatch}_${safeSession}.xlsx`;
+
+      XLSX.writeFile(workbook, fileName);
 
       setIsExcelModalOpen(false);
       toast.success("Excel sheet exported successfully!");
     } catch (err) {
+      console.error("Failed to export Excel sheet:", err);
       toast.error("Failed to export Excel sheet.");
     }
   };
-
-  const totalPages = meta?.totalPages || 1;
 
   return (
     <motion.div

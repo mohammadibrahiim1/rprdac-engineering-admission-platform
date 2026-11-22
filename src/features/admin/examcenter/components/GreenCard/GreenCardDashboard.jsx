@@ -1,10 +1,8 @@
-import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 
 import GreenCardTable from "./GreenCardTable";
 import SellerPerformance from "./SellerPerformance";
 import GreenCardPagination from "./GreenCardPagination";
-import { useGreenCardExplorer } from "../../hooks/useGreenCardExplorer";
 import EditGreenCardModal from "./EditGreenCardModal";
 
 const GreenCardDashboard = ({
@@ -15,7 +13,6 @@ const GreenCardDashboard = ({
   pagination,
   isLoading,
   isUpdating,
-  search,
   formData,
   handleSearchChange,
   handleSetSession,
@@ -123,7 +120,7 @@ const GreenCardDashboard = ({
         onClose={closeEditModal}
         cardData={selectedCard}
         refetch={refetch}
-        handleUpdateCard={handleUpdateCard} // we might need to pass update function or just refetch
+        handleUpdateCard={handleUpdateCard}
         SERVER={SERVER}
         institutesData={institutesData}
         departmentsData={departmentsData}

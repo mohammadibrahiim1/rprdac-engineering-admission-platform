@@ -86,7 +86,7 @@ export function NoticeFilters({
             <Label>Author</Label>
             <Select
               value={selectedAuthor || "all"}
-              onValueChange={(v) => onAuthorChange(v === "all" ? "" : v)}
+              onValueChange={(v) => onAuthorChange(!v || v === "all" ? "" : v)}
             >
               <SelectTrigger>
                 <SelectValue placeholder="All Authors" />

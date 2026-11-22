@@ -1,39 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlertCircle,
-  BadgeDollarSign,
-  CalendarDays,
-  CheckCircle,
-  Eye,
-  Home,
-  ListIcon,
-  Loader2,
-  PencilLine,
-  Phone,
-  Plus,
-  PlusCircle,
-  Printer,
-  School,
-  Search,
-  Square,
-  Trash2,
-  Upload,
-  User,
-  X,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { useSelector } from "react-redux";
-import logo from "../../../../assets/img/log-rpr.png";
-import signature from "../../../../assets/img/rpr-director-sign.png";
+import { AlertCircle, CheckCircle, Eye, ListIcon, Plus, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 
 import { useGreenCardExplorer } from "../hooks/useGreenCardExplorer";
 import GreenCardDashboard from "./GreenCard/GreenCardDashboard";
 import CreateGreenCard from "./GreenCard/CreateGreenCard";
 import GreenCardPreview from "./GreenCard/GreenCardPreview";
-
-const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
 // Notification Component
 const Notification = ({ message, type, onClose }) => {
@@ -74,14 +47,6 @@ const Notification = ({ message, type, onClose }) => {
     </motion.div>
   );
 };
-
-// Loading Spinner Component
-const LoadingSpinner = ({ text }) => (
-  <div className="flex flex-col items-center justify-center py-12">
-    <Loader2 className="w-8 h-8 mb-3 animate-spin text-slate-400" />
-    <p className="text-sm text-slate-500">{text || "Loading..."}</p>
-  </div>
-);
 
 const tabs = [
   {

@@ -1,27 +1,20 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
-  ArrowRight,
   Loader2,
   Zap,
   Filter,
   ChevronLeft,
   ChevronRight,
   TrendingUp,
-  Clock,
   X,
   Search,
   Calendar,
-  MoreHorizontal,
-  Trash2,
   Edit3,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-// Components
-// import EmployeeSelector from "../../../../components/forms/EmployeeSelector";
 
 // API Hooks
 import { useUserRequestForLoanMutation } from "../../../../redux/features/admin/adminApi";
@@ -108,7 +101,6 @@ const RequestForLoanEmployee = () => {
     register: registerUpdate,
     handleSubmit: handleUpdateSubmit,
     reset: resetUpdate,
-    formState: { errors: updateErrors },
   } = useForm({
     resolver: zodResolver(updateSchema),
   });
@@ -161,11 +153,12 @@ const RequestForLoanEmployee = () => {
       setEditingLoan(null);
       refetch();
     } catch (err) {
-      alert("Update failed");
+      alert(err?.data?.message);
     }
   };
 
-  const handleDeleteSelected = async (id) => {
+  // delete loans
+  const handleDeleteSelected = async () => {
     if (!window.confirm("Delete selected loan requests permanently?")) return;
     try {
       const res = await deleteLoan({ ids: selectedLoans }).unwrap();

@@ -557,7 +557,7 @@ const MyAttendance = () => {
       doc.save(`Nursing_Statement_${user?.userName || "user"}.pdf`);
       // setIsGeneratingPDF(false);
       toast.success("PDF generated successfully!");
-    } catch (err) {
+    } catch {
       toast.error("Failed to generate PDF.");
       // setIsGeneratingPDF(false);
     }

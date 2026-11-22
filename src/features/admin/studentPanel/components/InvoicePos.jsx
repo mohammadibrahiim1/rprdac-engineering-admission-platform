@@ -1,25 +1,25 @@
-import React, { forwardRef } from 'react';
+import React from "react";
 
 // ─── FORMATTERS ───────────────────────────────────────────────────────────────
 const safeFmtBDT = (n) =>
-  Number(n || 0).toLocaleString('en-BD', {
+  Number(n || 0).toLocaleString("en-BD", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
 const safeFmtDate = (d) =>
   d
-    ? new Date(d).toLocaleString('en-BD', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+    ? new Date(d).toLocaleString("en-BD", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
       })
-    : '—';
+    : "—";
 
 const shortId = (id) => {
-  if (!id) return 'N/A';
+  if (!id) return "N/A";
   const str = String(id);
   return str.length > 12 ? str.slice(-8) : str;
 };
@@ -36,59 +36,59 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
 
   // Extract createdBy name/username/email flexibly
   const createdByName =
-    typeof invoice?.createdBy === 'object' && invoice?.createdBy !== null
+    typeof invoice?.createdBy === "object" && invoice?.createdBy !== null
       ? invoice.createdBy.name ||
         invoice.createdBy.username ||
         invoice.createdBy.email ||
-        'N/A'
-      : invoice?.createdBy || invoice?.createdByName || 'N/A';
+        "N/A"
+      : invoice?.createdBy || invoice?.createdByName || "N/A";
 
   const qrData = encodeURIComponent(
-    `https://rprduet.com/verify-invoice/${invoice?.invoiceNumber || invoice?._id || ''}`,
+    `https://rprduet.com/verify-invoice/${invoice?.invoiceNumber || invoice?._id || ""}`,
   );
 
   return (
     <div
       ref={ref}
       style={{
-        width: '80mm',
-        padding: '5mm 4mm',
-        background: '#fff',
-        boxSizing: 'border-box',
+        width: "80mm",
+        padding: "5mm 4mm",
+        background: "#fff",
+        boxSizing: "border-box",
         fontFamily: "'Courier New', Courier, monospace",
-        fontSize: '9pt',
-        color: '#000',
-        lineHeight: '1.2',
+        fontSize: "9pt",
+        color: "#000",
+        lineHeight: "1.2",
       }}
       className="mx-auto border border-gray-200"
     >
       {/* HEADER */}
       <div
         style={{
-          textAlign: 'center',
-          marginBottom: '3mm',
-          borderBottom: '1px solid #000',
-          paddingBottom: '2.5mm',
+          textAlign: "center",
+          marginBottom: "3mm",
+          borderBottom: "1px solid #000",
+          paddingBottom: "2.5mm",
         }}
       >
-        <p style={{ margin: 0, fontWeight: 'bold', fontSize: '10pt' }}>
+        <p style={{ margin: 0, fontWeight: "bold", fontSize: "10pt" }}>
           RPR DUET - Admission Care
         </p>
-        <p style={{ margin: '1mm 0 0', fontSize: '8.5pt' }}>
+        <p style={{ margin: "1mm 0 0", fontSize: "8.5pt" }}>
           Phone: +880 1742 590 128
         </p>
-        <p style={{ margin: '0.5mm 0 0', fontSize: '7pt' }}>
+        <p style={{ margin: "0.5mm 0 0", fontSize: "7pt" }}>
           Gazipur Campus, Bangladesh
         </p>
       </div>
 
       {/* META */}
-      <div style={{ marginBottom: '2mm', fontSize: '8.5pt' }}>
+      <div style={{ marginBottom: "2mm", fontSize: "8.5pt" }}>
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginBottom: '1mm',
+            display: "flex",
+            justifyContent: "space-between",
+            marginBottom: "1mm",
           }}
         >
           <span>Invoice:</span>
@@ -96,9 +96,9 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
         </div>
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginBottom: '1mm',
+            display: "flex",
+            justifyContent: "space-between",
+            marginBottom: "1mm",
           }}
         >
           <span>Date:</span>
@@ -106,35 +106,35 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
         </div>
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginBottom: '1mm',
+            display: "flex",
+            justifyContent: "space-between",
+            marginBottom: "1mm",
           }}
         >
           <span>By:</span>
-          <span style={{ textTransform: 'capitalize' }}>{createdByName}</span>
+          <span style={{ textTransform: "capitalize" }}>{createdByName}</span>
         </div>
-        <div style={{ borderBottom: '1px dotted #888', margin: '1.5mm 0' }} />
-        <p style={{ margin: '0 0 1mm 0', textTransform: 'capitalize' }}>
-          <strong>Student:</strong>{' '}
-          {invoice?.studentName || invoice?.student?.name || 'N/A'}
+        <div style={{ borderBottom: "1px dotted #888", margin: "1.5mm 0" }} />
+        <p style={{ margin: "0 0 1mm 0", textTransform: "capitalize" }}>
+          <strong>Student:</strong>{" "}
+          {invoice?.studentName || invoice?.student?.name || "N/A"}
         </p>
-        <p style={{ margin: '0 0 1mm 0' }}>
-          <strong>ID:</strong>{' '}
-          {invoice?.studentUniqueId || invoice?.student?.studentId || 'N/A'}
+        <p style={{ margin: "0 0 1mm 0" }}>
+          <strong>ID:</strong>{" "}
+          {invoice?.studentUniqueId || invoice?.student?.studentId || "N/A"}
         </p>
       </div>
 
-      <div style={{ borderBottom: '1px dashed #000', margin: '2.5mm 0' }} />
+      <div style={{ borderBottom: "1px dashed #000", margin: "2.5mm 0" }} />
 
       {/* BREAKDOWN */}
-      <div style={{ fontSize: '8.5pt' }}>
+      <div style={{ fontSize: "8.5pt" }}>
         {courseFee > 0 && (
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '1mm',
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "1mm",
             }}
           >
             <span>Course Fee:</span>
@@ -145,9 +145,9 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
         {admissionFee > 0 && (
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '1mm',
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "1mm",
             }}
           >
             <span>Admission Fee:</span>
@@ -158,9 +158,9 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
         {totalDiscountOffered > 0 && (
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '1mm',
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "1mm",
             }}
           >
             <span>Total Discount:</span>
@@ -171,9 +171,9 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
         {messServiceCharge > 0 && (
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '1mm',
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "1mm",
             }}
           >
             <span>Mess Charge:</span>
@@ -184,9 +184,9 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
         {returnedAmount > 0 && (
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '1mm',
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "1mm",
             }}
           >
             <span>Returned Amount:</span>
@@ -194,14 +194,14 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
           </div>
         )}
 
-        <div style={{ borderBottom: '1px dotted #888', margin: '1.5mm 0' }} />
+        <div style={{ borderBottom: "1px dotted #888", margin: "1.5mm 0" }} />
 
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginBottom: '1mm',
-            fontWeight: 'bold',
+            display: "flex",
+            justifyContent: "space-between",
+            marginBottom: "1mm",
+            fontWeight: "bold",
           }}
         >
           <span>PAID / ADJUSTED:</span>
@@ -210,68 +210,68 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
 
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginTop: '1mm',
-            fontWeight: 'bold',
+            display: "flex",
+            justifyContent: "space-between",
+            marginTop: "1mm",
+            fontWeight: "bold",
           }}
         >
           <span>REMAINING DUE:</span>
-          <span>{finalDue === 0 ? '0 (PAID)' : safeFmtBDT(finalDue)}</span>
+          <span>{finalDue === 0 ? "0 (PAID)" : safeFmtBDT(finalDue)}</span>
         </div>
 
         <div
           style={{
-            border: '1px solid #000',
-            padding: '2mm',
-            marginTop: '2.5mm',
-            textAlign: 'center',
-            backgroundColor: '#fafafa',
+            border: "1px solid #000",
+            padding: "2mm",
+            marginTop: "2.5mm",
+            textAlign: "center",
+            backgroundColor: "#fafafa",
           }}
         >
           <p
             style={{
               margin: 0,
-              fontSize: '7pt',
-              fontWeight: 'bold',
-              letterSpacing: '0.05em',
+              fontSize: "7pt",
+              fontWeight: "bold",
+              letterSpacing: "0.05em",
             }}
           >
             PAYMENT STATUS
           </p>
           <p
             style={{
-              margin: '0.5mm 0 0',
-              fontWeight: 'bold',
-              fontSize: '10pt',
+              margin: "0.5mm 0 0",
+              fontWeight: "bold",
+              fontSize: "10pt",
             }}
           >
-            {finalDue === 0 ? 'FULLY PAID' : 'PARTIAL PAYMENT'}
+            {finalDue === 0 ? "FULLY PAID" : "PARTIAL PAYMENT"}
           </p>
         </div>
       </div>
 
-      <div style={{ borderBottom: '1px dashed #000', margin: '3mm 0' }} />
+      <div style={{ borderBottom: "1px dashed #000", margin: "3mm 0" }} />
 
       {/* FOOTER + QR */}
-      <div style={{ textAlign: 'center', fontSize: '8pt' }}>
-        <p style={{ margin: '0 0 1mm', fontWeight: 'bold' }}>Thank You!</p>
-        <p style={{ margin: 0, color: '#333' }}>Non-refundable receipt.</p>
+      <div style={{ textAlign: "center", fontSize: "8pt" }}>
+        <p style={{ margin: "0 0 1mm", fontWeight: "bold" }}>Thank You!</p>
+        <p style={{ margin: 0, color: "#333" }}>Non-refundable receipt.</p>
 
         <div
           style={{
-            marginTop: '2.5mm',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
+            marginTop: "2.5mm",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
           }}
         >
           <img
             src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${qrData}`}
             alt="QR Code"
-            style={{ width: '16mm', height: '16mm' }}
+            style={{ width: "16mm", height: "16mm" }}
           />
-          <span style={{ fontSize: '6pt', color: '#555', marginTop: '1mm' }}>
+          <span style={{ fontSize: "6pt", color: "#555", marginTop: "1mm" }}>
             Scan to Verify
           </span>
         </div>
@@ -279,6 +279,6 @@ const InvoicePOS = React.forwardRef(({ invoice }, ref) => {
     </div>
   );
 });
-InvoicePOS.displayName = 'InvoicePOS';
+InvoicePOS.displayName = "InvoicePOS";
 
 export default InvoicePOS;

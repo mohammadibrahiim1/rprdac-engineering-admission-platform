@@ -1,35 +1,42 @@
 import { baseApi } from "@/api/baseApi";
 
+import type {
+  IDeleteResponse,
+  IPaginatedResponse,
+  IPaginationParams,
+  ISolutionCopy,
+} from "../types/SolutionCopy.types";
+
 // 1. Define your data and response interfaces
-export interface ISolutionCopy {
-  id: string;
-  title?: string;
-  // Add other relevant properties matching your backend schema
-  createdAt: string;
-  updatedAt: string;
-}
+// export interface ISolutionCopy {
+//   id: string;
+//   title?: string;
+//   // Add other relevant properties matching your backend schema
+//   createdAt: string;
+//   updatedAt: string;
+// }
 
-export interface IPaginationParams {
-  page: number;
-  limit: number;
-}
+// export interface IPaginationParams {
+//   page: number;
+//   limit: number;
+// }
 
-export interface IPaginatedResponse<T> {
-  success: boolean;
-  message?: string;
-  meta?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPage: number;
-  };
-  data: T[];
-}
+// export interface IPaginatedResponse<T> {
+//   success: boolean;
+//   message?: string;
+//   meta?: {
+//     page: number;
+//     limit: number;
+//     total: number;
+//     totalPage: number;
+//   };
+//   data: T[];
+// }
 
-export interface IDeleteResponse {
-  success: boolean;
-  message: string;
-}
+// export interface IDeleteResponse {
+//   success: boolean;
+//   message: string;
+// }
 
 // 2. Inject endpoints into baseApi
 export const solutionCopyApi = baseApi.injectEndpoints({

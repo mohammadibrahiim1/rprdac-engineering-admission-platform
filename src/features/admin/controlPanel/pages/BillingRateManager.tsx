@@ -42,7 +42,7 @@ export default function BillingRateManager() {
             </p>
           </div>
           <Button
-            variant="primary"
+            variant="default"
             size="sm"
             onClick={() => {
               setEditData(null);
@@ -60,10 +60,10 @@ export default function BillingRateManager() {
           data={records}
           pagination={pagination}
           onPageChange={(newPage: number) => setPage(newPage)}
-          onEdit={(row: IBillingRateRecord) => {
-            setEditData(row);
-            setFormOpen(true);
-          }}
+          // onEdit={(row: IBillingRateRecord) => {
+          //   setEditData(row);
+          //   setFormOpen(true);
+          // }}
           search={search}
           setSearch={setSearch}
           onDelete={(row: any) => setDeleteTarget(row)}
@@ -79,19 +79,9 @@ export default function BillingRateManager() {
           setFormOpen(false);
           setEditData(null);
         }}
-        editData={editData}
+        // editData={editData}
         onSuccess={refetch}
       />
-
-      {/* <ConfirmDialog
-        open={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-        loading={deleting}
-        title="Delete Billing Rate"
-        description={`Are you sure you want to delete billing rates for "${deleteTarget?.userType || "this record"}"? This action cannot be undone.`}
-        confirmLabel="Delete"
-      /> */}
     </div>
   );
 }

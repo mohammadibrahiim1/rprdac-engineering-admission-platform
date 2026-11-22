@@ -1,4 +1,5 @@
 import {
+  Control,
   FieldArrayWithId,
   FieldErrors,
   SubmitHandler,
@@ -8,7 +9,8 @@ import {
 } from "react-hook-form";
 
 export interface IBillingRateRecord {
-  id: string;
+  _id: string;
+  id?: string;
   billingRateId: string;
   rateId?: string;
   name?: string;
@@ -129,6 +131,7 @@ export interface IUpdateBillingRatePayload {
 
 export interface IUseBillingRateFormReturn {
   register: UseFormRegister<IBillingRateFormValues>;
+  control: Control<IBillingRateFormValues>;
   handleCreateSubmit: (e: React.FormEvent) => void;
   errors: FieldErrors<IBillingRateFormValues>;
   isValid: boolean;
@@ -144,7 +147,7 @@ export interface IUseBillingRateFormReturn {
   userLoading: boolean;
   selectedUserIds: string[];
   handleToggleUserSelect: (id: string) => void;
-  handleSelectAllToggle: () => void;
+  handleSelectAllToggle: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export interface IUseUpdateBillingRateReturn {

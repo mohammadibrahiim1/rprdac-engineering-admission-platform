@@ -196,7 +196,7 @@ const TeacherAnnouncement = () => {
   const [filterDate, setFilterDate] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [errors, setErrors] = useState([]);
+  const [, setErrors] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
@@ -509,7 +509,7 @@ const TeacherAnnouncement = () => {
         setTimeout(() => setShowSuccess(false), 3000);
         refetch();
       } catch (error) {
-        toast.error("Failed to delete announcement");
+        toast.error(error?.data?.message);
       }
     }
   };

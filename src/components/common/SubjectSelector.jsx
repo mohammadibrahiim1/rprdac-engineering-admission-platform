@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { BookText, Search } from "lucide-react";
+import { BookText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGetSubjectsQuery } from "../../redux/features/subject/subjectApi";
 

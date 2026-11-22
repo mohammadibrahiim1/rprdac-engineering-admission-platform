@@ -1,5 +1,10 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from "react";
 
+import {
+  AdmissionTimelineItem,
+  TimelineFormData,
+} from "../timeline-types/Timeline.types";
+
 // ==========================================
 // Types & Interfaces
 // ==========================================
@@ -24,29 +29,37 @@ export interface OfficeHourSettings {
   message: string;
 }
 
-export interface TimelineFormData {
-  session: string;
-  title: string;
-  description: string;
-  application: ApplicationSettings;
-  admissionTest: AdmissionTestSettings;
-  officeHour: OfficeHourSettings;
-  [key: string]: unknown;
-}
+// export interface TimelineFormData {
+//   session: string;
+//   title: string;
+//   description: string;
+//   application: ApplicationSettings;
+//   admissionTest: AdmissionTestSettings;
+//   officeHour: OfficeHourSettings;
+//   [key: string]: unknown;
+// }
+
+// export interface TimelineFormModalProps {
+//   isOpen: boolean;
+//   onClose: () => void;
+//   onSubmit: (data: any) => { unwrap: () => Promise<any> };
+//   editingData?: {
+//     _id?: string;
+//     session?: string;
+//     title?: string;
+//     description?: string;
+//     application?: Partial<ApplicationSettings>;
+//     admissionTest?: Partial<AdmissionTestSettings>;
+//     officeHour?: Partial<OfficeHourSettings>;
+//   } | null;
+//   isLoading: boolean;
+// }
 
 export interface TimelineFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: any) => { unwrap: () => Promise<any> };
-  editingData?: {
-    _id?: string;
-    session?: string;
-    title?: string;
-    description?: string;
-    application?: Partial<ApplicationSettings>;
-    admissionTest?: Partial<AdmissionTestSettings>;
-    officeHour?: Partial<OfficeHourSettings>;
-  } | null;
+  onSubmit: (data: TimelineFormData) => Promise<void>;
+  editingData?: AdmissionTimelineItem | null;
   isLoading: boolean;
 }
 
@@ -172,17 +185,31 @@ const TimelineFormModal: React.FC<TimelineFormModalProps> = ({
     setErrorMessage("");
 
     try {
-      if (editingData && editingData._id) {
-        await onSubmit({ id: editingData._id, body: formData }).unwrap();
-      } else {
-        await onSubmit(formData).unwrap();
-      }
+      await onSubmit(formData);
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as {
+        data?: { message?: string };
+        message?: string;
+      };
+
       setErrorMessage(
-        err?.data?.message || err?.message || "Something went wrong.",
+        error?.data?.message || error?.message || "Something went wrong.",
       );
     }
+
+    // try {
+    //   if (editingData && editingData._id) {
+    //     await onSubmit({ id: editingData._id, body: formData }).unwrap();
+    //   } else {
+    //     await onSubmit(formData).unwrap();
+    //   }
+    //   onClose();
+    // } catch (err: any) {
+    //   setErrorMessage(
+    //     err?.data?.message || err?.message || "Something went wrong.",
+    //   );
+    // }
   };
 
   return (

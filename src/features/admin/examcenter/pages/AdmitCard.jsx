@@ -12,6 +12,9 @@ import { useGetAdmitCardsQuery } from "../../studentPanel/services/api/studentAp
 import { useAdmitCardFilters } from "../hooks/admitcard/useAdmitCardFilters";
 import AdmitCardFormDashboard from "../components/AdmitCard/AdmitCardFormDashboard";
 import AdmitCardFilters from "../components/AdmitCard/AdmitCardFilters";
+import AdmitCardPrintContainer from "../components/AdmitCard/AdmitCardPrintContainer";
+import SingleAdmitCard from "../components/AdmitCard/SingleAdmitCard";
+import AdmitCardPagination from "../components/AdmitCard/AdmitCardPagination";
 
 const AdmitCard = () => {
   const [activeTab, setActiveTab] = useState("form");

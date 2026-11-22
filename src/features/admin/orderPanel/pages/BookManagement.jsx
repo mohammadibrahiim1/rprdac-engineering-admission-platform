@@ -1,32 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useMemo, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { useForm } from "react-hook-form";
 
-import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Edit2,
-  Eye,
-  FileText,
-  Filter,
-  Image as ImageIcon,
-  Images,
-  Moon,
-  Plus,
-  Search,
-  SortAsc,
-  SortDesc,
-  Sun,
-  Trash2,
-  Upload,
-  X,
-  Zap,
-  CheckSquare,
-  Square,
-  RefreshCw,
-} from "lucide-react";
+import { BookOpen, Plus, Zap } from "lucide-react";
 
 import { toast } from "sonner";
 
@@ -41,242 +17,9 @@ import {
   useUpdateProductMutation,
 } from "../services/productApi";
 
-const CATEGORIES = [
-  "electronic",
-  "book",
-  "Self-Help",
-  "Sci-Fi",
-  "Dystopia",
-  "History",
-  "Productivity",
-  "Fiction",
-  "Biography",
-  "Science",
-];
-
-const AVAILABILITY_OPTIONS = ["available", "out-of-stock", "upcoming"];
-
-const SORT_OPTIONS = [
-  { value: "title", label: "Title" },
-  { value: "price", label: "Price" },
-  { value: "stock", label: "Stock" },
-  { value: "created_at", label: "Date Added" },
-];
-
-const formatPrice = (price, discount) => {
-  if (price === "TBA" || price === null || price === undefined)
-    return { original: "TBA", discounted: null };
-  const num = parseFloat(price);
-  if (isNaN(num)) return { original: "TBA", discounted: null };
-  if (discount > 0) {
-    const discounted = num - (num * discount) / 100;
-    return { original: num.toFixed(2), discounted: discounted.toFixed(2) };
-  }
-  return { original: num.toFixed(2), discounted: null };
-};
-
-const getAvailabilityBadge = (availability) => {
-  switch (availability) {
-    case "available":
-      return {
-        text: "Available",
-        color:
-          "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-        dot: "bg-emerald-500",
-      };
-    case "out-of-stock":
-      return {
-        text: "Out of stock",
-        color:
-          "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
-        dot: "bg-rose-500",
-      };
-    default:
-      return {
-        text: "Upcoming",
-        color:
-          "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-        dot: "bg-amber-500",
-      };
-  }
-};
-
-// ----------------------------------------------------------------------
-// THUMBNAIL IMAGES MANAGER COMPONENT
-// ----------------------------------------------------------------------
-const ThumbImagesManager = ({ thumbImages, setThumbImages }) => {
-  const inputRef = React.useRef(null);
-
-  const handleAdd = (e) => {
-    const files = Array.from(e.target.files);
-    files.forEach((file) => {
-      if (!file.type.startsWith("image/")) {
-        toast.error("Only image files allowed");
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(`${file.name} is too large (max 5MB)`);
-        return;
-      }
-      const preview = URL.createObjectURL(file);
-      setThumbImages((prev) => [...prev, { file, preview, caption: "" }]);
-    });
-    e.target.value = null;
-  };
-
-  const handleRemove = (idx) => {
-    setThumbImages((prev) => {
-      const next = [...prev];
-      if (next[idx].preview?.startsWith("blob:"))
-        URL.revokeObjectURL(next[idx].preview);
-      next.splice(idx, 1);
-      return next;
-    });
-  };
-
-  const handleCaption = (idx, caption) => {
-    setThumbImages((prev) =>
-      prev.map((img, i) => (i === idx ? { ...img, caption } : img)),
-    );
-  };
-
-  return (
-    <div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-        {thumbImages?.map((img, idx) => (
-          <div key={idx} className="flex flex-col gap-1.5">
-            <div className="relative aspect-[2/3] rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-              <img
-                src={img.preview || img.url}
-                alt=""
-                className="object-cover w-full h-full"
-              />
-              <button
-                type="button"
-                onClick={() => handleRemove(idx)}
-                className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition"
-              >
-                <X size={10} />
-              </button>
-            </div>
-            <input
-              type="text"
-              placeholder="Caption..."
-              value={img.caption || ""}
-              onChange={(e) => handleCaption(idx, e.target.value)}
-              className="px-2 py-1 text-xs text-gray-700 bg-white border border-gray-200 rounded dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="aspect-[2/3] rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:border-blue-500 hover:text-blue-500 transition"
-        >
-          <Plus size={20} />
-          <span className="text-xs">Add image</span>
-        </button>
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        onChange={handleAdd}
-      />
-    </div>
-  );
-};
-
-// ----------------------------------------------------------------------
-// IMAGE DROP ZONE COMPONENT
-// ----------------------------------------------------------------------
-const ImageDropZone = ({
-  label,
-  preview,
-  onChange,
-  onClear,
-  accept = "image/*",
-  hint,
-}) => {
-  const [drag, setDrag] = useState(false);
-  const inputRef = React.useRef(null);
-
-  return (
-    <div>
-      {label && (
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-          {label}
-        </label>
-      )}
-      {preview ? (
-        <div className="relative inline-block">
-          <img
-            src={preview}
-            alt=""
-            className="object-cover w-24 h-32 border border-gray-200 rounded-lg dark:border-gray-700"
-          />
-          <button
-            type="button"
-            onClick={onClear}
-            className="absolute flex items-center justify-center w-5 h-5 text-white transition bg-gray-800 rounded-full -top-2 -right-2 hover:bg-gray-900"
-          >
-            <X size={10} />
-          </button>
-        </div>
-      ) : (
-        <div
-          className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition ${drag ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20" : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"}`}
-          onClick={() => inputRef.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDrag(true);
-          }}
-          onDragLeave={() => setDrag(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDrag(false);
-            const file = e.dataTransfer.files[0];
-            if (file) onChange({ target: { files: [file] } });
-          }}
-        >
-          <Upload size={20} className="mx-auto mb-2 text-gray-400" />
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {hint || "Click or drag to upload"}
-          </p>
-        </div>
-      )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        className="hidden"
-        onChange={onChange}
-      />
-    </div>
-  );
-};
-
-// ----------------------------------------------------------------------
-// SKELETON LOADER
-// ----------------------------------------------------------------------
-const SkeletonRow = () => (
-  <tr className="animate-pulse">
-    {[40, 44, 140, 100, 80, 70, 60, 80, 90].map((w, i) => (
-      <td key={i} className="px-3 py-3">
-        <div
-          className="h-3.5 rounded bg-gray-200 dark:bg-gray-700"
-          style={{ width: `${w}%` }}
-        />
-      </td>
-    ))}
-  </tr>
-);
-
 const BookManagement = () => {
   // Dark mode
-  const [darkMode, setDarkMode] = useState(() => {
+  const [darkMode] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("bm_darkMode") || "false");
     } catch {
@@ -284,9 +27,9 @@ const BookManagement = () => {
     }
   });
 
-  useEffect(() => {
-    localStorage.setItem("bm_darkMode", JSON.stringify(darkMode));
-  }, [darkMode]);
+  // useEffect(() => {
+  //   localStorage?.setItem("bm_darkMode", JSON.stringify(darkMode));
+  // }, [darkMode]);
 
   // UI state
   const [activeTab, setActiveTab] = useState("list");
@@ -345,9 +88,8 @@ const BookManagement = () => {
 
   // Add form state
   const [imagePreview, setImagePreview] = useState(null);
-  const [bookImage, setBookImage] = useState(null);
+
   const [pdfName, setPdfName] = useState("");
-  const [bookPDF, setBookPDF] = useState(null);
 
   // API hooks
   const filters = useMemo(() => {
@@ -364,8 +106,7 @@ const BookManagement = () => {
     refetch,
   } = useGetProductsQuery({ page, limit, sortBy, sortOrder, filters });
   const [postProduct, { isLoading: isAddingBook }] = useCreateProductMutation();
-  const [deleteMultipleProduct, { isLoading: isDeletingProduct }] =
-    useDeleteMultipleProductsMutation();
+  const [deleteMultipleProduct] = useDeleteMultipleProductsMutation();
   const [updateProduct, { isLoading: isUpdatingProduct }] =
     useUpdateProductMutation();
 
@@ -384,8 +125,6 @@ const BookManagement = () => {
     register: registerAdd,
     handleSubmit: handleSubmitAdd,
     formState: { errors: addErrors },
-    watch,
-    reset,
   } = useForm({
     defaultValues: {
       title: "",
@@ -411,7 +150,6 @@ const BookManagement = () => {
       toast.error("Image must be less than 5MB");
       return;
     }
-    setBookImage(file);
     setImagePreview(URL.createObjectURL(file));
   };
 
@@ -426,13 +164,13 @@ const BookManagement = () => {
       toast.error("PDF must be less than 50MB");
       return;
     }
-    setBookPDF(file);
+
     setPdfName(file.name);
   };
 
   const handleUpdateProduct = async (formData) => {
     try {
-      const res = await updateProduct({
+      await updateProduct({
         id: editingBook._id,
         data: formData,
       }).unwrap();
@@ -654,7 +392,6 @@ const BookManagement = () => {
               selectedBooks={selectedBooks}
               toggleSelectBook={toggleSelectBook}
               toggleSelectAll={toggleSelectAll}
-              // onBulkDelete={handleBulkDelete}
               onPageChange={handlePageChange}
               itemsPerPage={limit}
             />

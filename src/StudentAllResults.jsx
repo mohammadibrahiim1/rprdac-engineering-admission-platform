@@ -1,16 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { buildBatchResults } from "./batchResults.js";
-import {
-  getMCQExam,
-  getMCQMarks,
-  getSavedWrittenMark
-} from "./mcqStore.js";
+import { getMCQExam, getMCQMarks, getSavedWrittenMark } from "./mcqStore.js";
 
 export default function StudentAllResults({
   studentId,
   exams = [],
-  selectedExamId
+  selectedExamId,
 }) {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -33,90 +29,76 @@ export default function StudentAllResults({
 
         const data = await Promise.all(
           exams
-  .filter((exam) => String(exam.id) === String(selectedExamId))
-  .map(async (exam) => {
-            const students = await api.getStudents(exam.batchId);
-            const savedMarks = await api.getMarks(exam.id);
+            .filter((exam) => String(exam.id) === String(selectedExamId))
+            .map(async (exam) => {
+              const students = await api.getStudents(exam.batchId);
+              const savedMarks = await api.getMarks(exam.id);
 
-            const rows = buildBatchResults(
-              students,
-              [exam],
-              {
-                [String(exam.id)]: savedMarks
+              const rows = buildBatchResults(students, [exam], {
+                [String(exam.id)]: savedMarks,
+              });
+
+              const row = rows.find(
+                (r) => String(r.id).trim().toUpperCase() === studentKey,
+              );
+
+              if (!row) return null;
+
+              const cell = row.cells[0];
+
+              const mcqExam = getMCQExam(exam.id);
+              const mcq = mcqExam ? getMCQMarks(exam.id, studentId) : null;
+
+              const written = getSavedWrittenMark(exam.id, studentId);
+
+              const totalFull = Number(exam.fullMarks);
+
+              const mcqFull = Number(
+                mcqExam?.mcqFullMarks ?? exam.mcqFullMarks ?? 0,
+              );
+
+              const onlyMCQ =
+                exam.examType === "mcq" ||
+                (Boolean(mcqExam) && mcqFull === totalFull);
+
+              let mcqText = "—";
+
+              if (mcq) {
+                mcqText = mcq.absent ? "AB" : `${mcq.marks}/${mcqFull}`;
               }
-            );
 
-            const row = rows.find(
-              (r) =>
-                String(r.id).trim().toUpperCase() === studentKey
-            );
+              let writtenText = "—";
 
-            if (!row) return null;
-
-            const cell = row.cells[0];
-
-            const mcqExam = getMCQExam(exam.id);
-            const mcq = mcqExam
-              ? getMCQMarks(exam.id, studentId)
-              : null;
-
-            const written = getSavedWrittenMark(
-              exam.id,
-              studentId
-            );
-
-            const totalFull = Number(exam.fullMarks);
-
-            const mcqFull = Number(
-              mcqExam?.mcqFullMarks ??
-              exam.mcqFullMarks ??
-              0
-            );
-
-            const onlyMCQ =
-              exam.examType === "mcq" ||
-              (Boolean(mcqExam) && mcqFull === totalFull);
-
-            let mcqText = "—";
-
-            if (mcq) {
-              mcqText = mcq.absent
-                ? "AB"
-                : `${mcq.marks}/${mcqFull}`;
-            }
-
-            let writtenText = "—";
-
-            if (!onlyMCQ) {
-              if (mcqExam) {
-                if (written) {
-                  writtenText = written.absent
-                    ? "AB"
-                    : written.value === ""
-                      ? "—"
-                      : `${written.value}/${totalFull - mcqFull}`;
+              if (!onlyMCQ) {
+                if (mcqExam) {
+                  if (written) {
+                    writtenText = written.absent
+                      ? "AB"
+                      : written.value === ""
+                        ? "—"
+                        : `${written.value}/${totalFull - mcqFull}`;
+                  }
+                } else if (cell.entered && !cell.absent) {
+                  writtenText = `${cell.marks}/${totalFull}`;
                 }
-              } else if (cell.entered && !cell.absent) {
-                writtenText = `${cell.marks}/${totalFull}`;
               }
-            }
 
-            return {
-              id: exam.id,
-              title: exam.title,
-              date: exam.date,
-              mcq: mcqText,
-              written: writtenText,
-              total: cell.entered
-                ? cell.absent
-                  ? "AB"
-                  : `${cell.display}/${totalFull}`
-                : "—",
-              merit: row.position ? `#${row.position}` : "—",
-              status: exam.status,
-              entered: cell.entered
-            };
-          })
+              return {
+                id: exam.id,
+                title: exam.title,
+                date: exam.date,
+                mcq: mcqText,
+                written: writtenText,
+                total: cell.entered
+                  ? cell.absent
+                    ? "AB"
+                    : `${cell.display}/${totalFull}`
+                  : "—",
+                merit: row.position ? `#${row.position}` : "—",
+                status: exam.status,
+                entered: cell.entered,
+              };
+            }),
         );
 
         if (active) {
@@ -147,12 +129,10 @@ export default function StudentAllResults({
         padding: "20px",
         background: "#ffffff",
         border: "1px solid #dbeafe",
-        borderRadius: "14px"
+        borderRadius: "14px",
       }}
     >
-      <h2 style={{ color: "#123568" }}>
-        📊 All Exam Results
-      </h2>
+      <h2 style={{ color: "#123568" }}>📊 All Exam Results</h2>
 
       <p>
         Student ID: <strong>{studentId}</strong>
@@ -160,9 +140,7 @@ export default function StudentAllResults({
 
       {loading && <p>Loading results...</p>}
 
-      {error && (
-        <p style={{ color: "red" }}>{error}</p>
-      )}
+      {error && <p style={{ color: "red" }}>{error}</p>}
 
       {!loading && !error && (
         <div style={{ overflowX: "auto" }}>
@@ -170,26 +148,18 @@ export default function StudentAllResults({
             style={{
               width: "100%",
               borderCollapse: "collapse",
-              textAlign: "left"
+              textAlign: "left",
             }}
           >
             <thead>
               <tr style={{ background: "#eaf2ff" }}>
-                {[
-                  "Exam",
-                  "MCQ 🔒",
-                  "Written",
-                  "Total",
-                  "Merit",
-                  "Status"
-                ].map((heading) => (
-                  <th
-                    key={heading}
-                    style={{ padding: "12px" }}
-                  >
-                    {heading}
-                  </th>
-                ))}
+                {["Exam", "MCQ 🔒", "Written", "Total", "Merit", "Status"].map(
+                  (heading) => (
+                    <th key={heading} style={{ padding: "12px" }}>
+                      {heading}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
 
@@ -198,7 +168,7 @@ export default function StudentAllResults({
                 <tr
                   key={r.id}
                   style={{
-                    borderBottom: "1px solid #e2e8f0"
+                    borderBottom: "1px solid #e2e8f0",
                   }}
                 >
                   <td style={{ padding: "12px" }}>
@@ -210,20 +180,18 @@ export default function StudentAllResults({
                   <td>{r.mcq}</td>
                   <td>{r.written}</td>
 
-                  <td style={{
-                    fontWeight: "800",
-                    color: "#047857"
-                  }}>
+                  <td
+                    style={{
+                      fontWeight: "800",
+                      color: "#047857",
+                    }}
+                  >
                     {r.total}
                   </td>
 
                   <td>{r.merit}</td>
 
-                  <td>
-                    {r.status === "published"
-                      ? "Published"
-                      : "Draft"}
-                  </td>
+                  <td>{r.status === "published" ? "Published" : "Draft"}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,7 +1,6 @@
-// src/routes/ProtectedRoutes.tsx
-
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Spinner } from "@/components/ui/spinner";
 
 import { useCheckAuth } from "@/hooks/useCheckAuth";
 
@@ -14,12 +13,9 @@ export const ProtectedRoute: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
-
-          <p className="text-sm text-muted-foreground">
-            Verifying your session...
-          </p>
+        <div className="flex  items-center gap-3">
+          <Spinner />
+          <p className="text-sm text-muted-foreground">Verifying...</p>
         </div>
       </div>
     );

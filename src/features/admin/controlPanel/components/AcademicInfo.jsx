@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
@@ -8,7 +8,6 @@ import {
   Check,
   GraduationCap,
   BookOpen,
-  Calendar,
   Save,
   LayoutDashboard,
   Loader2,
@@ -418,7 +417,7 @@ const AcademicManager = ({ data }) => {
       }
       toast.success("Updated successfully");
       setEditMode(false);
-    } catch (err) {
+    } catch {
       toast.error("Update failed");
     }
   };
@@ -428,7 +427,7 @@ const AcademicManager = ({ data }) => {
       await deleteAcademicInfo({ id: data._id, itemIds: selectedIds }).unwrap();
       toast.success("Selected items deleted");
       setSelectedIds([]);
-    } catch (err) {
+    } catch {
       toast.error("Delete failed");
     }
   };

@@ -6,10 +6,6 @@ import NursingDutiesSummary from "@/features/admin/nursingPanel/pages/NursingDut
 import StatementOfANursing from "@/features/admin/nursingPanel/pages/StatementOfANursing";
 import Attendance from "@/features/nursing/pages/Attendance";
 import MyAttendance from "@/features/nursing/pages/MyAttendance";
-import NurseAllLoan from "@/features/nursing/pages/NurseAllLoan";
-import NursingLoanRequest from "@/features/nursing/pages/NursingLoanRequest";
-
-const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
 export const NursingPanelRoutes = [
   {
@@ -68,25 +64,4 @@ export const NursingPanelRoutes = [
     element: <NursingAllAttendance />,
     handle: { title: "Overall Nursing Attendance" },
   },
-  // {
-  //   path: "nursing-loan-request",
-  //   element: (
-  //     //<AdmissionPrivateRoute panelName="nursing">
-  //     <NursingLoanRequest />
-  //     //</AdmissionPrivateRoute>
-  //   ),
-  //   handle: { title: "Apply For Nurse Loan" },
-  // },
-  // {
-  //   path: "nurse/all-loans",
-  //   element: <NurseAllLoan />,
-  //   handle: { title: "Nurse Loan Ledger" },
-  // },
-  // {
-  //   path: "/dashboard/nursing/loans/:id",
-  //   element: <Loans />,
-  //   loader: async ({ params }) =>
-  //     fetch(`${SERVER}/api/nursing/single/loans/${params.id}`),
-  //   handle: { title: "Nurse Loan History" },
-  // },
 ];

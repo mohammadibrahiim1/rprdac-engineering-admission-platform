@@ -1,12 +1,4 @@
-// payment/PaymentSummary.jsx
-
-import React from 'react';
-import {
-  Calculator,
-  Wallet,
-  ArrowDownCircle,
-  CheckCircle2,
-} from 'lucide-react';
+import { Calculator } from "lucide-react";
 
 export default function PaymentSummary({
   courseFee = 0,
@@ -65,7 +57,7 @@ export default function PaymentSummary({
         <div className="bg-white/10 p-2.5 rounded-lg backdrop-blur-sm">
           <p className="text-[11px] text-amber-100">Due</p>
           <p
-            className={`text-sm font-bold mt-0.5 ${dueAmount > 0 ? 'text-red-200' : 'text-emerald-300'}`}
+            className={`text-sm font-bold mt-0.5 ${dueAmount > 0 ? "text-red-200" : "text-emerald-300"}`}
           >
             ৳ {Number(dueAmount).toLocaleString()}
           </p>

@@ -7,8 +7,6 @@ import DownloadInvoice from "@/features/admin/teacherPanel/pages/DownloadInvoice
 import AllUsers from "@/features/admin/userPanel/pages/AllUsers";
 import RoutineManager from "@/features/admin/announcementPanel/pages/RoutineManager";
 import Announcement from "@/features/admin/announcementPanel/pages/Announcement";
-import AcademicManager from "@/features/admin/controlPanel/pages/AcademicManager";
-import ActivityLogs from "@/redux/features/admin/ActivityLogs";
 import UserAccountSettings from "@/features/admin/examcenter/pages/UserAccountSettings";
 import AdmissionUser from "@/features/admin/examcenter/pages/AdmissionUser";
 import UserStatements from "@/features/admin/examcenter/pages/UserStatements";
@@ -17,25 +15,6 @@ import GalleryManagement from "@/features/admin/controlPanel/components/GalleryM
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
 export const AdminUserCoreRoutes = [
-  // {
-  //   path: "admin",
-  //   element: (
-  //     <AdminRoute>
-  //       <DashboardForAdmin />
-  //     </AdminRoute>
-  //   ),
-  //   handle: { title: "System Command Dashboard" },
-  // },
-  // {
-  //   path: "user",
-  //   element: (
-  //     <UserRoute>
-  //       <DashboardForUser />
-  //     </UserRoute>
-  //   ),
-  //   handle: { title: "User Gateway Dashboard" },
-  // },
-
   {
     path: "account/settings/:type",
     element: <UserAccountSettings />,
@@ -148,22 +127,4 @@ export const AdminUserCoreRoutes = [
     ),
     handle: { title: "FAQ Configuration Database" },
   },
-  // {
-  //   path: "user/admin/activity-logs",
-  //   element: (
-  //     //<AdmissionPrivateRoute panelName="admin">
-  //     <ActivityLogs />
-  //     //</AdmissionPrivateRoute>
-  //   ),
-  //   handle: { title: "Threat & Audit Activity Logging" },
-  // },
-  // {
-  //   path: "admin/system-locks",
-  //   element: (
-  //     //<AdmissionPrivateRoute panelName="admin">
-  //     <SystemLockDashboard />
-  //     //</AdmissionPrivateRoute>
-  //   ),
-  //   handle: { title: "Threat & Audit Activity Logging" },
-  // },
 ];

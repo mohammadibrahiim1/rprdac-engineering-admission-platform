@@ -15,7 +15,7 @@ export interface ExamFormValues {
   batchIds: string[];
   date: string;
   session: string;
-  status: string;
+  status: ExamStatus;
   fullMarks: number;
   examType: ExamType;
   mcqFullMarks: number;

@@ -1,4 +1,3 @@
-import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Webcam from "react-webcam";
 import {
@@ -13,7 +12,6 @@ import {
   Phone,
   Wallet,
   Layers,
-  Percent,
   Loader2,
   ArrowRight,
   Ban,
@@ -22,7 +20,6 @@ import {
 import { toast } from "sonner";
 import { useGreenCardForm } from "../../hooks/useGreenCardForm";
 
-// @ts-ignore
 const CreateGreenCard = (props) => {
   const {
     view,
@@ -37,11 +34,8 @@ const CreateGreenCard = (props) => {
     register,
     handleSubmit,
     onSubmit,
-    // @ts-ignore
-    errors,
     paymentMethod,
     totalPayable,
-    dueAmount,
     photo,
     setPhoto,
     useCamera,
@@ -54,8 +48,6 @@ const CreateGreenCard = (props) => {
     setSearchIns,
     webcamRef,
     filteredInstitutes,
-    // @ts-ignore
-    processImage,
   } = useGreenCardForm(props);
 
   // Conditions for Payment Fields
@@ -127,7 +119,7 @@ const CreateGreenCard = (props) => {
                       className="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 cursor-pointer w-full"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        // @ts-ignore
+
                         if (file && file.size <= 100 * 1024) setPhoto(file);
                         else {
                           toast.error("Max 100KB allowed");
@@ -147,12 +139,11 @@ const CreateGreenCard = (props) => {
                         type="button"
                         className="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-white text-black text-[10px] font-bold rounded-md"
                         onClick={async () => {
-                          // @ts-ignore
                           const imageSrc = webcamRef.current?.getScreenshot();
                           if (imageSrc) {
                             const res = await fetch(imageSrc);
                             const blob = await res.blob();
-                            // @ts-ignore
+
                             setPhoto(
                               new File([blob], "webcam.jpg", {
                                 type: "image/jpeg",
@@ -194,11 +185,7 @@ const CreateGreenCard = (props) => {
                   <User size={14} /> Full Name
                 </label>
                 <input
-                  {...register(
-                    // @ts-ignore
-                    "studentName",
-                    { required: true },
-                  )}
+                  {...register("studentName", { required: true })}
                   className="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                   placeholder="JOHN DOE"
                 />
@@ -209,11 +196,7 @@ const CreateGreenCard = (props) => {
                   <IdCard size={14} /> Student ID / Roll
                 </label>
                 <input
-                  {...register(
-                    // @ts-ignore
-                    "studentId",
-                    { required: true },
-                  )}
+                  {...register("studentId", { required: true })}
                   className="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                   placeholder="1001"
                 />
@@ -252,27 +235,24 @@ const CreateGreenCard = (props) => {
                       className="w-full p-3 border-b border-slate-100 outline-none text-sm bg-slate-50"
                     />
                     <div className="max-h-48 overflow-y-auto">
-                      {filteredInstitutes?.map(
-                        // @ts-ignore
-                        (inst) => (
-                          <div
-                            key={inst._id}
-                            onClick={() => {
-                              setSelectedIns(inst.name);
-                              setIsOpen(false);
-                            }}
-                            className="px-4 py-2.5 text-sm hover:bg-slate-50 cursor-pointer flex justify-between items-center"
-                          >
-                            {inst.name}{" "}
-                            {selectedIns === inst.name && (
-                              <CheckCircle2
-                                size={14}
-                                className="text-emerald-500"
-                              />
-                            )}
-                          </div>
-                        ),
-                      )}
+                      {filteredInstitutes?.map((inst) => (
+                        <div
+                          key={inst._id}
+                          onClick={() => {
+                            setSelectedIns(inst.name);
+                            setIsOpen(false);
+                          }}
+                          className="px-4 py-2.5 text-sm hover:bg-slate-50 cursor-pointer flex justify-between items-center"
+                        >
+                          {inst.name}{" "}
+                          {selectedIns === inst.name && (
+                            <CheckCircle2
+                              size={14}
+                              className="text-emerald-500"
+                            />
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </motion.div>
                 )}
@@ -283,22 +263,15 @@ const CreateGreenCard = (props) => {
                   <GraduationCap size={14} /> Department
                 </label>
                 <select
-                  {...register(
-                    // @ts-ignore
-                    "department",
-                    { required: true },
-                  )}
+                  {...register("department", { required: true })}
                   className="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 >
                   <option value="">Select Dept</option>
-                  {departmentsData?.data?.map(
-                    // @ts-ignore
-                    (dept) => (
-                      <option key={dept._id} value={dept.name}>
-                        {dept.name}
-                      </option>
-                    ),
-                  )}
+                  {departmentsData?.data?.map((dept) => (
+                    <option key={dept._id} value={dept.name}>
+                      {dept.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -307,11 +280,10 @@ const CreateGreenCard = (props) => {
                   <Phone size={14} /> Mobile Number
                 </label>
                 <input
-                  {...register(
-                    // @ts-ignore
-                    "studentPhone",
-                    { required: true, pattern: /^01[3-9]\d{8}$/ },
-                  )}
+                  {...register("studentPhone", {
+                    required: true,
+                    pattern: /^01[3-9]\d{8}$/,
+                  })}
                   className="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                   placeholder="01XXXXXXXXX"
                 />
@@ -322,22 +294,15 @@ const CreateGreenCard = (props) => {
                   <CalendarDays size={14} /> Session
                 </label>
                 <select
-                  {...register(
-                    // @ts-ignore
-                    "academicYear",
-                    { required: true },
-                  )}
+                  {...register("academicYear", { required: true })}
                   defaultValue={currentSession}
                   className="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 >
-                  {sessionOptions?.map(
-                    // @ts-ignore
-                    (s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ),
-                  )}
+                  {sessionOptions?.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -346,11 +311,7 @@ const CreateGreenCard = (props) => {
                   <CalendarDays size={14} /> Exam Type
                 </label>
                 <select
-                  {...register(
-                    // @ts-ignore
-                    "examType",
-                    { required: true },
-                  )}
+                  {...register("examType", { required: true })}
                   className="w-full p-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 >
                   <option value="Short">Short</option>

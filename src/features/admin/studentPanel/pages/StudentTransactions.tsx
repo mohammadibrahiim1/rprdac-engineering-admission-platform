@@ -1,12 +1,12 @@
 import React, { useState, useCallback } from "react";
 import { useSelector } from "react-redux";
-import ExcelJS from "exceljs";
 import {
   FileSpreadsheet,
   RefreshCw,
   AlertCircle,
   ReceiptText,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -143,98 +143,98 @@ const StudentTransactions: React.FC = () => {
     }));
   }, []);
 
-  const handleExportToExcel = async (): Promise<void> => {
-    if (!transactions.length) return;
+  const handleExportToExcel = (): void => {
+    if (!transactions || transactions.length === 0) {
+      toast.error("No transactions available to export!");
+      return;
+    }
 
     try {
-      const formattedData = transactions.map((txn, index) => ({
-        "SL No": index + 1,
-        "Transaction No": txn.transactionNo || "N/A",
-        "Invoice No": txn.invoiceNo || "N/A",
-        "Student Name": txn.student?.name || "N/A",
-        "Student ID": txn.studentId || txn.student?.studentId || "N/A",
-        Direction: txn.moneyDirection || "IN",
-        "Total Amount (৳)": txn.transactionAmount || 0,
-        "Admission Fee Paid (৳)": txn.admissionFeePaidThisTransaction || 0,
-        "Mess Charge Paid (৳)": txn.messServiceChargePaidThisTransaction || 0,
-        "Return Amount (৳)": txn.studentReturnAmount || 0,
-        "Payment Method": txn.paymentMethod || "N/A",
-        "Performed By": txn.performedBy?.name || "N/A",
-        "Performed By ID": txn.performedBy?.userId || "N/A",
-        "Date & Time": txn.transactionDate
-          ? new Date(txn.transactionDate).toLocaleString("en-BD")
-          : "N/A",
-      }));
+      // 1. Format Transactions Sheet Data
+      const formattedData = transactions.map((txn, index) => {
+        const formattedDate = txn.transactionDate
+          ? new Date(txn.transactionDate).toLocaleString("en-BD", {
+              timeZone: "Asia/Dhaka",
+            })
+          : "N/A";
 
+        return {
+          "SL No": index + 1,
+          "Transaction No": txn.transactionNo || "N/A",
+          "Invoice No": txn.invoiceNo || "N/A",
+          "Student Name": txn.student?.name || "N/A",
+          "Student ID": txn.studentId || txn.student?.studentId || "N/A",
+          Direction: txn.moneyDirection || "IN",
+          "Total Amount (৳)": Number(txn.transactionAmount) || 0,
+          "Admission Fee Paid (৳)":
+            Number(txn.admissionFeePaidThisTransaction) || 0,
+          "Mess Charge Paid (৳)":
+            Number(txn.messServiceChargePaidThisTransaction) || 0,
+          "Return Amount (৳)": Number(txn.studentReturnAmount) || 0,
+          "Payment Method": txn.paymentMethod || "N/A",
+          "Performed By": txn.performedBy?.name || "N/A",
+          "Performed By ID": txn.performedBy?.userId || "N/A",
+          "Date & Time":
+            formattedDate === "Invalid Date" ? "N/A" : formattedDate,
+        };
+      });
+
+      // 2. Format Summary Statistics Sheet Data (with optional chaining guard)
       const statsData = [
         {
           Metric: "Total Transactions",
-          Value: statistics.totalTransactions || 0,
+          Value: Number(statistics?.totalTransactions) || 0,
         },
-        { Metric: "Total Cash IN (৳)", Value: statistics.totalInAmount || 0 },
-        { Metric: "Total Cash OUT (৳)", Value: statistics.totalOutAmount || 0 },
-        { Metric: "Net Amount (৳)", Value: statistics.netAmount || 0 },
+        {
+          Metric: "Total Cash IN (৳)",
+          Value: Number(statistics?.totalInAmount) || 0,
+        },
+        {
+          Metric: "Total Cash OUT (৳)",
+          Value: Number(statistics?.totalOutAmount) || 0,
+        },
+        {
+          Metric: "Net Amount (৳)",
+          Value: Number(statistics?.netAmount) || 0,
+        },
         {
           Metric: "Total Admission Collected (৳)",
-          Value: statistics.totalAdmissionFeeCollected || 0,
+          Value: Number(statistics?.totalAdmissionFeeCollected) || 0,
         },
         {
           Metric: "Total Mess Charge Collected (৳)",
-          Value: statistics.totalMessServiceChargeCollected || 0,
+          Value: Number(statistics?.totalMessServiceChargeCollected) || 0,
         },
       ];
 
-      const workbook = new ExcelJS.Workbook();
+      // 3. Create Workbook & Transactions Worksheet
+      const workbook = XLSX.utils.book_new();
+      const transactionsWorksheet = XLSX.utils.json_to_sheet(formattedData);
+      const txnWidths = [8, 18, 15, 25, 15, 12, 18, 22, 22, 18, 16, 20, 15, 22];
+      transactionsWorksheet["!cols"] = txnWidths.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(
+        workbook,
+        transactionsWorksheet,
+        "Transactions",
+      );
 
-      const transactionsWorksheet = workbook.addWorksheet("Transactions");
-      if (formattedData.length > 0) {
-        const txnKeys = Object.keys(formattedData[0]);
-        const txnWidths = [
-          8, 18, 15, 25, 15, 12, 18, 22, 22, 18, 16, 20, 15, 22,
-        ];
+      // 4. Create Summary Statistics Worksheet
+      const statsWorksheet = XLSX.utils.json_to_sheet(statsData);
+      const statsWidths = [35, 20];
+      statsWorksheet["!cols"] = statsWidths.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(
+        workbook,
+        statsWorksheet,
+        "Summary Statistics",
+      );
 
-        transactionsWorksheet.columns = txnKeys.map((key, index) => ({
-          header: key,
-          key,
-          width: txnWidths[index] || 18,
-        }));
-
-        transactionsWorksheet.getRow(1).font = { bold: true };
-      }
-      transactionsWorksheet.addRows(formattedData);
-
-      const statsWorksheet = workbook.addWorksheet("Summary Statistics");
-      if (statsData.length > 0) {
-        const statsKeys = Object.keys(statsData[0]);
-        const statsWidths = [35, 20];
-
-        statsWorksheet.columns = statsKeys.map((key, index) => ({
-          header: key,
-          key,
-          width: statsWidths[index] || 25,
-        }));
-
-        statsWorksheet.getRow(1).font = { bold: true };
-      }
-      statsWorksheet.addRows(statsData);
-
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-
+      // 5. Trigger Browser Download
       const fileName = `Transaction_Report_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = fileName;
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
-      window.URL.revokeObjectURL(url);
+      XLSX.writeFile(workbook, fileName);
 
       toast.success("Transaction report exported successfully!");
-    } catch {
+    } catch (error) {
+      console.error("Excel export error:", error);
       toast.error("Failed to export transaction report. Please try again.");
     }
   };

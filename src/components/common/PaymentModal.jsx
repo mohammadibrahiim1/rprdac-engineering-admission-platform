@@ -9,7 +9,6 @@ const PaymentModal = ({ selectedData }) => {
   const [payUserDue, { isLoading }] = usePayUserDueMutation();
   const [successMsg, setSuccessMsg] = useState("");
   const [errMsg, setErrMsg] = useState("");
-  const [statusMsg, setStatusMsg] = useState(null);
 
   const handlePayment = async (e) => {
     e.preventDefault();

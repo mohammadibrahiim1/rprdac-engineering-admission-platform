@@ -15,7 +15,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "lucide-react";
-// import { useFetchEmployeeDutiesQuery } from "../../../../redux/features/staff/employeeApi";
 
 import { useFetchEmployeeDutiesQuery } from "@/redux/features/staff/employeeApi";
 
@@ -660,7 +659,7 @@ const AllStaff = () => {
                   { label: "Amount", icon: DollarSignIcon },
                   { label: "Payment Status", icon: null },
                   { label: "Status", icon: null },
-                ]?.map((header, index) => (
+                ]?.map((header) => (
                   <th
                     key={header.label}
                     className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase"

@@ -1,7 +1,3 @@
-// @ts-ignore
-import React from 'react';
-
-// @ts-ignore
 const GreenCardPagination = ({ pagination, page, setPage }) => {
   return (
     <div className="flex items-center gap-4 p-4 bg-white">

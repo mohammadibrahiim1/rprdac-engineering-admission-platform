@@ -8,53 +8,29 @@
 // biome-ignore lint: disable
 export {}
 declare global {
-  const 
-  
-  useGetNursingApprovedDutiesQuery: typeof import('./redux/features/Nursing/NursingApi.js')['
-  const 
-  useCreateOrUpdateSliderMutation: typeof import('./redux/features/slider/sliderApi.js')['
-  const 
-  useDeleteAdmissionUsersMutation: typeof import('./redux/features/users/userApi.js')['
-  const 
-  useGetAdmissionUsersQuery: typeof import('./redux/features/users/userApi.js')['
-  const 
-  useGetAllEmployeeDutiesWithSummaryQuery: typeof import('./redux/features/staff/employeeApi.js')['
-  const 
-  useGetAllNursingDutiesSummaryQuery: typeof import('./redux/features/Nursing/NursingApi.js')['
-  const 
-  useGetCheckUserStatusQuery: typeof import('./redux/features/users/userApi.js')['
-  const 
-  useGetEmployeeApprovedDutiesQuery: typeof import('./redux/features/staff/employeeApi.js')['
-  const 
-  useGetOnlyTeachersQuery: typeof import('./redux/features/users/userApi.js')['
-  const 
-  useGetTeacherClassListQuery: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  useGetTeacherClassSummaryQuery: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  useGetTeacherFinancialStatementQuery: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  useGetTeachersApprovedClassesQuery: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  usePostTeacherAnnouncementMutation: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  useProcessEmployeePaymentMutation: typeof import('./redux/features/staff/employeeApi.js')['
-  const 
-  useTeacherPaymentAndGenerateInvoiceMutation: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  useUpdateAdmissionUserAccountMutation: typeof import('./redux/features/users/userApi.js')['
-  const 
-  useUpdateClassMutation: typeof import('./redux/features/teacher/teacherApi.js')['
-  const 
-  useUpdateEmployeeDutyMutation: typeof import('./redux/features/staff/employeeApi.js')['
-  const 
-  useUpdateEmployeePaymentMutation: typeof import('./redux/features/staff/employeeApi.js')['
-  const 
-  useUpdateNursePaymentMutation: typeof import('./redux/features/Nursing/NursingApi.js')['
-  const 
-  useUploadGalleryImagesMutation: typeof import('./redux/features/slider/sliderApi.js')['
-  const 
-  useUserRequestForLoanMutation: typeof import('./redux/features/admin/adminApi.js')['
+  const useGetNursingApprovedDutiesQuery: typeof import('./redux/features/Nursing/NursingApi.js')['useGetNursingApprovedDutiesQuery']
+  const useCreateOrUpdateSliderMutation: typeof import('./redux/features/slider/sliderApi.js')['useCreateOrUpdateSliderMutation']
+  const useDeleteAdmissionUsersMutation: typeof import('./redux/features/users/userApi.js')['useDeleteAdmissionUsersMutation']
+  const useGetAdmissionUsersQuery: typeof import('./redux/features/users/userApi.js')['useGetAdmissionUsersQuery']
+  const useGetAllEmployeeDutiesWithSummaryQuery: typeof import('./redux/features/staff/employeeApi.js')['useGetAllEmployeeDutiesWithSummaryQuery']
+  const useGetAllNursingDutiesSummaryQuery: typeof import('./redux/features/Nursing/NursingApi.js')['useGetAllNursingDutiesSummaryQuery']
+  const useGetCheckUserStatusQuery: typeof import('./redux/features/users/userApi.js')['useGetCheckUserStatusQuery']
+  const useGetEmployeeApprovedDutiesQuery: typeof import('./redux/features/staff/employeeApi.js')['useGetEmployeeApprovedDutiesQuery']
+  const useGetOnlyTeachersQuery: typeof import('./redux/features/users/userApi.js')['useGetOnlyTeachersQuery']
+  const useGetTeacherClassListQuery: typeof import('./redux/features/teacher/teacherApi.js')['useGetTeacherClassListQuery']
+  const useGetTeacherClassSummaryQuery: typeof import('./redux/features/teacher/teacherApi.js')['useGetTeacherClassSummaryQuery']
+  const useGetTeacherFinancialStatementQuery: typeof import('./redux/features/teacher/teacherApi.js')['useGetTeacherFinancialStatementQuery']
+  const useGetTeachersApprovedClassesQuery: typeof import('./redux/features/teacher/teacherApi.js')['useGetTeachersApprovedClassesQuery']
+  const usePostTeacherAnnouncementMutation: typeof import('./redux/features/teacher/teacherApi.js')['usePostTeacherAnnouncementMutation']
+  const useProcessEmployeePaymentMutation: typeof import('./redux/features/staff/employeeApi.js')['useProcessEmployeePaymentMutation']
+  const useTeacherPaymentAndGenerateInvoiceMutation: typeof import('./redux/features/teacher/teacherApi.js')['useTeacherPaymentAndGenerateInvoiceMutation']
+  const useUpdateAdmissionUserAccountMutation: typeof import('./redux/features/users/userApi.js')['useUpdateAdmissionUserAccountMutation']
+  const useUpdateClassMutation: typeof import('./redux/features/teacher/teacherApi.js')['useUpdateClassMutation']
+  const useUpdateEmployeeDutyMutation: typeof import('./redux/features/staff/employeeApi.js')['useUpdateEmployeeDutyMutation']
+  const useUpdateEmployeePaymentMutation: typeof import('./redux/features/staff/employeeApi.js')['useUpdateEmployeePaymentMutation']
+  const useUpdateNursePaymentMutation: typeof import('./redux/features/Nursing/NursingApi.js')['useUpdateNursePaymentMutation']
+  const useUploadGalleryImagesMutation: typeof import('./redux/features/slider/sliderApi.js')['useUploadGalleryImagesMutation']
+  const useUserRequestForLoanMutation: typeof import('./redux/features/admin/adminApi.js')['useUserRequestForLoanMutation']
   const AccessRoster: typeof import('./features/admin/accountcreationPanel/components/AccessRoaster').AccessRoster
   const Accordion: typeof import('./components/ui/accordion').Accordion
   const AccordionContent: typeof import('./components/ui/accordion').AccordionContent

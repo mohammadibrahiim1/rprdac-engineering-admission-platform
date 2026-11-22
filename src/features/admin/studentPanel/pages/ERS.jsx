@@ -196,7 +196,7 @@ function StudentDetail({
                 )}
                 {student.batch && (
                   <span className="flex items-center gap-1 px-2  bg-emerald-600 rounded font-medium text-white capitalize">
-                    <BookOpen size={9} /> Batch : {student.batch}
+                    <BookOpen size={9} /> Batch : {student?.batch}
                   </span>
                 )}
                 <span className="px-4 py-3 text-center">

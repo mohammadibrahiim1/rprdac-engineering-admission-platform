@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Plus,
   Trash2,
@@ -10,8 +9,8 @@ import {
   Eraser,
   Sparkles,
   MapPin,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const SectionTitle = ({ icon: Icon, title }) => (
   <div className="flex items-center gap-2 pb-2 mb-4 border-b border-slate-100">
@@ -54,7 +53,7 @@ const AdmitCardFormFields = ({
               <input
                 required
                 placeholder="Physics, Math, English..."
-                {...register('topics')}
+                {...register("topics")}
                 className="w-full px-3 py-2.5 bg-slate-50/50 hover:bg-slate-50 border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
               />
             </div>
@@ -63,7 +62,7 @@ const AdmitCardFormFields = ({
                 Exam Type
               </label>
               <select
-                {...register('examType')}
+                {...register("examType")}
                 className="w-full px-3 py-2.5 bg-slate-50/50 hover:bg-slate-50 border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800 cursor-pointer"
               >
                 <option value="written+mcq">Written + MCQ</option>
@@ -85,7 +84,7 @@ const AdmitCardFormFields = ({
               <input
                 type="date"
                 required
-                {...register('date')}
+                {...register("date")}
                 className="w-full px-3 py-2.5 bg-slate-50/50 border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
               />
             </div>
@@ -96,7 +95,7 @@ const AdmitCardFormFields = ({
               <input
                 type="time"
                 required
-                {...register('time')}
+                {...register("time")}
                 className="w-full px-3 py-2.5 bg-slate-50/50 border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
               />
             </div>
@@ -107,7 +106,7 @@ const AdmitCardFormFields = ({
               <input
                 required
                 placeholder="EEE, CSE, Civil..."
-                {...register('department')}
+                {...register("department")}
                 className="w-full px-3 py-2.5 bg-slate-50/50 border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800 uppercase"
               />
             </div>
@@ -124,7 +123,7 @@ const AdmitCardFormFields = ({
                 />
                 <input
                   placeholder="RPR DUET Admission Care"
-                  {...register('venue')}
+                  {...register("venue")}
                   className="w-full pl-9 pr-3 py-2.5 bg-slate-50/50 border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
                 />
               </div>
@@ -144,7 +143,7 @@ const AdmitCardFormFields = ({
                 type="number"
                 required
                 placeholder="1001"
-                {...register('startId')}
+                {...register("startId")}
                 className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
               />
             </div>
@@ -156,7 +155,7 @@ const AdmitCardFormFields = ({
                 type="number"
                 required
                 placeholder="1100"
-                {...register('endId')}
+                {...register("endId")}
                 className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
               />
             </div>
@@ -166,7 +165,7 @@ const AdmitCardFormFields = ({
               </label>
               <input
                 type="number"
-                {...register('totalPrizeWinners')}
+                {...register("totalPrizeWinners")}
                 className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-slate-900 rounded-lg outline-none transition-all text-sm text-slate-800"
               />
             </div>
@@ -236,7 +235,7 @@ const AdmitCardFormFields = ({
             ) : (
               <Sparkles className="w-4 h-4 mr-2" />
             )}
-            {isLoading ? 'Please wait...' : 'Generate Admit Cards'}
+            {isLoading ? "Please wait..." : "Generate Admit Cards"}
           </button>
           <button
             type="button"

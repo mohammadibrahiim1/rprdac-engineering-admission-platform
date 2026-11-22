@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
@@ -9,12 +9,8 @@ import {
   AlertCircle,
   X,
   Receipt,
-  TrendingUp,
-  Wallet,
-  AlertTriangle,
   Calendar,
   CreditCard,
-  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -100,65 +96,6 @@ function StatusBadge({ status }) {
   );
 }
 
-function MetricCard({ label, value, icon: Icon, color, delay = 0 }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      className="flex items-center gap-3 px-4 py-3 bg-white border border-gray-100 shadow-sm rounded"
-    >
-      <div
-        className={`w-8 h-8 rounded flex items-center justify-center flex-shrink-0 ${color}`}
-      >
-        <Icon size={14} className="text-white" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate">
-          {label}
-        </p>
-        <p className="text-sm font-bold text-gray-800 truncate font-sans">
-          {value}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
-function SelectionCell({ isSelected, onToggle }) {
-  return (
-    <button
-      type="button"
-      className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-all ${
-        isSelected
-          ? "bg-indigo-600 border-indigo-600"
-          : "border-gray-300 hover:border-indigo-400"
-      }`}
-      onClick={onToggle}
-    >
-      {isSelected && <Check size={10} className="text-white" strokeWidth={3} />}
-    </button>
-  );
-}
-
-function SelectionHeader({ allRowsSelected, onToggle }) {
-  return (
-    <button
-      type="button"
-      className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-all ${
-        allRowsSelected
-          ? "bg-indigo-600 border-indigo-600"
-          : "border-gray-300 hover:border-indigo-400"
-      }`}
-      onClick={onToggle}
-    >
-      {allRowsSelected && (
-        <Check size={10} className="text-white" strokeWidth={3} />
-      )}
-    </button>
-  );
-}
-
 function EmptyState({ search }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -178,18 +115,10 @@ const InvoiceCard = ({ invoice, copyType }) => {
   const admissionFee = invoice?.admissionFee || 0;
   const referenceDiscount = invoice?.referenceDiscount || 0;
   const cgpaDiscount = invoice?.cgpaDiscount || 0;
-  const netDiscount = invoice?.netDiscount || 0;
   const totalDiscountOffered = invoice?.totalDiscountOffered || 0;
-
-  const admissionFeePaid = invoice?.admissionFeePaid || 0;
-  const messServiceChargePaid = invoice?.messServiceChargePaid || 0;
   const paidAmount = invoice?.paidAmount || 0;
-  const previousDue = invoice?.previousDue || 0;
-  const deductedFromDue = invoice?.deductedFromDue || 0;
   const returnedAmount = invoice?.returnedAmount || 0;
 
-  const admissionFeeDue = invoice?.admissionFeeDue || 0;
-  const messServiceChargeDue = invoice?.messServiceChargeDue || 0;
   const finalDue = invoice?.finalDue || 0;
 
   const messServiceCharge = invoice?.messServiceCharge || 0;

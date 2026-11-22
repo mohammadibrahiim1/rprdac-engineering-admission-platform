@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const departments = [
-  'ARCH',
-  'CE',
-  'CHE',
-  'CSE',
-  'EEE',
-  'FE',
-  'ME / IPE / MME',
-  'TE',
+  "ARCH",
+  "CE",
+  "CHE",
+  "CSE",
+  "EEE",
+  "FE",
+  "ME / IPE / MME",
+  "TE",
 ];
 
 const DepartmentSelector = ({
@@ -20,17 +20,17 @@ const DepartmentSelector = ({
   labelBase,
   inputBase,
 }) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [, setSelected] = useState(null);
 
   const dropdownRef = useRef(null);
 
   useEffect(() => {
     if (value) {
-      if (typeof value === 'object') {
-        setQuery(value.title || '');
-      } else if (typeof value === 'string') {
+      if (typeof value === "object") {
+        setQuery(value.title || "");
+      } else if (typeof value === "string") {
         setQuery(value);
       }
     }
@@ -44,8 +44,8 @@ const DepartmentSelector = ({
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const filteredDepartments = departments?.filter((d) =>
@@ -54,14 +54,14 @@ const DepartmentSelector = ({
 
   useEffect(() => {
     if (!value) {
-      setQuery('');
+      setQuery("");
       return;
     }
 
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       setQuery(value);
-    } else if (typeof value === 'object') {
-      setQuery(value?.title || value?.name || '');
+    } else if (typeof value === "object") {
+      setQuery(value?.title || value?.name || "");
     }
   }, [value, resetKey]);
 

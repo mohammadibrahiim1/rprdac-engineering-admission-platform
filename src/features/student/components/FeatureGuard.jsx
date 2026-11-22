@@ -1,6 +1,5 @@
-import React from 'react';
-import { Loader2, Lock } from 'lucide-react';
-import { useFeatureLock } from '../hooks/useFeaturedLock';
+import { Loader2, Lock } from "lucide-react";
+import { useFeatureLock } from "../hooks/useFeaturedLock";
 
 export const FeatureGuard = ({
   portalType,

@@ -27,7 +27,7 @@ const getDefaultExamValues = (): ExamFormValues => ({
   subject: "",
   batchIds: [],
   date: getLocalDate(),
-  status: "",
+  status: "draft",
   session: getCurrentSession(),
   fullMarks: 100,
   examType: "written",
@@ -145,24 +145,21 @@ export function useExamForm(): UseExamFormReturn {
 
   // Exam Type Change Handler
   const handleExamTypeChange = (
-    type: string,
-    onChange: (val: string) => void,
+    type: string | null,
+    onChange: (val: ExamType) => void,
   ) => {
+    if (type !== "mcq" && type !== "written" && type !== "combined") {
+      return;
+    }
+
     onChange(type);
 
     if (type === "mcq") {
-      // MCQ active, Written disabled & calculated
       setValue("mcqFullMarks", fullMarks, { shouldDirty: true });
       setValue("writtenFullMarks", 0, { shouldDirty: true });
     } else if (type === "written") {
-      // Written active, MCQ disabled & calculated
       setValue("writtenFullMarks", fullMarks, { shouldDirty: true });
       setValue("mcqFullMarks", 0, { shouldDirty: true });
-    } else if (type === "combined") {
-      // Both active (50/50 split)
-      const half = Math.floor(fullMarks / 2);
-      setValue("mcqFullMarks", half, { shouldDirty: true });
-      setValue("writtenFullMarks", fullMarks - half, { shouldDirty: true });
     }
   };
 
@@ -217,7 +214,7 @@ export function useExamForm(): UseExamFormReturn {
     id: string,
     submissionData: ExamFormValues,
   ) => {
-    await updateExam({ id, data: submissionData }).unwrap();
+    await updateExam({ id, patch: submissionData }).unwrap();
   };
 
   // ----------------------------------
@@ -265,7 +262,25 @@ export function useExamForm(): UseExamFormReturn {
 
         resetForm();
       } catch (error) {
-        toast.error(error?.data?.message);
+        let message = "Exam save failed. Please try again.";
+
+        if (error instanceof Error) {
+          message = error.message;
+        }
+
+        if (
+          typeof error === "object" &&
+          error !== null &&
+          "data" in error &&
+          typeof error.data === "object" &&
+          error.data !== null &&
+          "message" in error.data &&
+          typeof error.data.message === "string"
+        ) {
+          message = error.data.message;
+        }
+
+        toast.error(message);
       } finally {
         setSaving(false);
       }

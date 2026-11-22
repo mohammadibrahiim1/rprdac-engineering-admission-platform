@@ -9,20 +9,15 @@ import {
   Inbox,
   Send,
   FileText,
-  Archive,
   Trash2,
-  Star,
   Clock,
   Search,
   Plus,
   Menu,
   X,
   ChevronLeft,
-  Bell,
   Users,
   Calendar,
-  Tag,
-  MoreVertical,
   CheckCircle2,
   ChevronDown,
   MapPin,
@@ -31,16 +26,11 @@ import {
   Home,
   ChevronRight,
   Megaphone,
-  BookOpen,
-  Filter,
   RefreshCw,
-  Eye,
   Edit3,
   Paperclip,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-import { useSelector } from "react-redux";
 import { toast } from "sonner";
 
 import { useCreateAnnouncementMutation } from "@/redux/features/announcement/announcementApi";
@@ -96,14 +86,6 @@ const announcementTypes = [
   { value: "fees", label: "Fees Notice", icon: "💰", color: "#059669" },
   { value: "urgent", label: "Urgent Notice", icon: "🚨", color: "#dc2626" },
 ];
-
-/* ─────────────────────── SMALL COMPONENTS ─────────────────────── */
-
-const NotionDivider = () => (
-  <div
-    style={{ height: "1px", background: "var(--notion-border)", margin: "0" }}
-  />
-);
 
 const TypeBadge = ({ type, size = "sm" }) => {
   const t = announcementTypes.find((a) => a.value === type) || {
@@ -440,7 +422,7 @@ const AnnouncementItem = ({
   formatTime,
   getExpiryColor,
 }) => {
-  const t = announcementTypes.find((a) => a.value === announcement.type) || {
+  announcementTypes.find((a) => a.value === announcement.type) || {
     icon: "📢",
     color: "#6b7280",
   };
@@ -589,7 +571,6 @@ const Announcement = () => {
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [selectedDept, setSelectedDept] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState(null);
-  const { user } = useSelector((state) => state?.auth);
 
   const [query] = useState({
     page: 1,
@@ -601,8 +582,7 @@ const Announcement = () => {
 
   const [createAnnouncement, { isLoading: isCreating }] =
     useCreateAnnouncementMutation();
-  const [deleteAnnouncement, { isLoading: isDeleting }] =
-    useDeleteAnnouncementsMutation();
+  const [deleteAnnouncement] = useDeleteAnnouncementsMutation();
   const [updateAnnouncement, { isLoading: isUpdating }] =
     useUpdateAnnouncementsMutation();
 
@@ -639,7 +619,7 @@ const Announcement = () => {
   const [announcements, setAnnouncements] = useState([]);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
   const [isComposing, setIsComposing] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobileDetailView, setIsMobileDetailView] = useState(false);
   const [activeNav, setActiveNav] = useState("All Announcements");

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   useUpdateStudentDuePaymentMutation,
   useUpdateStudentPaymentWithCGPAMutation,
-} from '../../../../../redux/features/student/studentApi';
+} from "../../../../../redux/features/student/studentApi";
 import {
   CheckCircle,
   Info,
@@ -11,22 +11,22 @@ import {
   ChevronUp,
   User,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 
 const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
   const [payAmount, setPayAmount] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [cgpa, setCgpa] = useState(null);
   const [cgpaDiscount, setCgpaDiscount] = useState(0);
   const [referenceDiscount, setReferenceDiscount] = useState(0);
   const [studentCashback, setStudentCashback] = useState(0);
   const [cashbackAllowed, setCashbackAllowed] = useState(true);
-  const [successMsg, setSuccessMsg] = useState('');
-  const [errMsg, setErrMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errMsg, setErrMsg] = useState("");
   const [showDetails, setShowDetails] = useState(false);
-  const [accountNumber, setAccountNumber] = useState('');
-  const [transactionId, setTransactionId] = useState('');
-  const [paymentDate, setPaymentDate] = useState('');
+  const [accountNumber, setAccountNumber] = useState("");
+  const [transactionId, setTransactionId] = useState("");
+  const [paymentDate, setPaymentDate] = useState("");
 
   const [updateStudentDuePayment] = useUpdateStudentDuePaymentMutation();
   const [updateStudentPaymentWithCgpa, { isLoading }] =
@@ -78,12 +78,12 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
           cashback: studentCashback,
         },
       }).unwrap();
-      setSuccessMsg('Payment data updated successfully');
-      setErrMsg('');
-      setTimeout(() => setSuccessMsg(''), 3000);
-    } catch (error) {
-      setErrMsg('Failed to update payment data.');
-      setSuccessMsg('');
+      setSuccessMsg("Payment data updated successfully");
+      setErrMsg("");
+      setTimeout(() => setSuccessMsg(""), 3000);
+    } catch {
+      setErrMsg("Failed to update payment data.");
+      setSuccessMsg("");
     }
   };
 
@@ -91,18 +91,18 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
     e.preventDefault();
 
     if (!payAmount || Number(payAmount) <= 0) {
-      setErrMsg('Please enter a valid amount');
+      setErrMsg("Please enter a valid amount");
       return;
     }
     if (!paymentMethod) {
-      setErrMsg('Please select payment method');
+      setErrMsg("Please select payment method");
       return;
     }
     if (
-      paymentMethod.toLowerCase() !== 'cash' &&
+      paymentMethod.toLowerCase() !== "cash" &&
       (!accountNumber || !transactionId || !paymentDate)
     ) {
-      setErrMsg('Please fill all banking details');
+      setErrMsg("Please fill all banking details");
       return;
     }
 
@@ -112,35 +112,28 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
         payAmount,
         paymentMethod,
         accountNumber:
-          paymentMethod.toLowerCase() === 'cash' ? null : accountNumber,
+          paymentMethod.toLowerCase() === "cash" ? null : accountNumber,
         transactionId:
-          paymentMethod.toLowerCase() === 'cash' ? null : transactionId,
+          paymentMethod.toLowerCase() === "cash" ? null : transactionId,
         paymentDate:
-          paymentMethod.toLowerCase() === 'cash' ? null : paymentDate,
+          paymentMethod.toLowerCase() === "cash" ? null : paymentDate,
       }).unwrap();
 
-      setSuccessMsg(response?.message || 'Payment successful');
-      setErrMsg('');
-      setTimeout(() => setSuccessMsg(''), 3000);
+      setSuccessMsg(response?.message || "Payment successful");
+      setErrMsg("");
+      setTimeout(() => setSuccessMsg(""), 3000);
 
       // Clear inputs
       setPayAmount(0);
-      setAccountNumber('');
-      setTransactionId('');
-      setPaymentDate('');
-      setPaymentMethod('');
+      setAccountNumber("");
+      setTransactionId("");
+      setPaymentDate("");
+      setPaymentMethod("");
       refetch();
     } catch (error) {
-      setErrMsg(error?.data?.message || 'Payment failed');
-      setSuccessMsg('');
+      setErrMsg(error?.data?.message || "Payment failed");
+      setSuccessMsg("");
     }
-  };
-
-  const getStatusColor = () => {
-    if (selectedData?.dueAmount > 0) return 'bg-amber-100 text-amber-800';
-    if (selectedData?.studentReturnAmount > 0)
-      return 'bg-green-100 text-green-800';
-    return 'bg-gray-100 text-gray-800';
   };
 
   if (!isOpen) return null;
@@ -159,7 +152,7 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold text-[#37352F] leading-tight">
-                    {selectedData?.name || 'Student Payment'}
+                    {selectedData?.name || "Student Payment"}
                   </h2>
                   <p className="text-xs font-medium tracking-wider text-gray-400 uppercase">
                     ID: {selectedData?.studentId}
@@ -176,116 +169,6 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
 
             {/* Main Content */}
             <div className="p-6">
-              {/* Summary Card */}
-              {/* <div className="p-4 mb-6 bg-white border border-gray-200 rounded shadow-sm">
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                <div>
-                  <p className="text-sm font-medium text-gray-500">
-                    Course Fee
-                  </p>
-                  <p className="text-xs font-semibold text-gray-800">
-                    {selectedData?.courseFee?.toLocaleString('en-US',{style:'currency',currency:"BDT"}) || "N/A"}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-gray-500">
-                    Admission Fee (After reference Discount)
-                  </p>
-                  <p className="font-semibold text-gray-800">
-                    {selectedData?.admissionFee?.toLocaleString('en-US',{style:'currency',currency:"BDT"})}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-gray-500">
-                    Student Paid
-                  </p>
-                  <p className="font-semibold text-indigo-700">
-                    {selectedData?.studentPaid?.toLocaleString('en-US',{style:'currency',currency:"BDT"}) || 0}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-gray-500">
-                    {selectedData?.cashback > 0 ? "Cashback" : "Due Amount"}
-                  </p>
-                  <p className="font-semibold text-indigo-700">
-                    {selectedData?.cashback?.toLocaleString('en-US',{style:'currency',currency:"BDT"}) > 0
-                      ? selectedData?.cashback?.toLocaleString('en-US',{style:'currency',currency:"BDT"}) || 0
-                      : selectedData?.dueAmount?.toLocaleString('en-US',{style:'currency',currency:"BDT"}) || 0}{" "}
-
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setShowDetails(!showDetails)}
-                className="flex items-center mt-3 text-sm text-indigo-600 hover:text-indigo-800"
-              >
-                {showDetails ? (
-                  <>
-                    <ChevronUp size={16} className="mr-1" />
-                    Hide details
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown size={16} className="mr-1" />
-                    Show all details
-                  </>
-                )}
-              </button>
-
-              {showDetails && (
-                <div className="pt-4 mt-4 border-t border-gray-100">
-                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-gray-500">CGPA</p>
-                      <p className="text-sm text-gray-800">
-                        {selectedData?.cgpa || "N/A"}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-gray-500">
-                        CGPA Discount
-                      </p>
-                      <p className="text-sm text-gray-800">
-                        {selectedData?.cgpaDiscount || 0} BDT
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-gray-500">
-                        Reference Discount
-                      </p>
-                      <p className="text-sm text-gray-800">
-                        {selectedData?.referenceDiscount || 0} BDT
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-gray-500">
-                        Deducted Amount (CGPA discount - Reference Discount)
-                      </p>
-                      <p className="font-semibold text-indigo-700">
-                        {selectedData?.deductMoney || 0} BDT
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-gray-500">
-                        Due Amount
-                      </p>
-                      <p className="text-sm text-gray-800">
-                        {selectedData?.dueAmount || 0} BDT
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-gray-500">
-                        Cashback
-                      </p>
-                      <p className="text-sm text-gray-800">
-                        {selectedData?.cashback || 0} BDT
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div> */}
               {/* Notion Style Data Table */}
               <div className="mb-8 overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm">
                 {/* Summary Grid - Quick View */}
@@ -295,10 +178,10 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       Course Fee
                     </p>
                     <p className="text-sm font-semibold text-[#37352F]">
-                      {selectedData?.courseFee?.toLocaleString('en-US', {
-                        style: 'currency',
-                        currency: 'BDT',
-                      }) || 'N/A'}
+                      {selectedData?.courseFee?.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "BDT",
+                      }) || "N/A"}
                     </p>
                   </div>
                   <div className="p-4 transition-colors border-r border-gray-100 group hover:bg-gray-50">
@@ -306,9 +189,9 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       Admission Fee(after reference)
                     </p>
                     <p className="text-sm font-semibold text-[#37352F]">
-                      {selectedData?.admissionFee?.toLocaleString('en-US', {
-                        style: 'currency',
-                        currency: 'BDT',
+                      {selectedData?.admissionFee?.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "BDT",
                       })}
                     </p>
                   </div>
@@ -317,27 +200,27 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       Paid to Date
                     </p>
                     <p className="text-sm font-semibold text-blue-600">
-                      {selectedData?.studentPaid?.toLocaleString('en-US', {
-                        style: 'currency',
-                        currency: 'BDT',
+                      {selectedData?.studentPaid?.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "BDT",
                       }) || 0}
                     </p>
                   </div>
                   <div className="p-4 transition-colors group hover:bg-gray-50">
                     <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">
                       {selectedData?.cashback > 0
-                        ? 'Refundable'
-                        : 'Balance Due'}
+                        ? "Refundable"
+                        : "Balance Due"}
                     </p>
                     <p
-                      className={`text-sm font-bold ${selectedData?.cashback > 0 ? 'text-green-600' : 'text-orange-600'}`}
+                      className={`text-sm font-bold ${selectedData?.cashback > 0 ? "text-green-600" : "text-orange-600"}`}
                     >
                       {(selectedData?.cashback > 0
                         ? selectedData?.cashback
                         : selectedData?.dueAmount
-                      )?.toLocaleString('en-US', {
-                        style: 'currency',
-                        currency: 'BDT',
+                      )?.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "BDT",
                       }) || 0}
                     </p>
                   </div>
@@ -355,8 +238,8 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       <ChevronDown size={14} />
                     )}
                     {showDetails
-                      ? 'HIDE PROPERTY DETAILS'
-                      : 'SHOW ALL PROPERTIES'}
+                      ? "HIDE PROPERTY DETAILS"
+                      : "SHOW ALL PROPERTIES"}
                   </span>
                 </button>
 
@@ -371,7 +254,7 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                             CGPA Score
                           </span>
                           <span className="w-1/2 text-sm text-[#37352F]">
-                            {selectedData?.cgpa || 'N/A'}
+                            {selectedData?.cgpa || "N/A"}
                           </span>
                         </div>
                         <div className="flex items-center px-4 py-3">
@@ -430,8 +313,8 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                   <h3 className="flex items-center mb-4 text-lg font-semibold text-gray-800">
                     <span className="w-2 h-5 mr-2 bg-indigo-600 rounded-full"></span>
                     {selectedData?.dueAmount > 0
-                      ? 'Pay Due Amount'
-                      : 'Process Return'}
+                      ? "Pay Due Amount"
+                      : "Process Return"}
                   </h3>
 
                   <form onSubmit={handleStudentPayment}>
@@ -455,7 +338,7 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                     </div>
 
                     {/* Conditional Mobile Banking Fields */}
-                    {paymentMethod !== 'cash' && paymentMethod !== '' && (
+                    {paymentMethod !== "cash" && paymentMethod !== "" && (
                       <>
                         <div className="mb-4">
                           <label className="block mb-1 text-sm font-medium text-gray-700">
@@ -498,8 +381,8 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                     {/* Amount Field */}
                     <div className="mb-4">
                       <label className="block mb-1 text-sm font-medium text-gray-700">
-                        Amount to{' '}
-                        {selectedData?.dueAmount > 0 ? 'Pay' : 'Return'}
+                        Amount to{" "}
+                        {selectedData?.dueAmount > 0 ? "Pay" : "Return"}
                       </label>
                       <input
                         type="number"
@@ -525,15 +408,15 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       disabled={isLoading}
                       className={`w-full py-2.5 px-4 rounded font-medium text-white transition-all ${
                         selectedData?.dueAmount > 0
-                          ? 'bg-indigo-600 hover:bg-indigo-700'
-                          : 'bg-green-600 hover:bg-green-700'
+                          ? "bg-indigo-600 hover:bg-indigo-700"
+                          : "bg-green-600 hover:bg-green-700"
                       }`}
                     >
                       {isLoading
-                        ? 'Processing...'
+                        ? "Processing..."
                         : selectedData?.dueAmount > 0
-                          ? 'Confirm Payment'
-                          : 'Process Return'}
+                          ? "Confirm Payment"
+                          : "Process Return"}
                     </button>
                   </form>
 
@@ -541,8 +424,8 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                     <div
                       className={`mt-4 p-3 rounded ${
                         successMsg
-                          ? 'bg-green-50 text-green-800'
-                          : 'bg-red-50 text-red-800'
+                          ? "bg-green-50 text-green-800"
+                          : "bg-red-50 text-red-800"
                       }`}
                     >
                       <div className="flex items-start">
@@ -573,7 +456,7 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       step="0.01"
                       min="0"
                       max="4"
-                      value={cgpa || ''}
+                      value={cgpa || ""}
                       onChange={(e) => {
                         const value = parseFloat(e.target.value);
                         setCgpa(value > 4 ? 4 : value);
@@ -604,12 +487,12 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                       <span className="text-sm text-gray-600">Cashback:</span>
                       <span
                         className={`font-medium ${
-                          cashbackAllowed ? 'text-green-600' : 'text-gray-400'
+                          cashbackAllowed ? "text-green-600" : "text-gray-400"
                         }`}
                       >
                         {cashbackAllowed
                           ? `${studentCashback?.toFixed(2)} BDT`
-                          : 'Not applicable'}
+                          : "Not applicable"}
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-gray-200">
@@ -627,11 +510,11 @@ const StudentPaymentModal = ({ selectedData, isOpen, onClose, refetch }) => {
                     disabled={isLoading || !cgpa}
                     className={`w-full py-2.5 px-4 rounded font-medium text-white transition-all ${
                       isLoading || !cgpa
-                        ? 'bg-gray-400'
-                        : 'bg-indigo-600 hover:bg-indigo-700'
+                        ? "bg-gray-400"
+                        : "bg-indigo-600 hover:bg-indigo-700"
                     }`}
                   >
-                    {isLoading ? 'Updating...' : 'Update Discounts'}
+                    {isLoading ? "Updating..." : "Update Discounts"}
                   </button>
 
                   <div className="flex items-start p-3 mt-3 text-sm text-blue-800 rounded bg-blue-50">

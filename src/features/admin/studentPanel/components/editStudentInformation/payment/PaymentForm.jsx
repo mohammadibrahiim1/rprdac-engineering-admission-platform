@@ -1,7 +1,5 @@
-// payment/PaymentForm.jsx
-
-import React, { useEffect } from 'react';
-import PaymentSummary from './PaymentSummary';
+import { useEffect } from "react";
+import PaymentSummary from "./PaymentSummary";
 
 export default function PaymentForm({
   register,
@@ -12,11 +10,11 @@ export default function PaymentForm({
   setValue,
 }) {
   // Watch all relevant form fields for realtime reactive updates
-  const courseFee = Number(watch('courseFee') || 0);
-  const admissionFee = Number(watch('admissionFee') || 0);
-  const cgpa = Number(watch('cgpa') || 0);
-  const studentPaid = Number(watch('studentPaid') || 0);
-  const studentReturnAmount = Number(watch('studentReturnAmount') || 0);
+  const courseFee = Number(watch("courseFee") || 0);
+  const admissionFee = Number(watch("admissionFee") || 0);
+  const cgpa = Number(watch("cgpa") || 0);
+  const studentPaid = Number(watch("studentPaid") || 0);
+  const studentReturnAmount = Number(watch("studentReturnAmount") || 0);
 
   // Core Dynamic Calculation Engine
   useEffect(() => {
@@ -69,12 +67,12 @@ export default function PaymentForm({
     const finalCashback = Math.max(0, cashback - studentReturnAmount);
 
     // Update React Hook Form state seamlessly
-    setValue('referenceDiscount', refDiscount, { shouldValidate: true });
-    setValue('cgpaDiscount', netCgpaDiscount, { shouldValidate: true });
-    setValue('totalAfterDiscount', netPayable, { shouldValidate: true });
-    setValue('deductMoney', deductMoney, { shouldValidate: true });
-    setValue('dueAmount', finalDue, { shouldValidate: true });
-    setValue('studentCashback', finalCashback, { shouldValidate: true });
+    setValue("referenceDiscount", refDiscount, { shouldValidate: true });
+    setValue("cgpaDiscount", netCgpaDiscount, { shouldValidate: true });
+    setValue("totalAfterDiscount", netPayable, { shouldValidate: true });
+    setValue("deductMoney", deductMoney, { shouldValidate: true });
+    setValue("dueAmount", finalDue, { shouldValidate: true });
+    setValue("studentCashback", finalCashback, { shouldValidate: true });
   }, [
     courseFee,
     admissionFee,
@@ -85,11 +83,11 @@ export default function PaymentForm({
   ]);
 
   // Read calculated fields for display
-  const referenceDiscount = Number(watch('referenceDiscount') || 0);
-  const cgpaDiscount = Number(watch('cgpaDiscount') || 0);
+  const referenceDiscount = Number(watch("referenceDiscount") || 0);
+  const cgpaDiscount = Number(watch("cgpaDiscount") || 0);
   const totalDiscount = referenceDiscount + cgpaDiscount;
-  const totalAfterDiscount = Number(watch('totalAfterDiscount') || 0);
-  const dueAmount = Number(watch('dueAmount') || 0);
+  const totalAfterDiscount = Number(watch("totalAfterDiscount") || 0);
+  const dueAmount = Number(watch("dueAmount") || 0);
 
   return (
     <div className="space-y-6">
@@ -111,7 +109,7 @@ export default function PaymentForm({
             Academic CGPA
           </label>
           <input
-            {...register('cgpa', { valueAsNumber: true })}
+            {...register("cgpa", { valueAsNumber: true })}
             className={inputCls}
             placeholder="3.90"
             type="number"
@@ -131,7 +129,7 @@ export default function PaymentForm({
             Course Fee (৳)
           </label>
           <input
-            {...register('courseFee', { valueAsNumber: true })}
+            {...register("courseFee", { valueAsNumber: true })}
             className={inputCls}
             placeholder="18000"
             type="number"
@@ -148,7 +146,7 @@ export default function PaymentForm({
             Admission Fee (৳)
           </label>
           <input
-            {...register('admissionFee', { valueAsNumber: true })}
+            {...register("admissionFee", { valueAsNumber: true })}
             className={inputCls}
             placeholder="17000"
             type="number"
@@ -167,7 +165,7 @@ export default function PaymentForm({
             Reference Discount (৳)
           </label>
           <input
-            {...register('referenceDiscount', { valueAsNumber: true })}
+            {...register("referenceDiscount", { valueAsNumber: true })}
             className={`${inputCls} bg-slate-100 font-semibold text-slate-700 cursor-not-allowed`}
             placeholder="0"
             type="number"
@@ -186,7 +184,7 @@ export default function PaymentForm({
             CGPA Discount (৳)
           </label>
           <input
-            {...register('cgpaDiscount', { valueAsNumber: true })}
+            {...register("cgpaDiscount", { valueAsNumber: true })}
             className={`${inputCls} bg-slate-100 font-semibold text-slate-700 cursor-not-allowed`}
             placeholder="0"
             type="number"
@@ -205,7 +203,7 @@ export default function PaymentForm({
             Deducted Amount (৳)
           </label>
           <input
-            {...register('deductMoney', { valueAsNumber: true })}
+            {...register("deductMoney", { valueAsNumber: true })}
             className={`${inputCls} bg-slate-100 font-semibold text-emerald-700 cursor-not-allowed`}
             placeholder="0"
             type="number"
@@ -222,7 +220,7 @@ export default function PaymentForm({
             Total After Discount (৳)
           </label>
           <input
-            {...register('totalAfterDiscount', { valueAsNumber: true })}
+            {...register("totalAfterDiscount", { valueAsNumber: true })}
             className={`${inputCls} bg-slate-100 font-bold text-amber-700 cursor-not-allowed`}
             placeholder="0"
             type="number"
@@ -241,7 +239,7 @@ export default function PaymentForm({
             Amount Paid (৳)
           </label>
           <input
-            {...register('studentPaid', { valueAsNumber: true })}
+            {...register("studentPaid", { valueAsNumber: true })}
             className={inputCls}
             placeholder="5000"
             type="number"
@@ -258,7 +256,7 @@ export default function PaymentForm({
             Due Amount (৳)
           </label>
           <input
-            {...register('dueAmount', { valueAsNumber: true })}
+            {...register("dueAmount", { valueAsNumber: true })}
             className={`${inputCls} bg-slate-100 font-bold text-red-600 cursor-not-allowed`}
             placeholder="0"
             type="number"
@@ -275,7 +273,7 @@ export default function PaymentForm({
             Cashback (৳)
           </label>
           <input
-            {...register('studentCashback', { valueAsNumber: true })}
+            {...register("studentCashback", { valueAsNumber: true })}
             className={`${inputCls} bg-slate-100 font-semibold text-emerald-600 cursor-not-allowed`}
             placeholder="0"
             type="number"
@@ -294,7 +292,7 @@ export default function PaymentForm({
             Return Amount (৳)
           </label>
           <input
-            {...register('studentReturnAmount', { valueAsNumber: true })}
+            {...register("studentReturnAmount", { valueAsNumber: true })}
             className={inputCls}
             placeholder="0"
             type="number"

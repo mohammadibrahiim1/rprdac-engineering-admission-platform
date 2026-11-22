@@ -9,7 +9,6 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
-  Filter,
   Search,
   Calendar,
   BarChart3,
@@ -32,7 +31,7 @@ const StatementOfATeacher = () => {
   const [activeTab, setActiveTab] = useState("classes");
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [expandedMonths, setExpandedMonths] = useState({});
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [, setIsFilterOpen] = useState(false);
 
   const startDate = searchParams.get("startDate");
   const endDate = searchParams.get("endDate");
@@ -420,7 +419,7 @@ const StatementOfATeacher = () => {
               capitalize(l?.userDetails?.userName),
               `${amount.toFixed(2)} BDT`,
               capitalize(l?.status),
-              capitalize(l?.isPaid === true ? "Paid" : "Unpaid" || "N/A"),
+              capitalize(l?.isPaid === true ? "Paid" : "Unpaid"),
             ];
           });
 
@@ -565,7 +564,7 @@ const StatementOfATeacher = () => {
       setIsGeneratingPDF(false);
       toast.success("PDF generated successfully!");
     } catch (err) {
-      toast.error("Failed to generate PDF.");
+      toast.error(err.data.message);
       setIsGeneratingPDF(false);
     }
   };

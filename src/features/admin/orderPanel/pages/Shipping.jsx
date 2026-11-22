@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import {
   Globe,
@@ -8,9 +8,7 @@ import {
   Truck,
   Save,
   Plus,
-  ChevronRight,
   HelpCircle,
-  MoreHorizontal,
   List,
   RefreshCcw,
   Trash2,
@@ -39,17 +37,10 @@ const Shipping = () => {
   const [updateShipping, { isLoading: isUpdating }] =
     useUpdateShippingSettingsMutation();
 
-  const [deleteShipping, { isLoading: isDeleting }] =
-    useDeleteShippingMutation();
+  const [deleteShipping] = useDeleteShippingMutation();
 
   // 2. React Hook Form Initialization
-  const {
-    register,
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm({
+  const { register, handleSubmit, control, reset } = useForm({
     defaultValues: {
       deliveryArea: {
         inside: { name: "Gazipur", charge: 70 },
@@ -78,22 +69,6 @@ const Shipping = () => {
 
   // Watch for "Self Pickup" toggle
   const isPickupEnabled = useWatch({ control, name: "pickupStore.enabled" });
-
-  // 3. Handle Create or Update
-  // const onFormSubmit = async (formData) => {
-  //   try {
-  //     if (initialData?._id) {
-  //       await updateShipping({ id: initialData._id, ...formData }).unwrap();
-  //       toast.success("Settings updated successfully");
-  //     } else {
-  //       await createShipping(formData).unwrap();
-  //       toast.success("Shipping configuration created");
-  //     }
-  //     refetch();
-  //   } catch (err) {
-  //     toast.error(err?.data?.message || "Action failed");
-  //   }
-  // };
 
   const onFormSubmit = async (data) => {
     const processFields = (zone) => {
@@ -128,7 +103,7 @@ const Shipping = () => {
       }
       toast.success("Saved successfully");
       refetch();
-    } catch (err) {
+    } catch {
       toast.error("Error saving data");
     }
   };
@@ -140,7 +115,7 @@ const Shipping = () => {
         await deleteShipping(initialData._id).unwrap();
         toast.success("Settings reset to default");
         refetch();
-      } catch (err) {
+      } catch {
         toast.error("Delete failed");
       }
     }

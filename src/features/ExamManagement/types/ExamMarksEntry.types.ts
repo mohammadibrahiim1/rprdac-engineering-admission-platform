@@ -68,6 +68,10 @@ export const bulkExamMarksZodSchema = z.object({
     .min(1, "No student data available to submit"),
 });
 
-// Zod থেকে Inferred Types (যা আপনার হুক এবং কম্পোনেন্টে ব্যবহার হবে)
+export type StudentMarkRowInput = z.input<typeof studentMarkRowZodSchema>;
+
 export type StudentMarkRowValues = z.infer<typeof studentMarkRowZodSchema>;
+
 export type BulkExamMarksFormValues = z.infer<typeof bulkExamMarksZodSchema>;
+
+export type BulkExamMarksFormInput = z.input<typeof bulkExamMarksZodSchema>;

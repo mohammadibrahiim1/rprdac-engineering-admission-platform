@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function LockFormModal({ isOpen, onClose, onSubmit, editData }) {
   const [formData, setFormData] = useState({
-    scope: 'STUDENT_UPDATE',
+    scope: "STUDENT_UPDATE",
     isActive: true,
-    batchName: '',
-    startDate: '',
-    endDate: '',
+    batchName: "",
+    startDate: "",
+    endDate: "",
   });
 
   useEffect(() => {
@@ -15,17 +15,17 @@ export default function LockFormModal({ isOpen, onClose, onSubmit, editData }) {
       setFormData({
         scope: editData.scope,
         isActive: editData.isActive,
-        batchName: editData.batchName || '',
-        startDate: editData.startDate ? editData.startDate.split('T')[0] : '',
-        endDate: editData.endDate ? editData.endDate.split('T')[0] : '',
+        batchName: editData.batchName || "",
+        startDate: editData.startDate ? editData.startDate.split("T")[0] : "",
+        endDate: editData.endDate ? editData.endDate.split("T")[0] : "",
       });
     } else {
       setFormData({
-        scope: 'STUDENT_UPDATE',
+        scope: "STUDENT_UPDATE",
         isActive: true,
-        batchName: '',
-        startDate: '',
-        endDate: '',
+        batchName: "",
+        startDate: "",
+        endDate: "",
       });
     }
   }, [editData, isOpen]);
@@ -45,8 +45,8 @@ export default function LockFormModal({ isOpen, onClose, onSubmit, editData }) {
           <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
             <h3 className="text-lg font-bold text-slate-800 dark:text-white">
               {editData
-                ? '⚙️ Update Configuration'
-                : '🚀 Initialize New Control Lock'}
+                ? "⚙️ Update Configuration"
+                : "🚀 Initialize New Control Lock"}
             </h3>
             <button
               onClick={onClose}
@@ -85,7 +85,7 @@ export default function LockFormModal({ isOpen, onClose, onSubmit, editData }) {
             </div>
 
             {/* Batch Name (Only shown for STUDENT_UPDATE) */}
-            {formData.scope === 'STUDENT_UPDATE' && (
+            {formData.scope === "STUDENT_UPDATE" && (
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                   Batch Name
@@ -150,7 +150,7 @@ export default function LockFormModal({ isOpen, onClose, onSubmit, editData }) {
                 onClick={() =>
                   setFormData({ ...formData, isActive: !formData.isActive })
                 }
-                className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors duration-300 ${formData.isActive ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}`}
+                className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors duration-300 ${formData.isActive ? "bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"}`}
               >
                 <motion.div
                   layout
@@ -172,7 +172,7 @@ export default function LockFormModal({ isOpen, onClose, onSubmit, editData }) {
                 type="submit"
                 className="px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 rounded-xl shadow-lg shadow-indigo-500/20 transition transform active:scale-95"
               >
-                {editData ? 'Apply Modification' : 'Save Setup Configurations'}
+                {editData ? "Apply Modification" : "Save Setup Configurations"}
               </button>
             </div>
           </form>

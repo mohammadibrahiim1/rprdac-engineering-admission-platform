@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import {
   Plus,
   RefreshCw,
@@ -8,7 +7,6 @@ import {
   Search,
 } from "lucide-react";
 
-import { useGetAllSystemLocksQuery } from "../api/systemLockApi";
 import { useSystemLockActions } from "../hooks/useSystemLockActions";
 import { SystemLockModal } from "../components/SystemLockModal";
 import { SystemLockTable } from "../components/SystemLockTable";
@@ -19,15 +17,12 @@ export default function SystemLockPage() {
     handleUpdate,
     handleDelete,
     actionError,
-    setActionError,
     isSubmitting,
     handleOpenCreateModal,
     handleOpenEditModal,
     handleCloseModal,
     selectedLock,
-    setSelectedLock,
     modalOpen,
-    setModalOpen,
     filteredLocks,
     searchQuery,
     setSearchQuery,

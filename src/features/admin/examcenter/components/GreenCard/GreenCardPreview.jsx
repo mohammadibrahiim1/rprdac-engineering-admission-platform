@@ -1,16 +1,5 @@
-// @ts-nocheck
-
-// src/features/examcenter/components/GreenCard/GreenCardPreview.jsx
-import React from "react";
 import { motion } from "framer-motion";
-import {
-  CheckSquare,
-  Square,
-  Printer,
-  Trash2,
-  Loader2,
-  Download,
-} from "lucide-react";
+import { CheckSquare, Square, Printer } from "lucide-react";
 import GreenAdmitCard from "./GreenAdmitCard";
 
 const chunkArray = (array, size) => {
@@ -28,12 +17,8 @@ const GreenCardPreview = ({
   range,
   handleRangeChange,
   handleSearchChange,
-  isDeleting,
-  handleExport,
   limit,
   setLimit,
-  page,
-  setPage,
   handleReset,
   search,
   loadingCards,
@@ -41,7 +26,7 @@ const GreenCardPreview = ({
   toggleSelect,
   toggleSelectAll,
   handlePrintGreenCard,
-  handleDelete,
+
   printRef,
 }) => {
   if (view !== "preview") return null;

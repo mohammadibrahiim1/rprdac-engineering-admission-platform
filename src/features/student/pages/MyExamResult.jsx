@@ -1,9 +1,8 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { useStudentPortalData } from "../hooks/studentPortalData";
 import { Award, Calendar, User } from "lucide-react";
+import { formatDateDMY } from "@/constants/dateFormat";
 
-// ফ্রেমার মোশন অ্যানিমেশন কনফিগ
 const containerVariants = {
   hidden: { opacity: 0, y: 15 },
   visible: {
@@ -19,8 +18,7 @@ const itemVariants = {
 };
 
 const MyExamResult = () => {
-  const { studentInfo, examData, getResultLoading, getResultError } =
-    useStudentPortalData();
+  const { studentInfo, examData } = useStudentPortalData();
 
   const records = examData?.data || [];
 

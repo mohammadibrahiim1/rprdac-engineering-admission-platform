@@ -10,11 +10,7 @@ import {
   AlertCircle,
   CheckCircle,
   FileText,
-  Users,
   ChevronDown,
-  Home,
-  ChevronRight as ChevronRightIcon,
-  Filter,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Breadcrumb } from "@/components/ui/breadcrumb";

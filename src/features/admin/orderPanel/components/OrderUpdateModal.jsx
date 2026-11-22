@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
-const OrderUpdateModal = ({ order, onClose, onUpdate }) => {
+const OrderUpdateModal = ({ order, onClose }) => {
   const [status, setStatus] = useState("");
   const [discount, setDiscount] = useState("");
   const [items, setItems] = useState(
@@ -76,7 +76,7 @@ const OrderUpdateModal = ({ order, onClose, onUpdate }) => {
       } else {
         toast.error(data.error?.message);
       }
-    } catch (err) {
+    } catch {
       toast.error("Something went wrong. Please try again.");
     }
   };

@@ -1,15 +1,14 @@
-import React from 'react';
-import logo from '../../../../../../assets/img/log-rpr.png';
-import signature from '../../../../../../assets/img/rpr-director-sign.png';
+import logo from "../../../../../assets/img/log-rpr.png";
+import signature from "../../../../../assets/img/rpr-director-sign.png";
 
 const formatDate = (dateString) => {
-  if (!dateString) return '09-11-2025';
+  if (!dateString) return "09-11-2025";
   const date = new Date(dateString);
   // @ts-ignore
-  if (isNaN(date)) return '09-11-2025';
+  if (isNaN(date)) return "09-11-2025";
 
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
   const year = date.getFullYear();
 
   return `${day}-${month}-${year}`;
@@ -19,16 +18,16 @@ const formatDate = (dateString) => {
 const SingleAdmitCard = ({ data }) => {
   // ১০টি পুরস্কার ২ কলামে ডিস্ট্রিবিউশন লজিক
   const defaultPrizes = [
-    { id: 1, name: '১ম পুরস্কার-মোবাইল ফোন।' },
-    { id: 2, name: '২য় পুরস্কার-টেবিল ঘড়ি।' },
-    { id: 3, name: '৩য় পুরস্কার-১/২ রিম খাতা।' },
-    { id: 4, name: '৪র্থ পুরস্কার-১/২ রিম খাতা।' },
-    { id: 5, name: '৫ম পুরস্কার-১/৪ রিম খাতা।' },
-    { id: 6, name: '৬ষ্ঠ পুরস্কার-১/৪ রিম খাতা।' },
-    { id: 7, name: '৭ম পুরস্কার-২ দিস্তা খাতা।' },
-    { id: 8, name: '৮ম পুরস্কার-২ দিস্তা খাতা।' },
-    { id: 9, name: '৯ম পুরস্কার-২ দিস্তা খাতা।' },
-    { id: 10, name: '১০ম পুরস্কার-২ দিস্তা খাতা।' },
+    { id: 1, name: "১ম পুরস্কার-মোবাইল ফোন।" },
+    { id: 2, name: "২য় পুরস্কার-টেবিল ঘড়ি।" },
+    { id: 3, name: "৩য় পুরস্কার-১/২ রিম খাতা।" },
+    { id: 4, name: "৪র্থ পুরস্কার-১/২ রিম খাতা।" },
+    { id: 5, name: "৫ম পুরস্কার-১/৪ রিম খাতা।" },
+    { id: 6, name: "৬ষ্ঠ পুরস্কার-১/৪ রিম খাতা।" },
+    { id: 7, name: "৭ম পুরস্কার-২ দিস্তা খাতা।" },
+    { id: 8, name: "৮ম পুরস্কার-২ দিস্তা খাতা।" },
+    { id: 9, name: "৯ম পুরস্কার-২ দিস্তা খাতা।" },
+    { id: 10, name: "১০ম পুরস্কার-২ দিস্তা খাতা।" },
   ];
 
   const prizesList =
@@ -78,12 +77,12 @@ const SingleAdmitCard = ({ data }) => {
           <p className="font-medium leading-none text-[12px]">
             <span className="font-bold tracking-wide text-[13px] uppercase">
               Topics:
-            </span>{' '}
+            </span>{" "}
             <span className="font-sans text-[15px] ml-0.5">
               {data?.topics ||
-                'ফিজিক্স ভৌত; গতির সমীকরণ; দ্বিমাত্রিক গতি; নিউটনের বলবিদ্যা।'}{' '}
+                "ফিজিক্স ভৌত; গতির সমীকরণ; দ্বিমাত্রিক গতি; নিউটনের বলবিদ্যা।"}{" "}
               <span className="uppercase text-[13px] font-serif font-bold">
-                ({data?.examType || 'Written+MCQ'})
+                ({data?.examType || "Written+MCQ"})
               </span>
             </span>
           </p>
@@ -99,21 +98,21 @@ const SingleAdmitCard = ({ data }) => {
               </span>
             </div>
             <div className="font-bold bg-slate-100 px-1.5 py-0.5 border border-black text-[12px] rounded-sm tracking-wide whitespace-nowrap shadow-sm">
-              {formatDate(data?.date)} &nbsp;{data?.time || '09:30 AM'}
+              {formatDate(data?.date)} &nbsp;{data?.time || "09:30 AM"}
             </div>
           </div>
 
           <div className="flex items-center justify-between font-bold text-[12px] pt-0.5">
             <div className="px-2 py-0.5 border border-black border-dashed bg-slate-50 rounded-sm">
-              ID: {data?.studentId || '8321'}
+              ID: {data?.studentId || "8321"}
             </div>
             <div className="uppercase border-b border-black px-0.5">
-              Dept: {data?.department || 'All'}
+              Dept: {data?.department || "All"}
             </div>
             <div className="tracking-tight font-semibold text-[12px]">
-              Venue:{' '}
+              Venue:{" "}
               <span className="font-bold">
-                {data?.venue || 'RPR DUET Care'}
+                {data?.venue || "RPR DUET Care"}
               </span>
             </div>
           </div>
@@ -163,7 +162,7 @@ const SingleAdmitCard = ({ data }) => {
         {/* Footer Prize Count */}
         <div className="py-0.5 text-center text-white bg-black mt-auto rounded-sm">
           <p className="text-[12px] font-bold font-sans tracking-wide">
-            সর্বমোট {data?.totalPrizeWinners || '১০'} জনকে পুরস্কার দেওয়া হবে
+            সর্বমোট {data?.totalPrizeWinners || "১০"} জনকে পুরস্কার দেওয়া হবে
           </p>
         </div>
       </div>

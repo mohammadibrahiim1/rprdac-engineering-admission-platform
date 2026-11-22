@@ -71,6 +71,7 @@ export const examApi = baseApi.injectEndpoints({
       IResultResponse,
       {
         studentId?: string;
+        examId?: string;
         batch?: string;
         page?: number;
         limit?: number | string;
@@ -79,6 +80,9 @@ export const examApi = baseApi.injectEndpoints({
       query: (params) => {
         const queryParams = new URLSearchParams();
         if (params.studentId) queryParams.append("studentId", params.studentId);
+        if (params.examId && params.examId !== "all") {
+          queryParams.append("examId", params.examId);
+        }
         if (params.batch && params.batch !== "all")
           queryParams.append("batch", params.batch);
         if (params.page) queryParams.append("page", String(params.page));

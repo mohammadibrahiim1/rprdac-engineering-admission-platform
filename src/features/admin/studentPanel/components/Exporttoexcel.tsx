@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 
 export type StudentExportRecord = Record<string, unknown>;
 
@@ -54,78 +54,91 @@ export const getAllExportableFields = (
   ).filter((k) => !EXCLUDED_KEYS.has(k));
 };
 
-export const exportStudentsToExcel = async (
+export const exportStudentsToExcel = (
   students: StudentExportRecord[] = [],
   filename: string = "students",
   selectedKeys: string[] = [],
-): Promise<ExportResult> => {
+): ExportResult => {
   if (!Array.isArray(students) || students.length === 0) {
     return { success: false, message: "No data to export" };
   }
 
-  // Extract all valid keys present in the student records
-  const allAvailableKeys = getAllExportableFields(students);
-
-  // Use user-selected fields if provided, otherwise fall back to all available fields
-  const baseKeysToUse =
-    selectedKeys.length > 0 ? selectedKeys : allAvailableKeys;
-
-  // Order columns so priority keys appear first
-  const keys: string[] = [
-    ...PRIORITY_KEYS.filter((k) => baseKeysToUse.includes(k)),
-    ...baseKeysToUse.filter((k) => !PRIORITY_KEYS.includes(k)),
-  ];
-
-  // Format headers (camelCase to Title Case)
-  const headers: string[] = keys.map((k) =>
-    k.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase()),
-  );
-
   try {
-    // 1. Create workbook and worksheet
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Students");
+    // 1. Extract all valid keys present in the student records
+    const allAvailableKeys = getAllExportableFields(students) || [];
 
-    // 2. Add header row and bold it
-    worksheet.addRow(headers);
-    worksheet.getRow(1).font = { bold: true };
+    // 2. Use user-selected fields if provided (filtered to valid keys), otherwise fall back to all
+    const validSelectedKeys = Array.isArray(selectedKeys)
+      ? selectedKeys.filter((k) => allAvailableKeys.includes(k))
+      : [];
 
-    // 3. Add sanitized data rows
+    const baseKeysToUse =
+      validSelectedKeys.length > 0 ? validSelectedKeys : allAvailableKeys;
+
+    if (baseKeysToUse.length === 0) {
+      return { success: false, message: "No valid fields available to export" };
+    }
+
+    // 3. Deduplicate and order columns so priority keys appear first
+    const safePriorityKeys = Array.isArray(PRIORITY_KEYS) ? PRIORITY_KEYS : [];
+    const orderedKeys: string[] = Array.from(
+      new Set([
+        ...safePriorityKeys.filter((k) => baseKeysToUse.includes(k)),
+        ...baseKeysToUse.filter((k) => !safePriorityKeys.includes(k)),
+      ]),
+    );
+
+    // 4. Format headers (camelCase / acronyms to Title Case)
+    const headers: string[] = orderedKeys.map((k) =>
+      k
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+        .replace(/^./, (s) => s.toUpperCase())
+        .trim(),
+    );
+
+    // 5. Build 2D Array of Arrays (AOA) & track max column lengths in a single pass
+    const colWidths: number[] = headers.map((header) => header.length + 4);
+    const aoa: (string | number | boolean)[][] = [headers];
+
     students.forEach((student) => {
-      const rowValues = keys.map((k) => sanitizeCellValue(student[k]));
-      worksheet.addRow(rowValues);
+      const rowValues = orderedKeys.map((key, colIndex) => {
+        const rawSanitized = sanitizeCellValue(student?.[key]);
+        const cellValue =
+          rawSanitized === null || rawSanitized === undefined
+            ? ""
+            : rawSanitized;
+
+        const strLen = String(cellValue).length;
+        if (strLen > colWidths[colIndex]) {
+          colWidths[colIndex] = strLen;
+        }
+
+        return cellValue;
+      });
+
+      aoa.push(rowValues);
     });
 
-    // 4. Configure column widths using sanitized lengths (handles nested objects properly)
-    worksheet.columns = keys.map((k, index) => {
-      const headerLen = headers[index]?.length ?? k.length;
-      const maxDataLen = students.reduce((max, s) => {
-        const len = sanitizeCellValue(s[k]).length;
-        return len > max ? len : max;
-      }, 0);
+    // 6. Create worksheet from AOA and apply column widths
+    const worksheet = XLSX.utils.aoa_to_sheet(aoa);
+    worksheet["!cols"] = colWidths.map((maxLen) => ({
+      wch: Math.min(maxLen + 2, 50),
+    }));
 
-      return {
-        width: Math.min(Math.max(headerLen + 4, maxDataLen) + 2, 50),
-      };
-    });
+    // 7. Create workbook, append sheet, and trigger sanitized browser download
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
 
-    // 5. Generate buffer and trigger browser download
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
+    const safeFilename =
+      String(filename || "students")
+        .replace(/\.xlsx$/i, "")
+        .replace(/[^a-zA-Z0-9_-]/g, "_") || "students";
 
     const date = new Date().toISOString().slice(0, 10);
-    const fullFileName = `${filename}_${date}.xlsx`;
+    const fullFileName = `${safeFilename}_${date}.xlsx`;
 
-    const url = window.URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = fullFileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    window.URL.revokeObjectURL(url);
+    XLSX.writeFile(workbook, fullFileName);
 
     return { success: true };
   } catch (error: unknown) {

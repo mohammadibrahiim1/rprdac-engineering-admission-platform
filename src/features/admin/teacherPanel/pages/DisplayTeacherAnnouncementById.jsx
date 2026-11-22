@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSelector } from "react-redux";
 import {
@@ -6,7 +6,6 @@ import {
   FileText,
   Download,
   Sparkles,
-  AlertCircle,
   Users,
   GraduationCap,
   Inbox,

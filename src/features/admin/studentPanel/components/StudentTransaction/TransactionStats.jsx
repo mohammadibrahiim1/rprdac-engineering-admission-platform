@@ -25,7 +25,7 @@ const StatCard = ({ title, value, subtitle, color = "blue" }) => {
   );
 };
 
-const TransactionStats = ({ statistics, isLoading, isAdmin }) => {
+const TransactionStats = ({ statistics, isLoading }) => {
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">

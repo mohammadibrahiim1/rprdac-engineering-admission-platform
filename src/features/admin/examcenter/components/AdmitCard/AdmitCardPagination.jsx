@@ -1,5 +1,4 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 
 const AdmitCardPagination = ({ meta, handlePageChange }) => {
   const {
@@ -28,8 +27,8 @@ const AdmitCardPagination = ({ meta, handlePageChange }) => {
             onClick={() => handlePageChange(i, totalPages)}
             className={`w-9 h-9 flex items-center justify-center rounded-lg text-xs font-semibold transition-all ${
               currentPage === i
-                ? 'bg-slate-900 text-white shadow-md shadow-slate-200'
-                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
+                ? "bg-slate-900 text-white shadow-md shadow-slate-200"
+                : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200"
             }`}
           >
             {i}
@@ -52,11 +51,11 @@ const AdmitCardPagination = ({ meta, handlePageChange }) => {
   return (
     <div className="flex flex-col sm:flex-row items-center justify-start gap-4 pt-6 mt-8 border-t border-slate-200/60 pb-12">
       <p className="text-xs font-medium text-slate-500">
-        Showing{' '}
+        Showing{" "}
         <span className="text-slate-900 font-semibold">
           {startEntry}-{endEntry}
-        </span>{' '}
-        of <span className="text-slate-900 font-semibold">{totalData}</span>{' '}
+        </span>{" "}
+        of <span className="text-slate-900 font-semibold">{totalData}</span>{" "}
         entries
       </p>
 

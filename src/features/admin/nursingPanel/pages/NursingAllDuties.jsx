@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { format, parseISO } from "date-fns";
 import {
-  AlertCircle,
   Calendar,
   CheckCircle,
   ChevronLeft,
@@ -69,11 +68,10 @@ const NursingAllDuties = () => {
   const [updateNursingDuty, { isLoading: isUpdating }] =
     useUpdateNursingDutyMutation();
 
-  const [updateNursingAttendanceStatus, { isLoading: isUpdateStatus }] =
+  const [updateNursingAttendanceStatus] =
     useUpdateNursingAttendanceStatusMutation();
 
-  const [deleteNursingDuty, { isLoading: isDeleting }] =
-    useDeleteNursingDutyMutation();
+  const [deleteNursingDuty] = useDeleteNursingDutyMutation();
 
   // Handle scroll for header shadow
   useEffect(() => {
@@ -125,18 +123,6 @@ const NursingAllDuties = () => {
           label: format(date, "MMMM"),
         };
       }),
-    ],
-    [],
-  );
-
-  // Limit options with "All"
-  const limitOptions = useMemo(
-    () => [
-      { value: 5, label: "5" },
-      { value: 10, label: "10" },
-      { value: 25, label: "25" },
-      { value: 50, label: "50" },
-      { value: "all", label: "All" },
     ],
     [],
   );
@@ -228,24 +214,6 @@ const NursingAllDuties = () => {
         error?.data?.message || "Failed to delete duty. Please try again.";
       toast.error(errorMessage);
     }
-  };
-
-  // Handler functions
-  const handleFilterChange = (name, value) => {
-    setFilters((prev) => {
-      let finalValue = value;
-
-      // যদি limit পরিবর্তন করা হয় এবং সেটি ০ বা "0" হয়, তবে "all" সেট হবে
-      if (name === "limit") {
-        finalValue = value === 0 || value === "0" ? "all" : Number(value);
-      }
-
-      return {
-        ...prev,
-        [name]: finalValue,
-        page: name === "limit" ? 1 : prev.page, // লিমিট বদলালে পেজ ১ এ রিসেট হবে
-      };
-    });
   };
 
   const handleClearFilters = useCallback(() => {
@@ -485,7 +453,7 @@ const NursingAllDuties = () => {
             6: { fontStyle: "bold" }, // Amount column
           },
           margin: { left: margin, right: margin },
-          didDrawPage: (data) => {
+          didDrawPage: () => {
             drawFooter(doc.internal.getNumberOfPages());
           },
         });
@@ -565,7 +533,7 @@ const NursingAllDuties = () => {
       doc.save(fileName);
 
       toast.success("PDF Downloaded Successfully!");
-    } catch (err) {
+    } catch {
       toast.error("Error generating PDF");
     } finally {
       setIsGeneratingPDF(false);

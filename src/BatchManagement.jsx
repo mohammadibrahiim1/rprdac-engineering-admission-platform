@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "./api.js";
 
 export default function BatchManagement() {
@@ -36,7 +36,7 @@ export default function BatchManagement() {
 
     try {
       await api.createBatch({
-        name: name.trim()
+        name: name.trim(),
       });
 
       setName("");
@@ -49,31 +49,31 @@ export default function BatchManagement() {
       setLoading(false);
     }
   }
-async function deleteBatch(batch) {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete "${batch.name}"?`
-  );
+  async function deleteBatch(batch) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${batch.name}"?`,
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  setLoading(true);
-  setError("");
-  setMessage("");
+    setLoading(true);
+    setError("");
+    setMessage("");
 
-  try {
-    await api.deleteBatch(batch.id);
+    try {
+      await api.deleteBatch(batch.id);
 
-    await loadBatches();
+      await loadBatches();
 
-    setMessage("Batch deleted successfully!");
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setLoading(false);
+      setMessage("Batch deleted successfully!");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
-}
-  const filteredBatches = batches.filter(batch =>
-    batch.name.toLowerCase().includes(search.toLowerCase())
+  const filteredBatches = batches.filter((batch) =>
+    batch.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   const card = {
@@ -81,7 +81,7 @@ async function deleteBatch(batch) {
     border: "1px solid #e2e8f0",
     borderRadius: "16px",
     padding: "25px",
-    boxShadow: "0 5px 20px rgba(15,23,42,0.04)"
+    boxShadow: "0 5px 20px rgba(15,23,42,0.04)",
   };
 
   const input = {
@@ -90,28 +90,25 @@ async function deleteBatch(batch) {
     border: "1px solid #cbd5e1",
     borderRadius: "9px",
     marginTop: "12px",
-    marginBottom: "18px"
+    marginBottom: "18px",
   };
 
   return (
     <div style={{ maxWidth: "1250px", margin: "auto" }}>
-
       <div
         style={{
           background: "linear-gradient(120deg,#0b2545,#2563eb)",
           padding: "35px",
           borderRadius: "18px",
           color: "#ffffff",
-          marginBottom: "25px"
+          marginBottom: "25px",
         }}
       >
         <div style={{ fontSize: "12px", letterSpacing: "2px" }}>
           RPR DUET ADMISSION CARE
         </div>
 
-        <h1 style={{ color: "white", margin: "12px 0" }}>
-          Batch Management
-        </h1>
+        <h1 style={{ color: "white", margin: "12px 0" }}>Batch Management</h1>
 
         <p>Create and manage examination batches.</p>
       </div>
@@ -120,21 +117,19 @@ async function deleteBatch(batch) {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))",
-          gap: "20px"
+          gap: "20px",
         }}
       >
-
         <div style={card}>
           <h2>Create New Batch</h2>
 
           <form onSubmit={createBatch}>
             <label>
               Batch Name
-
               <input
                 style={input}
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="Example: Alpha 2026"
               />
             </label>
@@ -149,7 +144,7 @@ async function deleteBatch(batch) {
                 border: "none",
                 borderRadius: "9px",
                 cursor: "pointer",
-                width: "100%"
+                width: "100%",
               }}
             >
               {loading ? "Creating..." : "+ Create Batch"}
@@ -176,7 +171,7 @@ async function deleteBatch(batch) {
             style={input}
             placeholder="Search batch..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
 
           <div style={{ overflowX: "auto" }}>
@@ -186,50 +181,53 @@ async function deleteBatch(batch) {
                   <th style={{ padding: "12px", textAlign: "left" }}>
                     Batch Name
                   </th>
-                  <th style={{ padding: "12px", textAlign: "left" }}>
-                    Status
-                  </th>
-                  <th style={{ padding: "12px", textAlign: "left" }}>
-  Action
-</th>
+                  <th style={{ padding: "12px", textAlign: "left" }}>Status</th>
+                  <th style={{ padding: "12px", textAlign: "left" }}>Action</th>
                 </tr>
               </thead>
 
               <tbody>
-                {filteredBatches.map(batch => (
+                {filteredBatches.map((batch) => (
                   <tr key={batch.id}>
-                    <td style={{ padding: "13px", borderTop: "1px solid #eee" }}>
+                    <td
+                      style={{ padding: "13px", borderTop: "1px solid #eee" }}
+                    >
                       {batch.name}
                     </td>
-                    <td style={{ padding: "13px", borderTop: "1px solid #eee" }}>
-                      <span style={{ color: "#059669" }}>
-                        Active
-                      </span>
+                    <td
+                      style={{ padding: "13px", borderTop: "1px solid #eee" }}
+                    >
+                      <span style={{ color: "#059669" }}>Active</span>
                     </td>
-                    <td style={{ padding: "13px", borderTop: "1px solid #eee" }}>
-  <button
-    type="button"
-    onClick={() => deleteBatch(batch)}
-    disabled={loading}
-    style={{
-      background: "#fff1f2",
-      color: "#dc2626",
-      border: "1px solid #fecaca",
-      padding: "10px 18px",
-      borderRadius: "9px",
-      fontWeight: "700",
-      cursor: "pointer"
-    }}
-  >
-    🗑 Delete
-  </button>
-</td>
+                    <td
+                      style={{ padding: "13px", borderTop: "1px solid #eee" }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => deleteBatch(batch)}
+                        disabled={loading}
+                        style={{
+                          background: "#fff1f2",
+                          color: "#dc2626",
+                          border: "1px solid #fecaca",
+                          padding: "10px 18px",
+                          borderRadius: "9px",
+                          fontWeight: "700",
+                          cursor: "pointer",
+                        }}
+                      >
+                        🗑 Delete
+                      </button>
+                    </td>
                   </tr>
                 ))}
 
                 {filteredBatches.length === 0 && (
                   <tr>
-                    <td colSpan="3" style={{ padding: "20px", textAlign: "center" }}>
+                    <td
+                      colSpan="3"
+                      style={{ padding: "20px", textAlign: "center" }}
+                    >
                       No batches found
                     </td>
                   </tr>
@@ -238,7 +236,6 @@ async function deleteBatch(batch) {
             </table>
           </div>
         </div>
-
       </div>
     </div>
   );

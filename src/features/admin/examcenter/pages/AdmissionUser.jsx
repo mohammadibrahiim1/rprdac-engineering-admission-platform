@@ -20,7 +20,7 @@ const AdmissionUser = () => {
     { isLoading: updating, error: updateError },
   ] = useUpdateAdmissionStaffAccountMutation();
 
-  const { data, isLoading } = useGetAdmissionUserQuery();
+  const { data } = useGetAdmissionUserQuery();
 
   const handleCreateSubmit = async (e) => {
     e.preventDefault();

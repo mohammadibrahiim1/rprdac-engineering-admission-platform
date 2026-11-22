@@ -1,7 +1,5 @@
-import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useState } from "react";
 import {
-  Mail,
   Phone,
   BookOpen,
   Calendar,
@@ -21,28 +19,28 @@ import {
   Settings,
   ShieldCheck,
   Wifi,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useGetStudentByIdQuery } from '../../../../redux/features/student/studentApi';
-import { Link, useParams } from 'react-router-dom';
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useGetStudentByIdQuery } from "../../../../redux/features/student/studentApi";
+import { Link, useParams } from "react-router-dom";
 
 const SERVER = import.meta.env.VITE_SERVER_BASE_URL;
 
 /* ── Badge & Tag Color Palette ────────────────────────────────────── */
 const TAGS = {
-  mint: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-  sky: 'bg-sky-50 text-sky-700 border border-sky-200/60',
-  violet: 'bg-purple-50 text-[#55004B] border border-purple-200/60',
-  amber: 'bg-amber-50 text-amber-700 border border-amber-200/60',
-  rose: 'bg-rose-50 text-rose-700 border border-rose-200/60',
-  slate: 'bg-slate-100 text-slate-700 border border-slate-200/60',
+  mint: "bg-emerald-50 text-emerald-700 border border-emerald-200/60",
+  sky: "bg-sky-50 text-sky-700 border border-sky-200/60",
+  violet: "bg-purple-50 text-[#55004B] border border-purple-200/60",
+  amber: "bg-amber-50 text-amber-700 border border-amber-200/60",
+  rose: "bg-rose-50 text-rose-700 border border-rose-200/60",
+  slate: "bg-slate-100 text-slate-700 border border-slate-200/60",
 };
 
 const TAB_META = [
-  { id: 'personal', label: 'Personal', icon: User, color: TAGS.sky },
-  { id: 'academic', label: 'Academic', icon: BookOpen, color: TAGS.violet },
-  { id: 'financial', label: 'Financial', icon: CreditCard, color: TAGS.mint },
-  { id: 'address', label: 'Address', icon: MapPin, color: TAGS.amber },
+  { id: "personal", label: "Personal", icon: User, color: TAGS.sky },
+  { id: "academic", label: "Academic", icon: BookOpen, color: TAGS.violet },
+  { id: "financial", label: "Financial", icon: CreditCard, color: TAGS.mint },
+  { id: "address", label: "Address", icon: MapPin, color: TAGS.amber },
 ];
 
 /* ── Clean Property Row Component ────────────────────────────────── */
@@ -64,7 +62,7 @@ const Row = ({ icon: Icon, label, value, tag, delay = 0 }) => (
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${tag}`}
         >
-          {value || '—'}
+          {value || "—"}
         </span>
       ) : (
         <span className="text-slate-800 font-medium">
@@ -108,7 +106,7 @@ const StudentAccount = () => {
   const { id } = useParams();
   const { data, error } = useGetStudentByIdQuery(id);
   const studentInfo = data?.data;
-  const [activeTab, setActiveTab] = useState('personal');
+  const [activeTab, setActiveTab] = useState("personal");
 
   // Calculations
   const admissionPaid = studentInfo?.admissionFeePaid || 0;
@@ -137,7 +135,7 @@ const StudentAccount = () => {
                 <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
                   {studentInfo?.name
                     ? `${studentInfo.name}'s Profile`
-                    : 'Student Account'}
+                    : "Student Account"}
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-[#55004B] border border-purple-100">
                     Active Portal
                   </span>
@@ -174,7 +172,7 @@ const StudentAccount = () => {
               <div className="relative h-24 bg-gradient-to-br from-[#55004B] via-[#6a0060] to-[#800075] p-4">
                 <div className="absolute top-3 right-3 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold backdrop-blur-md border border-white/20">
-                    <BadgeCheck size={12} className="text-emerald-400" />{' '}
+                    <BadgeCheck size={12} className="text-emerald-400" />{" "}
                     Verified
                   </span>
 
@@ -199,7 +197,7 @@ const StudentAccount = () => {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-purple-50 text-[#55004B] font-bold text-xl">
-                        {studentInfo?.name?.charAt(0) || 'S'}
+                        {studentInfo?.name?.charAt(0) || "S"}
                       </div>
                     )}
                   </div>
@@ -207,10 +205,10 @@ const StudentAccount = () => {
                 </div>
 
                 <h2 className="text-base font-bold text-slate-900 leading-snug">
-                  {studentInfo?.name || 'Student Name'}
+                  {studentInfo?.name || "Student Name"}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5 capitalize font-medium">
-                  {studentInfo?.department || 'Department N/A'}
+                  {studentInfo?.department || "Department N/A"}
                 </p>
 
                 {/* ID & Batch Tags */}
@@ -218,12 +216,12 @@ const StudentAccount = () => {
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold ${TAGS.violet}`}
                   >
-                    <Hash size={11} /> {studentInfo?.studentId || 'N/A'}
+                    <Hash size={11} /> {studentInfo?.studentId || "N/A"}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold capitalize ${TAGS.sky}`}
                   >
-                    <GraduationCap size={11} /> {studentInfo?.batch || 'N/A'}
+                    <GraduationCap size={11} /> {studentInfo?.batch || "N/A"}
                   </span>
                 </div>
 
@@ -234,26 +232,26 @@ const StudentAccount = () => {
                   {[
                     {
                       icon: Calendar,
-                      label: 'Session',
-                      val: studentInfo?.session || '—',
+                      label: "Session",
+                      val: studentInfo?.session || "—",
                     },
                     {
                       icon: Clock,
-                      label: 'Joined',
+                      label: "Joined",
                       val: studentInfo?.createdAt
                         ? new Date(studentInfo.createdAt).toLocaleDateString(
-                            'en-GB',
+                            "en-GB",
                             {
-                              month: 'short',
-                              year: 'numeric',
+                              month: "short",
+                              year: "numeric",
                             },
                           )
-                        : '—',
+                        : "—",
                     },
                     {
                       icon: Shield,
-                      label: 'Status',
-                      val: 'Active',
+                      label: "Status",
+                      val: "Active",
                       tag: TAGS.mint,
                     },
                   ]?.map((s, i) => (
@@ -300,8 +298,8 @@ const StudentAccount = () => {
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       paidPct >= 100
-                        ? 'bg-emerald-500/30 text-emerald-300'
-                        : 'bg-amber-500/30 text-amber-200'
+                        ? "bg-emerald-500/30 text-emerald-300"
+                        : "bg-amber-500/30 text-amber-200"
                     }`}
                   >
                     {paidPct}% Paid
@@ -319,7 +317,7 @@ const StudentAccount = () => {
                     Student ID
                   </p>
                   <p className="text-xs font-mono tracking-wider font-semibold text-emerald-200">
-                    {studentInfo?.studentId || 'N/A'}
+                    {studentInfo?.studentId || "N/A"}
                   </p>
                 </div>
               </div>
@@ -330,7 +328,7 @@ const StudentAccount = () => {
                   Card Holder
                 </p>
                 <p className="text-sm font-medium tracking-wide uppercase truncate">
-                  {studentInfo?.name || 'Valued Student'}
+                  {studentInfo?.name || "Valued Student"}
                 </p>
               </div>
 
@@ -339,7 +337,7 @@ const StudentAccount = () => {
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${paidPct}%` }}
-                  transition={{ duration: 1, ease: 'easeOut', delay: 0.2 }}
+                  transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
                   className="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full"
                 />
               </div>
@@ -351,24 +349,24 @@ const StudentAccount = () => {
                     Paid Summary:
                   </p>
                   <p className="text-emerald-300 font-semibold">
-                    Admission:{' '}
-                    {admissionPaid.toLocaleString('en-US', {
-                      style: 'currency',
-                      currency: 'BDT',
+                    Admission:{" "}
+                    {admissionPaid.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "BDT",
                     })}
                   </p>
                   <p className="text-emerald-300 font-semibold">
-                    Mess:{' '}
-                    {messPaid.toLocaleString('en-US', {
-                      style: 'currency',
-                      currency: 'BDT',
+                    Mess:{" "}
+                    {messPaid.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "BDT",
                     })}
                   </p>
                   <p className="text-white font-bold mt-0.5">
-                    Total Paid:{' '}
-                    {totalPaid.toLocaleString('en-US', {
-                      style: 'currency',
-                      currency: 'BDT',
+                    Total Paid:{" "}
+                    {totalPaid.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "BDT",
                     })}
                   </p>
                 </div>
@@ -379,9 +377,9 @@ const StudentAccount = () => {
                       Due Amount:
                     </p>
                     <p className="text-rose-400 font-bold text-sm">
-                      {dueAmount.toLocaleString('en-US', {
-                        style: 'currency',
-                        currency: 'BDT',
+                      {dueAmount.toLocaleString("en-US", {
+                        style: "currency",
+                        currency: "BDT",
                       })}
                     </p>
                   </div>
@@ -405,8 +403,8 @@ const StudentAccount = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`relative flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'text-white shadow-sm'
-                        : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+                        ? "text-white shadow-sm"
+                        : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
                     }`}
                   >
                     {active && (
@@ -414,7 +412,7 @@ const StudentAccount = () => {
                         layoutId="activeTabPill"
                         className="absolute inset-0 bg-[#55004B]"
                         transition={{
-                          type: 'spring',
+                          type: "spring",
                           stiffness: 350,
                           damping: 30,
                         }}
@@ -430,14 +428,14 @@ const StudentAccount = () => {
             {/* Error Message */}
             {error && (
               <div className="p-4 rounded-md bg-rose-50 border border-rose-100 text-xs text-center text-rose-600 font-medium">
-                {error?.data?.message || 'Failed to fetch student data.'}
+                {error?.data?.message || "Failed to fetch student data."}
               </div>
             )}
 
             {/* ── TAB PANELS CONTENT ─────────────────────────────── */}
             <AnimatePresence mode="wait">
               {/* 1. PERSONAL TAB */}
-              {activeTab === 'personal' && (
+              {activeTab === "personal" && (
                 <motion.div
                   key="personal"
                   initial={{ opacity: 0, y: 8 }}
@@ -520,7 +518,7 @@ const StudentAccount = () => {
               )}
 
               {/* 2. ACADEMIC TAB */}
-              {activeTab === 'academic' && (
+              {activeTab === "academic" && (
                 <motion.div
                   key="academic"
                   initial={{ opacity: 0, y: 8 }}
@@ -566,14 +564,14 @@ const StudentAccount = () => {
                       value={
                         studentInfo?.createdAt
                           ? new Date(studentInfo.createdAt).toLocaleDateString(
-                              'en-GB',
+                              "en-GB",
                               {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
                               },
                             )
-                          : '—'
+                          : "—"
                       }
                       delay={0.1}
                     />
@@ -639,7 +637,7 @@ const StudentAccount = () => {
               )}
 
               {/* 3. FINANCIAL TAB */}
-              {activeTab === 'financial' && (
+              {activeTab === "financial" && (
                 <motion.div
                   key="financial"
                   initial={{ opacity: 0, y: 8 }}
@@ -652,39 +650,39 @@ const StudentAccount = () => {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
                       {
-                        label: 'Total Fee',
+                        label: "Total Fee",
                         val:
-                          studentInfo?.admissionFee?.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'BDT',
-                          }) || '৳0',
+                          studentInfo?.admissionFee?.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "BDT",
+                          }) || "৳0",
                         tag: TAGS.slate,
                       },
                       {
-                        label: 'Paid Amount',
+                        label: "Paid Amount",
                         val:
-                          studentInfo?.studentPaid?.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'BDT',
-                          }) || '৳0',
+                          studentInfo?.studentPaid?.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "BDT",
+                          }) || "৳0",
                         tag: TAGS.mint,
                       },
                       {
-                        label: 'Due Amount',
+                        label: "Due Amount",
                         val:
-                          studentInfo?.dueAmount?.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'BDT',
-                          }) || '৳0',
+                          studentInfo?.dueAmount?.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "BDT",
+                          }) || "৳0",
                         tag: TAGS.rose,
                       },
                       {
-                        label: 'Cash Back',
+                        label: "Cash Back",
                         val:
-                          studentInfo?.cashback?.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'BDT',
-                          }) || '৳0',
+                          studentInfo?.cashback?.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "BDT",
+                          }) || "৳0",
                         tag: TAGS.amber,
                       },
                     ].map((s, i) => (
@@ -713,9 +711,9 @@ const StudentAccount = () => {
                       <Row
                         icon={CreditCard}
                         label="Course Fee"
-                        value={studentInfo?.courseFee?.toLocaleString('en-US', {
-                          style: 'currency',
-                          currency: 'BDT',
+                        value={studentInfo?.courseFee?.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "BDT",
                         })}
                         delay={0.04}
                       />
@@ -723,10 +721,10 @@ const StudentAccount = () => {
                         icon={CreditCard}
                         label="Admission Fee"
                         value={studentInfo?.admissionFee?.toLocaleString(
-                          'en-US',
+                          "en-US",
                           {
-                            style: 'currency',
-                            currency: 'BDT',
+                            style: "currency",
+                            currency: "BDT",
                           },
                         )}
                         delay={0.02}
@@ -736,10 +734,10 @@ const StudentAccount = () => {
                         icon={CreditCard}
                         label="Mess Service Charge"
                         value={studentInfo?.messServiceCharge?.toLocaleString(
-                          'en-US',
+                          "en-US",
                           {
-                            style: 'currency',
-                            currency: 'BDT',
+                            style: "currency",
+                            currency: "BDT",
                           },
                         )}
                         delay={0.04}
@@ -758,9 +756,9 @@ const StudentAccount = () => {
                       <Row
                         icon={CreditCard}
                         label="Due Amount"
-                        value={studentInfo?.dueAmount?.toLocaleString('en-US', {
-                          style: 'currency',
-                          currency: 'BDT',
+                        value={studentInfo?.dueAmount?.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "BDT",
                         })}
                         tag={TAGS.rose}
                         delay={0.08}
@@ -768,9 +766,9 @@ const StudentAccount = () => {
                       <Row
                         icon={CreditCard}
                         label="Cash Back"
-                        value={studentInfo?.cashback?.toLocaleString('en-US', {
-                          style: 'currency',
-                          currency: 'BDT',
+                        value={studentInfo?.cashback?.toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "BDT",
                         })}
                         tag={TAGS.amber}
                         delay={0.1}
@@ -793,10 +791,10 @@ const StudentAccount = () => {
                         icon={Percent}
                         label="CGPA Discount"
                         value={studentInfo?.cgpaDiscount?.toLocaleString(
-                          'en-US',
+                          "en-US",
                           {
-                            style: 'currency',
-                            currency: 'BDT',
+                            style: "currency",
+                            currency: "BDT",
                           },
                         )}
                         tag={TAGS.sky}
@@ -813,10 +811,10 @@ const StudentAccount = () => {
                         icon={Percent}
                         label="Reference Discount"
                         value={studentInfo?.referenceDiscount?.toLocaleString(
-                          'en-US',
+                          "en-US",
                           {
-                            style: 'currency',
-                            currency: 'BDT',
+                            style: "currency",
+                            currency: "BDT",
                           },
                         )}
                         delay={0.08}
@@ -825,10 +823,10 @@ const StudentAccount = () => {
                         icon={Percent}
                         label="Deduct Money"
                         value={studentInfo?.deductMoney?.toLocaleString(
-                          'en-US',
+                          "en-US",
                           {
-                            style: 'currency',
-                            currency: 'BDT',
+                            style: "currency",
+                            currency: "BDT",
                           },
                         )}
                         delay={0.1}
@@ -837,10 +835,10 @@ const StudentAccount = () => {
                         icon={CreditCard}
                         label="Total After Discount"
                         value={studentInfo?.totalAfterDiscount?.toLocaleString(
-                          'en-US',
+                          "en-US",
                           {
-                            style: 'currency',
-                            currency: 'BDT',
+                            style: "currency",
+                            currency: "BDT",
                           },
                         )}
                         tag={TAGS.mint}
@@ -852,7 +850,7 @@ const StudentAccount = () => {
               )}
 
               {/* 4. ADDRESS TAB */}
-              {activeTab === 'address' && (
+              {activeTab === "address" && (
                 <motion.div
                   key="address"
                   initial={{ opacity: 0, y: 8 }}

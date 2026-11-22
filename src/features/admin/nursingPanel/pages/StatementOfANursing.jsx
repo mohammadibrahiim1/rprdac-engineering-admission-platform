@@ -1,26 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-
 import { toast } from "sonner";
-
 import "react-datepicker/dist/react-datepicker.css";
 
 import {
-  FileText,
   Loader2,
-  X,
-  Filter,
   Download,
-  Calendar,
-  Clock,
-  DollarSign,
-  CheckCircle,
-  AlertCircle,
-  User,
-  Phone,
-  BookOpen,
-  CreditCard,
   ChevronDown,
   ChevronUp,
   Zap,
@@ -42,7 +28,7 @@ const StatementOfANursing = () => {
   const { id } = useParams();
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [openPopover, setOpenPopover] = useState(false);
-  const [popoverData, setPopoverData] = useState(null);
+  const [popoverData] = useState(null);
   const [expandedYears, setExpandedYears] = useState(new Set());
   const [expandedMonths, setExpandedMonths] = useState(new Set());
 
@@ -96,23 +82,6 @@ const StatementOfANursing = () => {
     });
   };
 
-  // Format total seconds to readable string
-  const formatTime = (totalSeconds) => {
-    if (!totalSeconds || isNaN(totalSeconds)) return "N/A";
-
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = Math.floor(totalSeconds % 60);
-
-    return [
-      hours > 0 ? `${hours}h` : "",
-      minutes > 0 ? `${minutes}m` : "",
-      seconds > 0 ? `${seconds}s` : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-  };
-
   // Format date
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
@@ -122,17 +91,6 @@ const StatementOfANursing = () => {
       month: "short",
       year: "numeric",
     });
-  };
-
-  // Format time to AM/PM
-  const formatToAmPm = (timeStr) => {
-    if (!timeStr || !timeStr.includes(":")) return "N/A";
-    const [hourStr, minuteStr] = timeStr.split(":");
-    let hour = parseInt(hourStr, 10);
-    const minute = parseInt(minuteStr, 10);
-    const ampm = hour >= 12 ? "PM" : "AM";
-    hour = hour % 12 || 12;
-    return `${hour}:${minute.toString().padStart(2, "0")} ${ampm}`;
   };
 
   // Options for filters
@@ -455,7 +413,7 @@ const StatementOfANursing = () => {
               capitalize(l?.userDetails?.userName),
               `${amount.toFixed(2)} BDT`,
               capitalize(l?.status),
-              capitalize(l?.isPaid === true ? "Paid" : "Unpaid" || "N/A"),
+              capitalize(l?.isPaid === true ? "Paid" : "Unpaid"),
             ];
           });
 
@@ -600,339 +558,10 @@ const StatementOfANursing = () => {
       setIsGeneratingPDF(false);
       toast.success("PDF generated successfully!");
     } catch (err) {
-      toast.error("Failed to generate PDF.");
+      toast.error(err?.data?.message);
       setIsGeneratingPDF(false);
     }
   };
-
-  // Generate PDF statement
-  // const generatePDFStatement = () => {
-  //   setIsGeneratingPDF(true);
-
-  //   try {
-  //     const doc = new jsPDF({
-  //       orientation: "portrait",
-  //       unit: "mm",
-  //       format: "a4",
-  //     });
-
-  //     const margin = 15;
-  //     const pageWidth = doc.internal.pageSize.getWidth();
-  //     const pageHeight = doc.internal.pageSize.getHeight();
-  //     const fontPrimary = "times"; // Times New Roman
-  //     let cursorY = margin;
-
-  //     // Helper: Page break logic
-  //     const checkPageBreak = (addedHeight) => {
-  //       if (cursorY + addedHeight > pageHeight - 25) {
-  //         doc.addPage();
-  //         drawHeader();
-  //         return true;
-  //       }
-  //       return false;
-  //     };
-
-  //     // Safe Capitalize Function to prevent 'match' error
-  //     const capitalize = (str) => {
-  //       if (!str || typeof str !== "string") return "N/A";
-  //       return str
-  //         .toLowerCase()
-  //         .split(" ")
-  //         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-  //         .join(" ");
-  //     };
-
-  //     /* ---------------- HEADER ---------------- */
-  //     const drawHeader = () => {
-  //       doc.setTextColor(0, 0, 0);
-  //       doc.setFont(fontPrimary, "bold");
-  //       doc.setFontSize(16);
-  //       doc.text("RPR DUET ADMISSION CARE", pageWidth / 2, margin + 5, {
-  //         align: "center",
-  //       });
-
-  //       doc.setFont(fontPrimary, "normal");
-  //       doc.setFontSize(9);
-  //       doc.text(
-  //         "M.A. Samad Villa In front of DUET Campus | Gazipur, Bangladesh | +880 1742 590 128 | rpr.group2013@gmail.com",
-  //         pageWidth / 2,
-  //         margin + 11,
-  //         { align: "center" },
-  //       );
-
-  //       doc.setDrawColor(0, 0, 0);
-  //       doc.setLineWidth(0.5);
-  //       doc.line(margin, margin + 15, pageWidth - margin, margin + 15);
-  //       cursorY = margin + 22;
-  //     };
-
-  //     /* ---------------- FOOTER ---------------- */
-  //     const drawFooter = (pageNo, totalPages) => {
-  //       doc.setTextColor(0, 0, 0);
-  //       doc.setFontSize(8);
-  //       doc.setFont(fontPrimary, "normal");
-  //       doc.text(
-  //         `Generated: ${new Date().toLocaleString()}`,
-  //         margin,
-  //         pageHeight - 6,
-  //       );
-  //       doc.text(
-  //         `Page ${pageNo} of ${totalPages}`,
-  //         pageWidth - margin,
-  //         pageHeight - 6,
-  //         {
-  //           align: "right",
-  //         },
-  //       );
-  //     };
-
-  //     /* ---------------- SIGNATURE ---------------- */
-  //     const drawSignature = () => {
-  //       checkPageBreak(30);
-  //       const signY = cursorY + 15;
-  //       doc.setDrawColor(0, 0, 0);
-  //       doc.line(pageWidth - 70, signY, pageWidth - 20, signY);
-  //       doc.setFont(fontPrimary, "bold");
-  //       doc.setFontSize(10);
-  //       doc.text("Authorized Signature", pageWidth - 45, signY + 5, {
-  //         align: "center",
-  //       });
-  //       cursorY = signY + 15;
-  //     };
-
-  //     /* ---------------- DATA PROCESSING ---------------- */
-  //     const dutiesByMonth = {};
-  //     const loansByMonth = {};
-  //     let userInfo = null;
-
-  //     // Corrected Data extraction based on your request
-  //     statements?.forEach((yearData) => {
-  //       yearData?.months?.forEach((monthData) => {
-  //         const key = `${monthData.month}, ${yearData.year}`;
-  //         if (!dutiesByMonth[key]) dutiesByMonth[key] = [];
-  //         if (!loansByMonth[key]) loansByMonth[key] = [];
-
-  //         const dts = monthData?.details?.duties || []; // Updated from nursingDuties
-  //         const lns = monthData?.details?.loans || [];
-
-  //         dutiesByMonth[key].push(...dts);
-  //         loansByMonth[key].push(...lns);
-
-  //         if (!userInfo && dts.length > 0) {
-  //           userInfo = { userName: dts[0].employeeName, phone: dts[0].phone };
-  //         }
-  //       });
-  //     });
-
-  //     const monthKeys = Object.keys(dutiesByMonth).sort((a, b) => {
-  //       const [mA, yA] = a.split(", ");
-  //       const [mB, yB] = b.split(", ");
-  //       return new Date(`${mA} 1, ${yA}`) - new Date(`${mB} 1, ${yB}`);
-  //     });
-
-  //     drawHeader();
-
-  //     /* ---------------- INFO SECTION ---------------- */
-  //     doc.setFont(fontPrimary, "bold");
-  //     doc.setFontSize(14);
-  //     doc.text("Employee Duty & Loan Statement", pageWidth / 2, cursorY, {
-  //       align: "center",
-  //     });
-  //     cursorY += 10;
-
-  //     doc.setFontSize(10);
-  //     doc.setFont(fontPrimary, "normal");
-  //     doc.text(`Name: ${capitalize(userInfo?.userName)}`, margin, cursorY);
-  //     doc.text(
-  //       `Phone: ${userInfo?.phone || "N/A"}`,
-  //       pageWidth - margin,
-  //       cursorY,
-  //       { align: "right" },
-  //     );
-  //     cursorY += 6;
-
-  //     doc.text(
-  //       `Period: ${filters.startDate || "All"} to ${filters.endDate || "All"}`,
-  //       margin,
-  //       cursorY,
-  //     );
-  //     doc.text(
-  //       `Date: ${new Date().toLocaleDateString()}`,
-  //       pageWidth - margin,
-  //       cursorY,
-  //       { align: "right" },
-  //     );
-  //     cursorY += 12;
-
-  //     /* ---------------- TABLES ---------------- */
-  //     let totalDutyAmt = 0,
-  //       totalPaid = 0,
-  //       totalDue = 0,
-  //       totalLoan = 0;
-
-  //     const commonTableConfig = {
-  //       theme: "grid",
-  //       styles: {
-  //         font: fontPrimary,
-  //         fontSize: 8,
-  //         textColor: [0, 0, 0],
-  //         lineColor: [0, 0, 0],
-  //         lineWidth: 0.1,
-  //       },
-  //       headStyles: {
-  //         fillColor: [245, 245, 245],
-  //         textColor: [0, 0, 0],
-  //         fontStyle: "bold",
-  //         lineWidth: 0.1,
-  //       },
-  //       margin: { left: margin, right: margin },
-  //     };
-
-  //     for (const monthKey of monthKeys) {
-  //       const duties = dutiesByMonth[monthKey] || [];
-  //       const loans = loansByMonth[monthKey] || [];
-
-  //       checkPageBreak(20);
-  //       doc.setFont(fontPrimary, "bold").setFontSize(11);
-  //       doc.text(monthKey, margin, cursorY);
-  //       cursorY += 4;
-
-  //       if (duties.length) {
-  //         autoTable(doc, {
-  //           ...commonTableConfig,
-  //           startY: cursorY,
-  //           head: [
-  //             [
-  //               "Date",
-  //               "Work Details",
-  //               "Duty Time",
-  //               "Duration",
-  //               "Amount",
-  //               "Status",
-  //               "Payment",
-  //             ],
-  //           ],
-  //           body: duties.map((d) => {
-  //             const amt = Number(d.totalDutyFee || 0); // Corrected to totalDutyFee based on your model
-  //             totalDutyAmt += amt;
-  //             if (d.paymentStatus === "paid" || d.paid === true)
-  //               totalPaid += amt;
-  //             else if (d.status === "approve") totalDue += amt;
-
-  //             return [
-  //               d.date || "N/A",
-  //               capitalize(d.workDetails || "Duty"),
-  //               `${d.dutyStartTime || ""} - ${d.dutyEndTime || ""}`,
-  //               formatDutyTime(d.totalDutyTime) || "N/A",
-  //               amt.toFixed(2),
-  //               capitalize(d.status),
-  //               capitalize(d.paymentStatus),
-  //             ];
-  //           }),
-  //         });
-  //         cursorY = doc.lastAutoTable.finalY + 5;
-  //       }
-
-  //       if (loans.length) {
-  //         checkPageBreak(15);
-  //         autoTable(doc, {
-  //           ...commonTableConfig,
-  //           startY: cursorY,
-  //           head: [
-  //             [
-  //               "Date",
-  //               "Description",
-  //               "Loan Amount",
-  //               "Status",
-  //               "Payment Status",
-  //             ],
-  //           ],
-  //           body: loans.map((l) => {
-  //             const lAmt = Number(l.amount || 0);
-  //             totalLoan += lAmt;
-  //             return [
-  //               l.date || "N/A",
-  //               "Advance Loan",
-  //               lAmt.toFixed(2),
-  //               capitalize(l.status),
-  //               l.isPaid ? "Paid" : "Unpaid",
-  //             ];
-  //           }),
-  //         });
-  //         cursorY = doc.lastAutoTable.finalY + 5;
-  //       }
-
-  //       // Monthly Short Summary
-  //       checkPageBreak(15);
-  //       autoTable(doc, {
-  //         ...commonTableConfig,
-  //         startY: cursorY,
-  //         body: [
-  //           [
-  //             {
-  //               content: `${monthKey} Total:Total Amount BDT ${duties.reduce((s, d) => s + (d.totalDutyFee || 0), 0).toFixed(2)} | Loan BDT ${loans.reduce((s, l) => s + (l.amount || 0), 0).toFixed(2)}`,
-  //               colSpan: 5,
-  //               styles: { halign: "right", fontStyle: "bold" },
-  //             },
-  //           ],
-  //         ],
-  //       });
-  //       cursorY = doc.lastAutoTable.finalY + 10;
-  //     }
-
-  //     /* ---------------- FINAL OVERALL SUMMARY ---------------- */
-  //     const net = Math.max(totalDue - totalLoan, 0);
-  //     checkPageBreak(40);
-  //     doc.setFont(fontPrimary, "bold").setFontSize(12);
-  //     doc.text("Overall Summary Report", margin, cursorY);
-  //     cursorY += 5;
-
-  //     autoTable(doc, {
-  //       ...commonTableConfig,
-  //       startY: cursorY,
-  //       head: [
-  //         [
-  //           "Total Amount",
-  //           "Total Paid",
-  //           "Total Due",
-  //           "Total Loan",
-  //           "Net Payable",
-  //         ],
-  //       ],
-  //       body: [
-  //         [
-  //           totalDutyAmt.toFixed(2),
-  //           totalPaid.toFixed(2),
-  //           totalDue.toFixed(2),
-  //           totalLoan.toFixed(2),
-  //           net.toFixed(2),
-  //         ],
-  //       ],
-  //       styles: {
-  //         ...commonTableConfig.styles,
-  //         fontStyle: "bold",
-  //         halign: "center",
-  //       },
-  //     });
-
-  //     cursorY = doc.lastAutoTable.finalY;
-  //     drawSignature();
-
-  //     const totalPages = doc.internal.getNumberOfPages();
-  //     for (let i = 1; i <= totalPages; i++) {
-  //       doc.setPage(i);
-  //       drawFooter(i, totalPages);
-  //     }
-
-  //     doc.save(`Statement_${userInfo?.userName || "Employee"}.pdf`);
-  //     setIsGeneratingPDF(false);
-  //     toast.success("PDF Generated Successfully!");
-  //   } catch (err) {
-
-  //     setIsGeneratingPDF(false);
-  //     toast.error("Failed to generate PDF. Check console for details.");
-  //   }
-  // };
 
   const monthColors = {
     January: "bg-blue-100 text-blue-800 border-blue-200",

@@ -25,14 +25,14 @@ import TeacherPaymentModal from "../components/TeacherPaymentModal";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 
-import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 import { useGetAllTeacherQuery } from "@/redux/features/teacher/teacherApi";
 import { toast } from "sonner";
 
 const AllTeachers = () => {
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
+  // const [isExporting, setIsExporting] = useState(false);
   const [activeTab] = useState("summary");
 
   const [filters, setFilters] = useState({
@@ -127,8 +127,7 @@ const AllTeachers = () => {
     });
   };
 
-  // export teachers
-
+  // Export teachers
   const exportToExcel = useCallback(async () => {
     const dataToExport =
       activeTab === "summary" ? teachers : teacherPendingClasses;
@@ -138,14 +137,16 @@ const AllTeachers = () => {
       return;
     }
 
-    setIsExporting(true);
+    // setIsExporting(true);
+
     try {
       const now = new Date();
+
       const fileName = `Teacher_${
         activeTab === "summary" ? "Summary" : "Pending"
       }_${format(now, "yyyy-MM-dd_HH-mm")}.xlsx`;
 
-      // Prepare data for export with proper number formatting
+      // Prepare data for export
       const exportData = dataToExport.map((t, index) => ({
         "SL No": index + 1,
         "Teacher ID": t.teacherInfo?.userId || "",
@@ -176,75 +177,57 @@ const AllTeachers = () => {
         "Filter Month": filters.month || "All",
       }));
 
-      // ১. ওয়ার্কবুক ও ওয়ার্কশিট তৈরি
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet("Teacher Data");
+      // Column widths
+      const colWidths = [
+        8, 15, 25, 15, 12, 12, 12, 12, 12, 12, 12, 12, 15, 15, 15, 15, 15, 15,
+        15, 15, 8, 40, 20, 15, 15, 15, 15,
+      ];
 
-      // ২. কলাম হেডার এবং উইডথ সেটআপ (আপনার আগের colWidths এর মান অনুযায়ী)
-      if (exportData.length > 0) {
-        const keys = Object.keys(exportData[0]);
-        const colWidths = [
-          8, // SL No
-          15, // Teacher ID
-          25, // Teacher Name
-          15, // Phone Number
-          12, // Total Batches
-          12, // Total Subjects
-          12, // Total Departments
-          12, // Total Classes
-          12, // Approved Classes
-          12, // Pending Classes
-          12, // Paid Classes
-          12, // Unpaid Classes
-          15, // Total Amount
-          15, // Approved Amount
-          15, // Paid Amount
-          15, // Unpaid Amount
-          15, // Loan Amount
-          15, // Due Loan
-          15, // Due Amount
-          15, // Payable Amount
-          8, // Can Pay
-          40, // Payment Note
-          20, // Export Date
-          15, // Filter Batch
-          15, // Filter Status
-          15, // Filter Payment Status
-          15, // Filter Month
-        ];
+      // Create worksheet
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
 
-        worksheet.columns = keys.map((key, index) => ({
-          header: key,
-          key: key,
-          width: colWidths[index] || 15,
-        }));
+      // Apply column widths
+      worksheet["!cols"] = colWidths.map((wch) => ({ wch }));
 
-        worksheet.getRow(1).font = { bold: true };
+      // Apply bold formatting to header cells
+      const range = XLSX.utils.decode_range(worksheet["!ref"] || "A1");
+
+      for (let col = range.s.c; col <= range.e.c; col++) {
+        const cellAddress = XLSX.utils.encode_cell({
+          r: 0,
+          c: col,
+        });
+
+        if (worksheet[cellAddress]) {
+          worksheet[cellAddress].s = {
+            font: { bold: true },
+          };
+        }
       }
 
-      // add date
-      worksheet.addRows(exportData);
+      // Create workbook
+      const workbook = XLSX.utils.book_new();
 
-      //  buffer
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Teacher Data");
+
+      // Generate and download Excel file
+      XLSX.writeFile(workbook, fileName, {
+        bookType: "xlsx",
+        compression: true,
       });
-
-      const url = window.URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.click();
-      window.URL.revokeObjectURL(url);
 
       toast.success(`${exportData.length} records exported successfully`);
     } catch (error) {
-      toast.error(error?.data?.message);
+      console.error("Teacher Excel export failed:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to export teacher data",
+      );
     } finally {
-      setIsExporting(false);
+      // setIsExporting(false);
     }
-  }, [teachers, teacherPendingClasses, activeTab, filters, setIsExporting]);
+  }, [teachers, teacherPendingClasses, activeTab, filters]);
 
   return (
     <div className="min-h-screen bg-[#F8F9FA]">

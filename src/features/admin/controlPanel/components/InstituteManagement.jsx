@@ -12,24 +12,15 @@ import {
   Check,
   AlertCircle,
   Building2,
-  Filter,
-  Download,
-  Upload,
-  MoreVertical,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   Loader2,
   Eye,
-  FileText,
   Users,
   School,
   ChevronDown,
-  ExternalLink,
-  Phone,
-  Mail,
-  Globe,
   MapPin,
 } from "lucide-react";
 import {
@@ -86,9 +77,7 @@ const InstituteManagement = () => {
   const [bulkUpdateField, setBulkUpdateField] = useState("");
   const [bulkUpdateValue, setBulkUpdateValue] = useState("");
   const [instituteToDelete, setInstituteToDelete] = useState(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
+  const [isMobileMenuOpen] = useState(false);
 
   // RTK Query hooks
   const [
@@ -499,25 +488,6 @@ const InstituteManagement = () => {
   const startEditing = (institute) => {
     setEditingInstitute({ ...institute });
     setIsEditSheetOpen(true);
-  };
-
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-    },
   };
 
   // Loading skeleton

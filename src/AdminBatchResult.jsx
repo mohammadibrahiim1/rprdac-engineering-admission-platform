@@ -4,7 +4,7 @@ import {
   getSavedWrittenMark,
   saveWrittenMark,
 } from "./mcqStore.js";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "./api.js";
 import {
   buildBatchResults,
@@ -14,20 +14,21 @@ import {
 } from "./batchResults.js";
 import "./AdminBatchResult.css";
 import { findStudentById } from "./studentLookup.js";
+import * as XLSX from "xlsx";
 
-function saveExcel(buffer, filename) {
-  const blob = new Blob([buffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1200);
-}
+// function saveExcel(buffer, filename) {
+//   const blob = new Blob([buffer], {
+//     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+//   });
+//   const url = URL.createObjectURL(blob);
+//   const a = document.createElement("a");
+//   a.href = url;
+//   a.download = filename;
+//   document.body.appendChild(a);
+//   a.click();
+//   a.remove();
+//   setTimeout(() => URL.revokeObjectURL(url), 1200);
+// }
 
 const sortExams = (exams) =>
   [...exams].sort(
@@ -66,7 +67,7 @@ export default function AdminBatchResult({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
+  const [reloadKey] = useState(0);
 
   const available = useMemo(
     () =>
@@ -195,10 +196,15 @@ export default function AdminBatchResult({
   const countDeclined = rows.filter(
     (r) => r.trend === "Needs improvement",
   ).length;
-  const currentMarks = marksByExam[String(entryExamId)] || [];
+  const someValue = useMemo(() => {
+    const currentMarks = marksByExam[String(entryExamId)] || [];
+
+    return currentMarks.map(/* ... */);
+  }, [marksByExam, entryExamId]);
+
   const savedMap = useMemo(
-    () => new Map(currentMarks.map((e) => [String(e.studentId), e])),
-    [currentMarks],
+    () => new Map(someValue.map((e) => [String(e.studentId), e])),
+    [someValue],
   );
   // Employee Marks Entry: Show only the searched student
   const filteredStudents = matchedStudent ? [matchedStudent] : [];
@@ -232,7 +238,7 @@ export default function AdminBatchResult({
       .find((e) => e.status !== "published");
     setEntryExamId(String(editable?.id || subset.at(-1)?.id || ""));
     setQuery("");
-  }, [batchId, month, allExams]);
+  }, [batchId, month, allExams, available]);
 
   useEffect(() => {
     let alive = true;
@@ -306,7 +312,7 @@ export default function AdminBatchResult({
     return () => {
       alive = false;
     };
-  }, [selectedKey, entryExamId, reloadKey]);
+  }, [selectedKey, entryExamId, reloadKey, selectedExams]);
 
   useEffect(() => {
     const entries = marksByExam[String(entryExamId)] || [];
@@ -483,16 +489,13 @@ export default function AdminBatchResult({
     }
   }
 
-  async function downloadExcel() {
+  const downloadExcel = async () => {
     if (!selectedExams.length) return;
+
     setWorking(true);
     setError("");
+
     try {
-      const { default: ExcelJS } = await import("exceljs");
-      const wb = new ExcelJS.Workbook();
-      const sheet = wb.addWorksheet("Batch Result", {
-        views: [{ state: "frozen", xSplit: 3, ySplit: 3 }],
-      });
       const titles = [
         "Merit",
         "Student ID",
@@ -506,83 +509,78 @@ export default function AdminBatchResult({
         "Change (pp)",
         "Remarks",
       ];
-      sheet.addRow(["RPR DUET ADMISSION CARE — BATCH RESULT SHEET"]);
-      sheet.mergeCells(1, 1, 1, titles.length);
-      sheet.getRow(1).font = {
-        bold: true,
-        size: 15,
-        color: { argb: "FFFFFFFF" },
-      };
-      sheet.getRow(1).fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FF133455" },
-      };
-      sheet.addRow([
-        `Batch: ${batch?.name || ""} | Selected dates: ${selectedExams.map((e) => shortDate(e.date)).join(", ")}`,
-      ]);
-      sheet.mergeCells(2, 1, 2, titles.length);
-      sheet.addRow(titles);
-      sheet.getRow(3).font = { bold: true, color: { argb: "FF183658" } };
-      sheet.getRow(3).fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FFE8F2FF" },
-      };
+
       const possible = selectedExams.reduce(
         (sum, e) => sum + Number(e.fullMarks),
         0,
       );
-      sortedRows.forEach((row) =>
-        sheet.addRow([
+
+      // Prepare worksheet rows
+      const exportRows = [];
+
+      // Title row
+      exportRows.push(["RPR DUET ADMISSION CARE — BATCH RESULT SHEET"]);
+
+      // Batch information row
+      exportRows.push([
+        `Batch: ${batch?.name || ""} | Selected dates: ${selectedExams
+          .map((e) => shortDate(e.date))
+          .join(", ")}`,
+      ]);
+
+      // Header row
+      exportRows.push(titles);
+
+      // Student data rows
+      sortedRows.forEach((row) => {
+        const examCells = row.cells.map((cell, i) => {
+          const exam = selectedExams[i];
+          const mcqExam = getMCQExam(exam.id);
+          const mcqRecord = getMCQMarks(exam.id, row.id);
+          const writtenRecord = getSavedWrittenMark(exam.id, row.id);
+
+          if (
+            !cell.entered ||
+            cell.absent ||
+            !mcqExam ||
+            !mcqRecord ||
+            !writtenRecord ||
+            writtenRecord.absent ||
+            writtenRecord.value === "" ||
+            writtenRecord.value === null ||
+            writtenRecord.value === undefined
+          ) {
+            return cell.display;
+          }
+
+          const mcqMarks = Number(mcqRecord.marks);
+          const writtenMarks = Number(writtenRecord.value);
+
+          const writtenFull =
+            Number(exam.fullMarks) - Number(mcqExam.mcqFullMarks);
+
+          const combined = mcqMarks + writtenMarks;
+
+          // Show breakdown only when it matches saved total
+          if (
+            !Number.isFinite(combined) ||
+            Math.abs(combined - Number(cell.display)) > 0.01
+          ) {
+            return cell.display;
+          }
+
+          return (
+            `${cell.display}/${exam.fullMarks}\n` +
+            `MCQ: ${mcqRecord.absent ? "AB" : mcqMarks}/${mcqExam.mcqFullMarks}\n` +
+            `Written: ${writtenMarks}/${writtenFull}`
+          );
+        });
+
+        exportRows.push([
           row.position ?? "—",
           String(row.id),
           row.name,
-          ...row.cells.map((cell, i) => {
-            const exam = selectedExams[i];
-
-            const mcqExam = getMCQExam(exam.id);
-
-            const mcqRecord = getMCQMarks(exam.id, row.id);
-
-            const writtenRecord = getSavedWrittenMark(exam.id, row.id);
-
-            if (
-              !cell.entered ||
-              cell.absent ||
-              !mcqExam ||
-              !mcqRecord ||
-              !writtenRecord ||
-              writtenRecord.absent ||
-              writtenRecord.value === "" ||
-              writtenRecord.value === null ||
-              writtenRecord.value === undefined
-            ) {
-              return cell.display;
-            }
-
-            const mcqMarks = Number(mcqRecord.marks);
-            const writtenMarks = Number(writtenRecord.value);
-
-            const writtenFull =
-              Number(exam.fullMarks) - Number(mcqExam.mcqFullMarks);
-
-            const combined = mcqMarks + writtenMarks;
-
-            // Show breakdown only when it matches saved total
-            if (
-              !Number.isFinite(combined) ||
-              Math.abs(combined - Number(cell.display)) > 0.01
-            ) {
-              return cell.display;
-            }
-
-            return (
-              `${cell.display}/${exam.fullMarks}\n` +
-              `MCQ: ${mcqRecord.absent ? "AB" : mcqMarks}/${mcqExam.mcqFullMarks}\n` +
-              `Written: ${writtenMarks}/${writtenFull}`
-            );
-          }),
+          ...examCells,
           row.complete ? row.total : "—",
           row.complete ? possible : "—",
           row.percent === null ? "—" : Number(row.percent.toFixed(2)),
@@ -596,59 +594,101 @@ export default function AdminBatchResult({
                 row.trend !== "Insufficient data"
               ? row.trend
               : "Insufficient Marks",
-        ]),
-      );
-      sheet.getColumn(1).width = 10;
-      sheet.getColumn(2).width = 24;
-      sheet.getColumn(3).width = 26;
-      for (let i = 0; i < selectedExams.length; i++) {
-        const column = sheet.getColumn(4 + i);
+        ]);
+      });
 
-        column.width = 34;
+      // Create worksheet
+      const worksheet = XLSX.utils.aoa_to_sheet(exportRows);
 
-        column.alignment = {
-          wrapText: true,
-          vertical: "middle",
-          horizontal: "center",
-        };
-      }
+      // Merge title and batch information rows
+      worksheet["!merges"] = [
+        {
+          s: { r: 0, c: 0 },
+          e: { r: 0, c: titles.length - 1 },
+        },
+        {
+          s: { r: 1, c: 0 },
+          e: { r: 1, c: titles.length - 1 },
+        },
+      ];
 
-      // Increase row height for MCQ/Written breakdown
-      rows.forEach((row, index) => {
-        const excelRow = sheet.getRow(index + 4);
+      // Column widths
+      const columnWidths = [
+        { wch: 10 },
+        { wch: 24 },
+        { wch: 26 },
+        ...selectedExams.map(() => ({ wch: 34 })),
+        ...Array.from({ length: 4 }, (_, i) => ({
+          wch: i === 3 ? 23 : 16,
+        })),
+      ];
 
+      worksheet["!cols"] = columnWidths;
+
+      // Row heights
+      const rowHeights = [{ hpt: 30 }, { hpt: 24 }, { hpt: 28 }];
+
+      sortedRows.forEach((row) => {
         const hasBreakdown = selectedExams.some((exam) => {
           const mcq = getMCQExam(exam.id);
-
           const written = getSavedWrittenMark(exam.id, row.id);
 
           return mcq && written && !written.absent && written.value !== "";
         });
 
-        excelRow.height = hasBreakdown ? 54 : 25;
+        rowHeights.push({
+          hpt: hasBreakdown ? 54 : 25,
+        });
       });
-      for (let i = titles.length - 4; i <= titles.length; i++)
-        sheet.getColumn(i).width = i === titles.length ? 23 : 16;
-      sheet.getRow(3).height = 28;
-      sheet.autoFilter = {
-        from: { row: 3, column: 1 },
-        to: { row: Math.max(3, 3 + rows.length), column: titles.length },
+
+      worksheet["!rows"] = rowHeights;
+
+      // Enable header filter
+      worksheet["!autofilter"] = {
+        ref: `A3:${XLSX.utils.encode_col(titles.length - 1)}${Math.max(
+          3,
+          3 + sortedRows.length,
+        )}`,
       };
-      sheet.addRow([]);
-      sheet.addRow([
-        "AB = Absent (counts as 0); — = Not entered (no aggregate rank); change = percentage-point change of last two selected dates.",
-      ]);
-      saveExcel(
-        await wb.xlsx.writeBuffer(),
-        `RPR_Batch_Result_${batchId}_${selectedExams[0].date}_to_${selectedExams.at(-1).date}.xlsx`,
+
+      // Footer information
+      XLSX.utils.sheet_add_aoa(
+        worksheet,
+        [
+          [],
+          [
+            "AB = Absent (counts as 0); — = Not entered (no aggregate rank); change = percentage-point change of last two selected dates.",
+          ],
+        ],
+        { origin: -1 },
       );
+
+      // Create workbook
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Batch Result");
+
+      // Download Excel file
+      XLSX.writeFile(
+        workbook,
+        `RPR_Batch_Result_${batchId}_${selectedExams[0].date}_to_${selectedExams[selectedExams.length - 1].date}.xlsx`,
+        {
+          bookType: "xlsx",
+          compression: true,
+        },
+      );
+
       setNotice("Selected exam dates exported to Excel.");
     } catch (e) {
-      setError(`Excel export failed: ${e.message}`);
+      setError(
+        `Excel export failed: ${
+          e instanceof Error ? e.message : "Unknown error"
+        }`,
+      );
     } finally {
       setWorking(false);
     }
-  }
+  };
 
   const possible = selectedExams.reduce(
     (sum, e) => sum + Number(e.fullMarks),

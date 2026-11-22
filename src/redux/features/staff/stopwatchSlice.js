@@ -13,7 +13,7 @@ const loadState = () => {
       };
     }
     return JSON.parse(serializedState);
-  } catch (err) {
+  } catch {
     return {
       startTime: null,
       endTime: null,

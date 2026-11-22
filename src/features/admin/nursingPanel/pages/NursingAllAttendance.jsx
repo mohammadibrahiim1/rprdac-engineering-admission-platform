@@ -1,5 +1,5 @@
 import { useFetchNursingAllAttendanceQuery } from "@/redux/features/Nursing/NursingApi";
-import React, { useState } from "react";
+import { useState } from "react";
 
 const NursingAllAttendance = () => {
   const [page, setPage] = useState(1);
@@ -93,7 +93,6 @@ const NursingAllAttendance = () => {
                   status,
                   messName,
                   _id,
-                  totalApprovedAmount,
                 },
                 index,
               ) => (

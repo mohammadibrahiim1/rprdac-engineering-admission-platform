@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { X, Save, Loader2 } from 'lucide-react';
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { X, Save, Loader2 } from "lucide-react";
 
 const RATE_PER_SECOND = 0.0277777778;
 
@@ -20,25 +20,25 @@ const UpdateNursingDutyModal = ({
     formState: { errors, isDirty, isValid },
   } = useForm({
     defaultValues: {
-      employeeName: '',
-      messName: '',
-      status: '',
-      paymentStatus: '',
+      employeeName: "",
+      messName: "",
+      status: "",
+      paymentStatus: "",
       totalAmount: 0,
-      dutyStartTime: '',
-      dutyEndTime: '',
+      dutyStartTime: "",
+      dutyEndTime: "",
     },
-    mode: 'onChange',
+    mode: "onChange",
   });
 
-  const startTime = watch('dutyStartTime');
-  const endTime = watch('dutyEndTime');
+  const startTime = watch("dutyStartTime");
+  const endTime = watch("dutyEndTime");
 
   useEffect(() => {
     if (startTime && endTime) {
       // Convert time strings to total seconds from start of day
-      const [startH, startM] = startTime.split(':').map(Number);
-      const [endH, endM] = endTime.split(':').map(Number);
+      const [startH, startM] = startTime.split(":").map(Number);
+      const [endH, endM] = endTime.split(":").map(Number);
 
       const startInSeconds = startH * 3600 + startM * 60;
       const endInSeconds = endH * 3600 + endM * 60;
@@ -55,7 +55,7 @@ const UpdateNursingDutyModal = ({
       const calculatedAmount = (diffInSeconds * RATE_PER_SECOND).toFixed(2);
 
       // Update the totalAmount field
-      setValue('totalAmount', calculatedAmount);
+      setValue("totalAmount", calculatedAmount);
     }
   }, [startTime, endTime, setValue]);
 
@@ -63,12 +63,12 @@ const UpdateNursingDutyModal = ({
   useEffect(() => {
     if (isOpen && dutyData) {
       reset({
-        employeeName: dutyData?.employeeName || '',
-        messName: dutyData?.messName || '',
-        dutyStartTime: dutyData?.dutyStartTime || '',
-        dutyEndTime: dutyData?.dutyEndTime || '',
-        status: dutyData?.status?.toLowerCase() || 'pending',
-        paymentStatus: dutyData?.paymentStatus?.toLowerCase() || 'unpaid',
+        employeeName: dutyData?.employeeName || "",
+        messName: dutyData?.messName || "",
+        dutyStartTime: dutyData?.dutyStartTime || "",
+        dutyEndTime: dutyData?.dutyEndTime || "",
+        status: dutyData?.status?.toLowerCase() || "pending",
+        paymentStatus: dutyData?.paymentStatus?.toLowerCase() || "unpaid",
         totalAmount: dutyData?.totalAmount || 0,
       });
     }
@@ -120,35 +120,13 @@ const UpdateNursingDutyModal = ({
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-4 space-y-4">
-          {/* <div>
-            <label className="block text-xs font-medium text-gray-700 uppercase">
-              Nurse Name
-            </label>
-            <input
-              {...register("employeeName", {
-                required: "Nurse name is required",
-                minLength: {
-                  value: 2,
-                  message: "Name must be at least 2 characters",
-                },
-              })}
-              readOnly
-              className="w-full px-3 py-2 mt-1 text-sm border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-            {errors.employeeName && (
-              <p className="mt-1 text-xs text-red-500">
-                {errors.employeeName.message}
-              </p>
-            )}
-          </div> */}
-
           <div>
             <label className="block text-xs font-medium text-gray-700 uppercase">
               Mess Name
             </label>
             <input
-              {...register('messName', {
-                required: 'Mess name is required',
+              {...register("messName", {
+                required: "Mess name is required",
               })}
               className="w-full px-3 py-2 mt-1 text-sm border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
@@ -167,8 +145,8 @@ const UpdateNursingDutyModal = ({
               </label>
               <input
                 type="time"
-                {...register('dutyStartTime', {
-                  required: 'Start Time is required',
+                {...register("dutyStartTime", {
+                  required: "Start Time is required",
                 })}
                 className="w-full px-3 py-2 mt-1 text-sm border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
@@ -186,8 +164,8 @@ const UpdateNursingDutyModal = ({
               </label>
               <input
                 type="time"
-                {...register('dutyEndTime', {
-                  required: 'End Time is required',
+                {...register("dutyEndTime", {
+                  required: "End Time is required",
                 })}
                 className="w-full px-3 py-2 mt-1 text-sm border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
@@ -204,8 +182,8 @@ const UpdateNursingDutyModal = ({
                 Status
               </label>
               <select
-                {...register('status', {
-                  required: 'Status is required',
+                {...register("status", {
+                  required: "Status is required",
                 })}
                 className="w-full px-3 py-2 mt-1 text-sm border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
@@ -223,8 +201,8 @@ const UpdateNursingDutyModal = ({
                 Payment
               </label>
               <select
-                {...register('paymentStatus', {
-                  required: 'Payment status is required',
+                {...register("paymentStatus", {
+                  required: "Payment status is required",
                 })}
                 className="w-full px-3 py-2 mt-1 text-sm border border-gray-300 rounded-md outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
@@ -247,11 +225,11 @@ const UpdateNursingDutyModal = ({
               type="number"
               step="0.01"
               min="0"
-              {...register('totalAmount', {
-                required: 'Amount is required',
+              {...register("totalAmount", {
+                required: "Amount is required",
                 min: {
                   value: 0,
-                  message: 'Amount must be positive',
+                  message: "Amount must be positive",
                 },
               })}
               readOnly
@@ -282,7 +260,7 @@ const UpdateNursingDutyModal = ({
               ) : (
                 <Save className="w-4 h-4" />
               )}
-              {isUpdating ? 'Saving...' : 'Save Changes'}
+              {isUpdating ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

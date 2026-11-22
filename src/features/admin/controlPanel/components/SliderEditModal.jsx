@@ -1,6 +1,5 @@
-import React from 'react';
-import { X, Loader2 } from 'lucide-react';
-import { useSliderManager } from '../hooks/useSliderManager';
+import { X, Loader2 } from "lucide-react";
+import { useSliderManager } from "../hooks/useSliderManager";
 
 const SliderEditModal = ({ data, close }) => {
   const { register, handleSubmit, handleUpdateSlider, isUpdating } =
@@ -29,7 +28,7 @@ const SliderEditModal = ({ data, close }) => {
               Headline
             </label>
             <input
-              {...register('text')}
+              {...register("text")}
               type="text"
               className="w-full p-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
               placeholder="Headline"
@@ -41,7 +40,7 @@ const SliderEditModal = ({ data, close }) => {
               Sub Text
             </label>
             <textarea
-              {...register('sub_text')}
+              {...register("sub_text")}
               rows={3}
               className="w-full p-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black resize-none"
               placeholder="Sub text"
@@ -55,7 +54,7 @@ const SliderEditModal = ({ data, close }) => {
             <input
               type="file"
               accept="image/*"
-              {...register('sliderImage')}
+              {...register("sliderImage")}
               className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer"
             />
           </div>
@@ -71,7 +70,7 @@ const SliderEditModal = ({ data, close }) => {
                 Please wait...
               </>
             ) : (
-              'Update Slider'
+              "Update Slider"
             )}
           </button>
         </form>

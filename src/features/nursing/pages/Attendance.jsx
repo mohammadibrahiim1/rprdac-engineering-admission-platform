@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+
 import { toast } from "sonner";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { usePostNursingAttendanceMutation } from "@/redux/features/Nursing/NursingApi";
@@ -22,8 +21,7 @@ const Attendance = () => {
   });
 
   const ratePerSecond = 0.0277777777777778; // 100 per hour (100/3600)
-  const [postNursingData, { isLoading, error }] =
-    usePostNursingAttendanceMutation();
+  const [postNursingData] = usePostNursingAttendanceMutation();
 
   const user = useSelector((state) => state?.auth?.user || null);
   const [currentDate, setCurrentDate] = useState("");

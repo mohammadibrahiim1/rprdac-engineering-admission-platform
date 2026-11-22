@@ -86,11 +86,9 @@ const BatchSelector = ({
   }, [value, multiple, resetKey]);
 
   // Filter batches
-  const filteredBatches = batchQuery.trim()
-    ? batchesData?.filter((batch) =>
-        batch.title.toLowerCase().includes(batchQuery.trim().toLowerCase()),
-      )
-    : batchesData;
+  const filteredBatches = (batchesData ?? []).filter((batch) =>
+    batch.title.toLowerCase().includes(batchQuery.trim().toLowerCase()),
+  );
 
   // Select a batch
   const handleSelect = (batch: Batch): void => {
@@ -174,8 +172,8 @@ const BatchSelector = ({
               transition={{ duration: 0.15 }}
               className="absolute z-50 mt-2 max-h-52 w-full overflow-auto rounded-md border bg-white p-1 shadow-lg"
             >
-              {filteredBatches?.length > 0 ? (
-                filteredBatches?.map((batch) => (
+              {filteredBatches.length > 0 ? (
+                filteredBatches.map((batch) => (
                   <li
                     key={batch._id}
                     role="option"

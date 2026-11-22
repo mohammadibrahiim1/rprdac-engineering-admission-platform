@@ -19,21 +19,6 @@ const AdmissionTimelinePage: React.FC = () => {
     handleCloseModal,
     handleDeleteSelected,
     handleSubmitForm,
-  }: {
-    timelines: AdmissionTimelineItem[];
-    isLoadingList: boolean;
-    isErrorList: boolean;
-    isSubmitting: boolean;
-    isDeleting: boolean;
-    isModalOpen: boolean;
-    editingItem: AdmissionTimelineItem | null;
-    handleOpenCreate: () => void;
-    handleOpenEdit: (item: AdmissionTimelineItem) => void;
-    handleCloseModal: () => void;
-    handleDeleteSelected: (ids: string[]) => Promise<void> | void;
-    handleSubmitForm: (
-      formData: Record<string, unknown>,
-    ) => Promise<void> | void;
   } = useAdmissionTimelineContainer();
 
   return (
@@ -71,7 +56,7 @@ const AdmissionTimelinePage: React.FC = () => {
         onClose={handleCloseModal}
         onSubmit={handleSubmitForm}
         editingData={editingItem}
-        isLoading={isSubmitting} 
+        isLoading={isSubmitting}
       />
     </div>
   );

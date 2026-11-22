@@ -1,35 +1,32 @@
-import React from 'react';
-// @ts-ignore
-import logo from '../../../../../assets/img/log-rpr.png';
-// @ts-ignore
-import signature from '../../../../../assets/img/rpr-director-sign.png';
-import { formatDate } from '../../hooks/admitcard/useAdmitCardForm';
+import logo from "../../../../../assets/img/log-rpr.png";
+import signature from "../../../../../assets/img/rpr-director-sign.png";
+import { formatDate } from "../../hooks/admitcard/useAdmitCardForm";
 
 const AdmitCardPreview = ({ watchedValues }) => {
   // Gracefully handle undefined values during initial render safely
   const {
-    topics = '',
-    examType = 'written+mcq',
-    department = '',
-    date = '',
-    time = '',
-    startId = '',
-    venue = 'RPR DUET Admission Care',
+    topics = "",
+    examType = "written+mcq",
+    department = "",
+    date = "",
+    time = "",
+    startId = "",
+    venue = "RPR DUET Admission Care",
     totalPrizeWinners = 10,
     prizes = [],
   } = watchedValues || {};
 
   const defaultPrizes = [
-    { id: 1, name: '১ম পুরস্কার-মোবাইল ফোন।' },
-    { id: 2, name: '২য় পুরস্কার-টেবিল ঘড়ি।' },
-    { id: 3, name: '৩য় পুরস্কার-১/২ রিম খাতা।' },
-    { id: 4, name: '৪র্থ পুরস্কার-১/২ রিম খাতা।' },
-    { id: 5, name: '৫ম পুরস্কার-১/৪ রিম খাতা।' },
-    { id: 6, name: '৬ষ্ঠ পুরস্কার-১/৪ রিম খাতা।' },
-    { id: 7, name: '৭ম পুরস্কার-২ দিস্তা খাতা।' },
-    { id: 8, name: '৮ম পুরস্কার-২ দিস্তা খাতা।' },
-    { id: 9, name: '৯ম পুরস্কার-২ দিস্তা খাতা।' },
-    { id: 10, name: '১০ম পুরস্কার-২ দিস্তা খাতা।' },
+    { id: 1, name: "১ম পুরস্কার-মোবাইল ফোন।" },
+    { id: 2, name: "২য় পুরস্কার-টেবিল ঘড়ি।" },
+    { id: 3, name: "৩য় পুরস্কার-১/২ রিম খাতা।" },
+    { id: 4, name: "৪র্থ পুরস্কার-১/২ রিম খাতা।" },
+    { id: 5, name: "৫ম পুরস্কার-১/৪ রিম খাতা।" },
+    { id: 6, name: "৬ষ্ঠ পুরস্কার-১/৪ রিম খাতা।" },
+    { id: 7, name: "৭ম পুরস্কার-২ দিস্তা খাতা।" },
+    { id: 8, name: "৮ম পুরস্কার-২ দিস্তা খাতা।" },
+    { id: 9, name: "৯ম পুরস্কার-২ দিস্তা খাতা।" },
+    { id: 10, name: "১০ম পুরস্কার-২ দিস্তা খাতা।" },
   ];
 
   const prizesList =
@@ -81,12 +78,12 @@ const AdmitCardPreview = ({ watchedValues }) => {
               <p className="font-medium leading-none text-[12px]">
                 <span className="font-bold tracking-wide text-[13px] uppercase">
                   Topics:
-                </span>{' '}
+                </span>{" "}
                 <span className="font-sans text-[15px] ml-0.5">
                   {topics ||
-                    'ফিজিক্স ভৌত; গতির সমীকরণ; দ্বিমাত্রিক গতি; নিউটনের বলবিদ্যা।'}{' '}
+                    "ফিজিক্স ভৌত; গতির সমীকরণ; দ্বিমাত্রিক গতি; নিউটনের বলবিদ্যা।"}{" "}
                   <span className="uppercase text-[13px] font-serif font-bold">
-                    ({examType || 'Written+MCQ'})
+                    ({examType || "Written+MCQ"})
                   </span>
                 </span>
               </p>
@@ -102,20 +99,20 @@ const AdmitCardPreview = ({ watchedValues }) => {
                   </span>
                 </div>
                 <div className="font-bold bg-slate-100 px-1.5 py-0.5 border border-black text-[12px] rounded-sm tracking-wide whitespace-nowrap shadow-sm">
-                  {formatDate(date)} &nbsp;{time || '09:30 AM'}
+                  {formatDate(date)} &nbsp;{time || "09:30 AM"}
                 </div>
               </div>
 
               <div className="flex items-center justify-between font-bold text-[12px] pt-0.5">
                 <div className="px-2 py-0.5 border border-black border-dashed bg-slate-50 rounded-sm">
-                  ID: {startId || '8321'}
+                  ID: {startId || "8321"}
                 </div>
                 <div className="uppercase border-b border-black px-0.5">
-                  Dept: {department || 'All'}
+                  Dept: {department || "All"}
                 </div>
                 <div className="tracking-tight font-semibold text-[12px]">
-                  Venue:{' '}
-                  <span className="font-bold">{venue || 'RPR DUET Care'}</span>
+                  Venue:{" "}
+                  <span className="font-bold">{venue || "RPR DUET Care"}</span>
                 </div>
               </div>
             </div>
@@ -164,7 +161,7 @@ const AdmitCardPreview = ({ watchedValues }) => {
             {/* Footer Prize Count */}
             <div className="py-0.5 text-center text-white bg-black mt-auto rounded-sm">
               <p className="text-[12px] font-bold font-sans tracking-wide">
-                সর্বমোট {totalPrizeWinners || '১০'} জনকে পুরস্কার দেওয়া হবে
+                সর্বমোট {totalPrizeWinners || "১০"} জনকে পুরস্কার দেওয়া হবে
               </p>
             </div>
           </div>

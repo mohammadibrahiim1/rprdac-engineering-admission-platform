@@ -1,10 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-  useCallback,
-} from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,
@@ -38,7 +32,6 @@ import { useGetBatchesQuery } from "../../../../redux/features/batch/batchApi";
 import { useGetSubjectsQuery } from "../../../../redux/features/subject/subjectApi";
 import { useGetOnlyTeachersQuery } from "../../../../redux/features/users/userApi";
 import routineImg from "../../../../assets/img/rpr_class_routine-removebg-preview.png";
-import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
 import { jsPDF } from "jspdf";
 import watermark from "../../../../../src/assets/img/log-rpr.png";
@@ -47,7 +40,6 @@ const RoutineManager = () => {
   //  STATE MANAGEMENT
   // Filter states
   const [searchTerm, setSearchTerm] = useState("");
-  const [search, setSearch] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [showDateFilter, setShowDateFilter] = useState(false);
@@ -61,8 +53,6 @@ const RoutineManager = () => {
   // Pagination states
   const [visibleCount, setVisibleCount] = useState(7);
   const itemsPerPage = 7;
-
-  const isLandscape = true;
 
   // UI States
   const [viewMode, setViewMode] = useState("live"); // live | pdf
@@ -97,8 +87,6 @@ const RoutineManager = () => {
     publishStatus: "draft",
   });
 
-  // Selected teacher for display
-  const [selectedTeachers, setSelectedTeachers] = useState([]);
   //  REFS
   const componentRef = useRef(null);
   const batchRef = useRef(null);
@@ -152,10 +140,9 @@ const RoutineManager = () => {
 
   const { data: batchesData } = useGetBatchesQuery("");
   const { data: subjectsData } = useGetSubjectsQuery();
-  const { data: teachersData, isLoading: isTeachersLoading } =
-    useGetOnlyTeachersQuery(teacherQuery, {
-      refetchOnMountOrArgChange: true,
-    });
+  const { data: teachersData } = useGetOnlyTeachersQuery(teacherQuery, {
+    refetchOnMountOrArgChange: true,
+  });
 
   // Mutations
   const [addRoutine, { isLoading: isAdding }] = useAddRoutineMutation();
@@ -351,19 +338,6 @@ const RoutineManager = () => {
 
     setTeacherQuery("");
     setIsTeacherDropdownOpen(false);
-  };
-  // Teacher selection for edit form - FIXED: Added proper state updates
-  const handleEditTeacherSelect = (teacher) => {
-    setEditRowData({
-      ...editRowData,
-      teacher: {
-        id: teacher?.userId || "",
-        name: teacher?.userName || "",
-        phone: teacher?.phone || "",
-      },
-    });
-    setShowEditTeacherDrop(false);
-    setEditTeacherSearch("");
   };
 
   // Visibility handler for create form (array)
@@ -619,40 +593,6 @@ const RoutineManager = () => {
     return hours * 60 + minutes;
   };
 
-  const groupByRoomAndTime = (routines) => {
-    const map = {};
-
-    routines.forEach((r) => {
-      const key = `${r.room}_${r.time}`;
-
-      if (!map[key]) {
-        map[key] = {
-          room: r.room || "—",
-          time: r.time || "—",
-          batch: new Set(),
-          subjects: new Set(),
-          teachers: new Set(),
-        };
-      }
-
-      map[key].batch.add(r.batch || "—");
-
-      (r.subjects || []).forEach((s) => map[key].subjects.add(s));
-
-      (r.teachers || []).forEach((t) =>
-        map[key].teachers.add(toTitleCase(t.name || "")),
-      );
-    });
-
-    return Object.values(map).map((item) => ({
-      room: item.room,
-      time: item.time,
-      batch: Array.from(item.batch).join(" / "),
-      subjects: Array.from(item.subjects),
-      teachers: Array.from(item.teachers),
-    }));
-  };
-
   // GROUP SAME ROOM + TIME
   const groupData = (routines) => {
     const map = {};
@@ -707,7 +647,7 @@ const RoutineManager = () => {
     const PAGE_W = 210;
     const PAGE_H = 297;
     const MARGIN = 10;
-    const CONTENT_W = PAGE_W - MARGIN * 2; // 190mm
+    PAGE_W - MARGIN * 2; // 190mm
 
     const ROWS_PER_PAGE = 20;
     const TABLE_START_Y = 38;

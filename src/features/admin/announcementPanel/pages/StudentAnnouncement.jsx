@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 
 import {
-  Tag,
   Plus,
   Edit,
   Trash2,
@@ -24,10 +23,11 @@ import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 
 import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 import Announcement from "./Announcement";
-import { useGetSubjectsQuery } from "@/redux/features/subject/subjectApi";
+
 import { toast } from "sonner";
 import {
   useDeleteStudentAnnouncementMutation,
+  useGetAllAnnouncementsQuery,
   usePostStudentAnnouncementMutation,
   useUpdateStudentAnnouncementMutation,
 } from "../../studentPanel/services/api/studentApi";
@@ -222,7 +222,7 @@ const StudentAnnouncement = () => {
   // State Management
   const [viewMode, setViewMode] = useState("list");
   const [searchTerm, setSearchTerm] = useState("");
-  const [search, setSearch] = useState("");
+  const [search] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterDate, setFilterDate] = useState("");
   const [filterBatch, setFilterBatch] = useState("all");
@@ -232,23 +232,15 @@ const StudentAnnouncement = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(1);
-  const [deleteInfo, setDeleteInfo] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [deleteInfo] = useState(null);
+  const [, setIsLoading] = useState(true);
+  // const [debouncedSearch] = useState("");
 
   // Batch selection states
   const [filteredBatches, setFilteredBatches] = useState([]);
   const [batchQuery, setBatchQuery] = useState("");
   const [isBatchDropdownOpen, setIsBatchDropdownOpen] = useState(false);
   const batchDropdownRef = useRef(null);
-
-  const {
-    data: subjectsData,
-    isLoading: subjectsLoading,
-    isError: subjectsError,
-    error: subjectsErrorData,
-    refetch: refetchSubjects,
-  } = useGetSubjectsQuery(debouncedSearch);
 
   // Batch filter states
   const [filterBatchQuery, setFilterBatchQuery] = useState("");
@@ -262,12 +254,10 @@ const StudentAnnouncement = () => {
   // API Queries - FIXED: Remove .data since backend returns data directly
   const { data: batchesData } = useGetBatchesQuery(search);
 
-  const allBatches = batchesData?.data || []; // This should now work with your backend structure
-
-  const handleSelect = (item) => {
-    setFilterBatch(item?.title || "all");
-    setPage(1);
-  };
+  const allBatches = useMemo(
+    () => batchesData?.data || [],
+    [batchesData?.data],
+  );
 
   useEffect(() => {
     const fetchUpcomingDeletes = async () => {
@@ -539,7 +529,7 @@ const StudentAnnouncement = () => {
         await deleteStudentAnnouncement(id).unwrap();
         toast.success("Announcement deleted successfully");
         refetch();
-      } catch (error) {
+      } catch {
         toast.error("Failed to delete announcement");
       }
     }
@@ -1480,7 +1470,7 @@ const StudentAnnouncement = () => {
                         {filteredBatches.map((batch) => (
                           <li
                             key={batch._id}
-                            onClick={() => handleBatchSelect(batch.title)}
+                            onClick={() => handleBatchSelect(batch?.title)}
                             className={`px-3 py-2 cursor-pointer hover:bg-blue-50 transition-colors ${
                               formData.batch === batch.title
                                 ? "bg-blue-50 font-medium text-blue-700"

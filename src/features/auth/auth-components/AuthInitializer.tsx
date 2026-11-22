@@ -1,7 +1,6 @@
-// src/components/common/AuthInitializer.tsx
-
 import React, { useEffect, useRef } from "react";
 
+import { Spinner } from "@/components/ui/spinner";
 import { loadCurrentUser } from "@/features/auth/authThunk";
 import { useAppDispatch, useAppSelector } from "@/hooks/storeHooks";
 
@@ -36,11 +35,10 @@ export function AuthInitializer({ children }: AuthInitializerProps) {
   if (!authChecked) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
-
+        <div className="flex items-center gap-1.5">
+          <Spinner />
           <p className="text-sm font-medium text-muted-foreground">
-            Verifying session...
+            Verifying...
           </p>
         </div>
       </div>

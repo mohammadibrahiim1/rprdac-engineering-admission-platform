@@ -29,7 +29,7 @@ export const announcementApi = baseApi.injectEndpoints({
     }),
 
     getTeacherAnnouncements: builder.query({
-      query: ({ phone, ...params }) => ({
+      query: ({ ...params }) => ({
         url: `/announcements/all`,
         params,
       }),

@@ -13,7 +13,7 @@ const getDefaultExamValues = (): ExamFormValues => ({
   batchIds: [],
   date: new Date().toISOString().slice(0, 10),
   session: "",
-  status: "",
+  status: "draft",
   fullMarks: 100,
   examType: "written",
   mcqFullMarks: 0,

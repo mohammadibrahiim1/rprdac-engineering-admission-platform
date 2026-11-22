@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { toast } from "sonner";
@@ -27,22 +27,6 @@ import {
   Gift,
   Zap,
 } from "lucide-react";
-
-const SERVER =
-  (typeof import.meta !== "undefined" &&
-    import.meta.env?.VITE_SERVER_BASE_URL) ||
-  "";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
-
-const resolveUrl = (path) => {
-  if (!path) return null;
-  const clean = path.replace(/\\/g, "/");
-  if (clean.startsWith("http://") || clean.startsWith("https://")) return clean;
-  return `${SERVER}${clean.startsWith("/") ? clean : `/${clean}`}`;
-};
 
 const arr2csv = (arr) => (Array.isArray(arr) ? arr.join(", ") : arr || "");
 const csv2arr = (str) =>

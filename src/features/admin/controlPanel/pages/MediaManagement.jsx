@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from "react";
 import {
   ImagePlus,
   SlidersHorizontal,
   LayoutDashboard,
   ChevronRight,
   FolderKanban,
-  Sparkles,
-} from 'lucide-react';
-import { useGalleryManager } from '../hooks/useGalleryManager';
-import { useSliderManager } from '../hooks/useSliderManager';
-import GalleryManagement from '../components/GalleryManagement';
-import SliderManagement from '../components/SliderManagement';
-import SliderEditModal from '../components/SliderEditModal';
-import GalleryEditModal from '../components/GalleryEditModal';
+} from "lucide-react";
+import { useGalleryManager } from "../hooks/useGalleryManager";
+import { useSliderManager } from "../hooks/useSliderManager";
+import GalleryManagement from "../components/GalleryManagement";
+import SliderManagement from "../components/SliderManagement";
+import SliderEditModal from "../components/SliderEditModal";
+import GalleryEditModal from "../components/GalleryEditModal";
 
 const SliderAndGalleryManagement = ({ data, close }) => {
-  const [activeTab, setActiveTab] = useState('gallery');
+  const [activeTab, setActiveTab] = useState("gallery");
 
   const galleryManager = useGalleryManager();
   const sliderManager = useSliderManager({ data, close });
@@ -50,21 +49,21 @@ const SliderAndGalleryManagement = ({ data, close }) => {
             {/* Tab Controls */}
             <div className="flex p-1 bg-slate-100/80 border border-slate-200/60 rounded-md w-fit">
               <button
-                onClick={() => setActiveTab('gallery')}
+                onClick={() => setActiveTab("gallery")}
                 className={`flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
-                  activeTab === 'gallery'
-                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200/50'
-                    : 'text-slate-500 hover:text-slate-800'
+                  activeTab === "gallery"
+                    ? "bg-white text-slate-900 shadow-sm border border-slate-200/50"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
               >
                 <ImagePlus size={14} /> Gallery
               </button>
               <button
-                onClick={() => setActiveTab('slider')}
+                onClick={() => setActiveTab("slider")}
                 className={`flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
-                  activeTab === 'slider'
-                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200/50'
-                    : 'text-slate-500 hover:text-slate-800'
+                  activeTab === "slider"
+                    ? "bg-white text-slate-900 shadow-sm border border-slate-200/50"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
               >
                 <SlidersHorizontal size={14} /> Hero Sliders
@@ -76,7 +75,7 @@ const SliderAndGalleryManagement = ({ data, close }) => {
 
       {/* Main Workspace Body */}
       <main className="px-5 sm:px-5 lg:px-5 pt-8">
-        {activeTab === 'gallery' ? (
+        {activeTab === "gallery" ? (
           <GalleryManagement manager={galleryManager} />
         ) : (
           <SliderManagement manager={sliderManager} />

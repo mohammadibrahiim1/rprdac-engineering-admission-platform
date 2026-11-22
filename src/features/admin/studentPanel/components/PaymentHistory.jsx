@@ -1,28 +1,27 @@
-import { useState } from 'react';
-// import { useGetStudentsInvoicesQuery } from '../../../../../redux/features/admin/adminApi';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Printer, Receipt } from 'lucide-react';
-import { useGetStudentsInvoicesQuery } from '../services/api/studentInvoiceApi';
-import PrintPaymentHistory from './PrintPaymentHistory';
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, Printer, Receipt } from "lucide-react";
+import { useGetStudentsInvoicesQuery } from "../services/api/studentInvoiceApi";
+import PrintPaymentHistory from "./PrintPaymentHistory";
 
 // ─── 10. PAYMENT HISTORY ──────────────────────────────────────────────────────
 export default function PaymentHistory() {
   const [open, setOpen] = useState(true);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
-  const [search] = useState('');
-  const [paymentDate] = useState('');
+  const [search] = useState("");
+  const [paymentDate] = useState("");
   const [page] = useState(1);
   const [limit] = useState(10);
 
   const fmt = (n) =>
-    Number(n || 0).toLocaleString('en-US', {
-      currency: 'BDT',
-      style: 'currency',
+    Number(n || 0).toLocaleString("en-US", {
+      currency: "BDT",
+      style: "currency",
     });
   const fmtBDT = (n) => `${fmt(n)}`;
 
-  const { data, isLoading, error, refetch } = useGetStudentsInvoicesQuery({
+  const { data } = useGetStudentsInvoicesQuery({
     search,
     paymentDate,
     page,
@@ -38,15 +37,15 @@ export default function PaymentHistory() {
   if (!history.length) return null;
 
   const cols = [
-    'Invoice',
-    'Due Before',
-    'Paid',
-    'Due After',
-    'Payment Method',
-    'Tnx ID',
-    'Payment Date',
-    'Received By',
-    'Print',
+    "Invoice",
+    "Due Before",
+    "Paid",
+    "Due After",
+    "Payment Method",
+    "Tnx ID",
+    "Payment Date",
+    "Received By",
+    "Print",
   ];
 
   return (
@@ -75,7 +74,7 @@ export default function PaymentHistory() {
           {open && (
             <motion.div
               initial={{ height: 0 }}
-              animate={{ height: 'auto' }}
+              animate={{ height: "auto" }}
               exit={{ height: 0 }}
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
@@ -101,7 +100,7 @@ export default function PaymentHistory() {
                         className="transition-colors border-b border-slate-50 last:border-0 hover:bg-emerald-50/20"
                       >
                         <td className="px-4 py-3 text-slate-400 font-sans text-[11px]">
-                          {inv.invoiceNumber || '—'}
+                          {inv.invoiceNumber || "—"}
                         </td>
                         <td className="px-4 py-3 font-bold font-sans text-emerald-600">
                           {fmtBDT(inv.previousDue || 0)}
@@ -113,23 +112,23 @@ export default function PaymentHistory() {
                           {fmtBDT(inv.finalDue || 0)}
                         </td>
                         <td className="px-4 py-3 uppercase text-slate-600 text-xs">
-                          {inv.paymentMethod || '—'}
+                          {inv.paymentMethod || "—"}
                         </td>
                         <td className="px-4 py-3 text-slate-500 font-sans text-[11px]">
-                          {inv.transactionId !== 'n/a'
+                          {inv.transactionId !== "n/a"
                             ? inv.transactionId
-                            : '—'}
+                            : "—"}
                         </td>
                         <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
                           {inv.paymentDate || inv.createdAt
                             ? new Date(
                                 inv.paymentDate || inv.createdAt,
-                              ).toLocaleString('en-BD')
-                            : '—'}
+                              ).toLocaleString("en-BD")
+                            : "—"}
                         </td>
 
                         <td className="px-4 py-3 text-slate-500">
-                          {inv.createdBy?.name || '—'}
+                          {inv.createdBy?.name || "—"}
                         </td>
                         <td className="px-4 py-3">
                           <button

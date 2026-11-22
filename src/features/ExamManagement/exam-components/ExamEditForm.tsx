@@ -37,15 +37,9 @@ type ExamEditFormProps = {
   exam: ExamRecord;
   batches: ExamBatch[];
   onCancel: () => void;
-  onPatch: (id: string, patch: Record<string, any>) => ExamRecord | null;
 };
 
-export function ExamEditForm({
-  exam,
-  batches,
-  onCancel,
-  onPatch,
-}: ExamEditFormProps) {
+export function ExamEditForm({ exam, batches, onCancel }: ExamEditFormProps) {
   const [examBatchSearch, setExamBatchSearch] = useState("");
   const [savedLabels, setSavedLabels] = useState<string[] | null>(null);
   const isBatchLoading = false;
@@ -127,10 +121,10 @@ export function ExamEditForm({
   }
 
   function handleExamTypeChange(
-    value: string,
+    value: string | null,
     onChange: (next: ExamFormValues["examType"]) => void,
   ) {
-    if (!isExamType(value)) return;
+    if (!value || !isExamType(value)) return;
     onChange(value);
     redistribute(getValues("fullMarks"), value);
   }
@@ -178,7 +172,6 @@ export function ExamEditForm({
     const examId = (exam as any).id || (exam as any)._id;
 
     try {
-      // প্রথমে API কল করুন এবং .unwrap() দিয়ে রেসপন্স বা এরর ধরুন
       await updateExam({ id: examId, patch }).unwrap();
 
       const labels = Object.keys(patch).map(labelFor);

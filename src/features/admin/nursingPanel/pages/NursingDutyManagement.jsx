@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from "react";
 import {
   Search,
   Loader2,
@@ -8,18 +8,18 @@ import {
   Phone,
   CheckCircle,
   Trash2,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   useReactTable,
   getCoreRowModel,
   flexRender,
-} from '@tanstack/react-table';
+} from "@tanstack/react-table";
 import {
   useDeleteNursingDutyMutation,
   useGetNursingAllDutiesQuery,
   useUpdateNursingDutyMutation,
-} from '../../../../../redux/features/Nursing/NursingApi';
-import { formatTimeAMPM } from '../../../../../constants/timeFormat';
+} from "../../../../../redux/features/Nursing/NursingApi";
+import { formatTimeAMPM } from "../../../../../constants/timeFormat";
 
 // ----------------------------------------------------------------------
 // States Components (Loading & Empty)
@@ -54,13 +54,13 @@ const NursingDutyManagement = () => {
   const [filters, setFilters] = useState({
     page: 1,
     limit: 5, // Default Match your backend API format
-    search: '',
-    status: 'pending',
-    paymentStatus: '',
-    startDate: '',
-    endDate: '',
-    month: '',
-    year: '',
+    search: "",
+    status: "pending",
+    paymentStatus: "",
+    startDate: "",
+    endDate: "",
+    month: "",
+    year: "",
   });
 
   // Tanstack Table States
@@ -106,11 +106,11 @@ const NursingDutyManagement = () => {
   const handleApprove = useCallback(
     async (id) => {
       try {
-        await updateNursingDuty({ id, status: 'approve' }).unwrap();
-        alert('Duty approved successfully.');
+        await updateNursingDuty({ id, status: "approve" }).unwrap();
+        alert("Duty approved successfully.");
         refetch();
       } catch (err) {
-        alert(err?.data?.message || 'Approval failed.');
+        alert(err?.data?.message || "Approval failed.");
       }
     },
     [refetch, updateNursingDuty],
@@ -118,13 +118,13 @@ const NursingDutyManagement = () => {
 
   const handleDeleteSingle = useCallback(
     async (id) => {
-      if (!window.confirm('Are you sure you want to delete this duty?')) return;
+      if (!window.confirm("Are you sure you want to delete this duty?")) return;
       try {
         await deleteNursingDuty([id]).unwrap();
-        alert('Deleted successfully.');
+        alert("Deleted successfully.");
         refetch();
       } catch (err) {
-        alert(err?.data?.message || 'Delete failed.');
+        alert(err?.data?.message || "Delete failed.");
       }
     },
     [deleteNursingDuty, refetch],
@@ -149,7 +149,7 @@ const NursingDutyManagement = () => {
       alert(`${selectedIds.length} duties deleted successfully.`);
       setRowSelection({});
     } catch (err) {
-      alert(err?.data?.message || 'Bulk delete failed.');
+      alert(err?.data?.message || "Bulk delete failed.");
     }
   };
 
@@ -157,7 +157,7 @@ const NursingDutyManagement = () => {
   const columns = useMemo(
     () => [
       {
-        id: 'select',
+        id: "select",
         header: ({ table }) => (
           <input
             type="checkbox"
@@ -178,9 +178,9 @@ const NursingDutyManagement = () => {
       },
       {
         accessorFn: (row) =>
-          row.employeeName || row.userName || 'Unknown Employee',
-        id: 'name',
-        header: 'Name',
+          row.employeeName || row.userName || "Unknown Employee",
+        id: "name",
+        header: "Name",
         cell: ({ getValue }) => (
           <span className="font-bold text-[#0F172A] text-sm capitalize">
             {getValue()}
@@ -188,63 +188,63 @@ const NursingDutyManagement = () => {
         ),
       },
       {
-        accessorKey: 'phone',
-        id: 'phone',
-        header: 'Phone',
+        accessorKey: "phone",
+        id: "phone",
+        header: "Phone",
         cell: ({ getValue }) => (
           <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
             <Phone size={13} className="text-gray-400" />
-            {getValue() || 'N/A'}
+            {getValue() || "N/A"}
           </div>
         ),
       },
       {
-        accessorKey: 'date',
-        id: 'date',
-        header: 'Date',
+        accessorKey: "date",
+        id: "date",
+        header: "Date",
         cell: ({ getValue }) => (
           <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
             <Calendar size={13} className="text-gray-400" />
-            {getValue() ? new Date(getValue()).toLocaleDateString() : 'N/A'}
+            {getValue() ? new Date(getValue()).toLocaleDateString() : "N/A"}
           </div>
         ),
       },
       {
-        accessorKey: 'messName',
-        id: 'messName',
-        header: 'Mess Name',
+        accessorKey: "messName",
+        id: "messName",
+        header: "Mess Name",
         cell: ({ getValue }) => (
           <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
-            {getValue() || 'N/A'}
+            {getValue() || "N/A"}
           </div>
         ),
       },
       {
-        accessorKey: 'dutyStartTime',
-        id: 'startTime',
-        header: 'Start Time',
+        accessorKey: "dutyStartTime",
+        id: "startTime",
+        header: "Start Time",
         cell: ({ getValue }) => (
           <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
             <Clock size={13} className="text-emerald-500" />
-            {formatTimeAMPM(getValue()) || 'N/A'}
+            {formatTimeAMPM(getValue()) || "N/A"}
           </div>
         ),
       },
       {
-        accessorKey: 'dutyEndTime',
-        id: 'endTime',
-        header: 'End Time',
+        accessorKey: "dutyEndTime",
+        id: "endTime",
+        header: "End Time",
         cell: ({ getValue }) => (
           <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
             <Clock size={13} className="text-rose-500" />
-            {formatTimeAMPM(getValue()) || 'N/A'}
+            {formatTimeAMPM(getValue()) || "N/A"}
           </div>
         ),
       },
       {
-        accessorKey: 'totalAmount',
-        id: 'totalAmount',
-        header: 'Total Amount',
+        accessorKey: "totalAmount",
+        id: "totalAmount",
+        header: "Total Amount",
         cell: ({ getValue }) => (
           <span className="font-bold text-[#0F172A] text-sm">
             ৳ {getValue() || 0}
@@ -252,34 +252,34 @@ const NursingDutyManagement = () => {
         ),
       },
       {
-        accessorKey: 'status',
-        id: 'status',
-        header: 'Status',
+        accessorKey: "status",
+        id: "status",
+        header: "Status",
         cell: ({ getValue }) => {
-          const status = (getValue() || 'active').toLowerCase();
-          let styles = 'bg-emerald-100 text-emerald-700';
-          if (status === 'review' || status === 'pending')
-            styles = 'bg-amber-100 text-amber-700';
-          if (status === 'approve' || status === 'approved')
-            styles = 'bg-blue-100 text-blue-700';
+          const status = (getValue() || "active").toLowerCase();
+          let styles = "bg-emerald-100 text-emerald-700";
+          if (status === "review" || status === "pending")
+            styles = "bg-amber-100 text-amber-700";
+          if (status === "approve" || status === "approved")
+            styles = "bg-blue-100 text-blue-700";
 
           return (
             <span
               className={`px-2.5 rounded text-[12px] font-bold uppercase ${styles}`}
             >
-              {status === 'approve' || status === 'approved'
-                ? 'approved'
+              {status === "approve" || status === "approved"
+                ? "approved"
                 : status}
             </span>
           );
         },
       },
       {
-        id: 'actions',
-        header: 'Actions',
+        id: "actions",
+        header: "Actions",
         cell: ({ row }) => {
-          const status = (row.original.status || '').toLowerCase();
-          const showApproveButton = status === 'pending' || status === 'review';
+          const status = (row.original.status || "").toLowerCase();
+          const showApproveButton = status === "pending" || status === "review";
           return (
             <div className="flex items-center gap-2">
               {showApproveButton && (
@@ -351,23 +351,23 @@ const NursingDutyManagement = () => {
 
           {/* Status Pill Headers */}
           <div className="flex items-center gap-1 bg-[#F1F5F9] p-1 rounded self-start md:self-auto">
-            {['All', 'pending', 'Review', 'approve'].map((tab) => (
+            {["All", "pending", "Review", "approve"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => {
                   setFilters((prev) => ({
                     ...prev,
-                    status: tab === 'All' ? '' : tab,
+                    status: tab === "All" ? "" : tab,
                     page: 1,
                   }));
                 }}
                 className={`px-4 py-1.5 text-xs font-bold rounded-md transition-all capitalize ${
-                  (tab === 'All' && !filters.status) || filters.status === tab
-                    ? 'bg-[#0052FF] text-white shadow-sm'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
+                  (tab === "All" && !filters.status) || filters.status === tab
+                    ? "bg-[#0052FF] text-white shadow-sm"
+                    : "text-[#64748B] hover:text-[#0F172A]"
                 }`}
               >
-                {tab === 'approve' ? 'Approved' : tab}
+                {tab === "approve" ? "Approved" : tab}
               </button>
             ))}
           </div>
@@ -378,15 +378,15 @@ const NursingDutyManagement = () => {
           <div className="flex flex-wrap items-center gap-1.5">
             {table
               ?.getAllLeafColumns()
-              ?.filter((col) => col.id !== 'select' && col.id !== 'actions')
+              ?.filter((col) => col.id !== "select" && col.id !== "actions")
               .map((column) => (
                 <button
                   key={column.id}
                   onClick={column.getToggleVisibilityHandler()}
                   className={`px-3 py-1.5 rounded border font-bold transition-all ${
                     column.getIsVisible()
-                      ? 'bg-[#EFF6FF] text-[#0052FF] border-[#BFDBFE]'
-                      : 'bg-gray-100 text-gray-400 border-gray-200 line-through'
+                      ? "bg-[#EFF6FF] text-[#0052FF] border-[#BFDBFE]"
+                      : "bg-gray-100 text-gray-400 border-gray-200 line-through"
                   }`}
                 >
                   {column.id.charAt(0).toUpperCase() + column.id.slice(1)}
@@ -449,7 +449,7 @@ const NursingDutyManagement = () => {
                   <tr
                     key={row.id}
                     className={`border-b border-[#EAECF0] transition-colors hover:bg-[#F8FAFC] ${
-                      row.getIsSelected() ? 'bg-[#F0F5FF]' : 'bg-white'
+                      row.getIsSelected() ? "bg-[#F0F5FF]" : "bg-white"
                     }`}
                   >
                     {row.getVisibleCells().map((cell) => (

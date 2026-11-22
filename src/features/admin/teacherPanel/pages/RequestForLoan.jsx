@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,14 +7,12 @@ import { toast } from "sonner";
 import {
   ArrowRight,
   Loader2,
-  Zap,
   ChevronLeft,
   ChevronRight,
   TrendingUp,
   X,
   Search,
   Calendar,
-  Trash2,
   CheckSquare,
   Square,
   Edit3,
@@ -66,7 +64,7 @@ const RequestForLoan = () => {
   const [resetKey, setResetKey] = useState(0);
 
   // Queries & Mutations
-  const { data, isLoading, isFetching, refetch } = useGetLoansQuery({
+  const { data, isFetching, refetch } = useGetLoansQuery({
     panelType,
     status,
     search,
@@ -101,7 +99,6 @@ const RequestForLoan = () => {
     register: registerUpdate,
     handleSubmit: handleUpdateSubmit,
     reset: resetUpdate,
-    formState: { errors: updateErrors },
   } = useForm({
     resolver: zodResolver(updateSchema),
   });
@@ -144,18 +141,7 @@ const RequestForLoan = () => {
       toast.success("Record Updated");
       refetch();
     } catch (err) {
-      toast.error("Update failed");
-    }
-  };
-
-  const handleSingleDelete = async (id) => {
-    if (!window.confirm("Delete this record?")) return;
-    try {
-      await deleteLoan(id).unwrap();
-      toast.success("Deleted");
-      setSelectedLoans((prev) => prev.filter((item) => item !== id));
-    } catch (err) {
-      toast.error("Error deleting");
+      toast.error(err?.data?.message);
     }
   };
 
