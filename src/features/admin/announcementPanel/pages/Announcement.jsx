@@ -43,7 +43,7 @@ import { useGetAnnouncementsQuery } from "@/redux/features/announcement/announce
 
 import { useGetOnlyTeachersQuery } from "../../userPanel/services/userApi";
 
-import { useGetBatchesQuery } from "@/redux/features/batch/batchApi";
+import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 
 import { useGetSubjectsQuery } from "@/redux/features/subject/subjectApi";
 
@@ -684,14 +684,14 @@ const Announcement = () => {
   }, [teacherSearchTerm, teachers]);
 
   const filteredBatches = useMemo(() => {
-    if (!batchSearchTerm.trim()) return batches;
+    if (!batchSearchTerm.trim()) return batchesData;
     const term = batchSearchTerm.toLowerCase();
-    return batches.filter(
+    return batchesData?.filter(
       (b) =>
         b?.title?.toLowerCase().includes(term) ||
         b?.code?.toLowerCase().includes(term),
     );
-  }, [batchSearchTerm, batches]);
+  }, [batchSearchTerm, batchesData]);
 
   const filteredDepts = useMemo(() => {
     if (!deptSearchTerm.trim()) return departments;

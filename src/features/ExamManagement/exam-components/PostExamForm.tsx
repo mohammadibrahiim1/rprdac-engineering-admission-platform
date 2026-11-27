@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import type { ExamBatch, ExamSubmitHandler } from "../types/Exam.types";
+import type { ExamBatch } from "../types/Exam.types";
 import { useExamForm } from "../hooks/useExamForm";
 
 // Shadcn UI Components

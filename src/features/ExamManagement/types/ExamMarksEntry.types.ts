@@ -18,6 +18,8 @@ export interface IStudent {
   _id: string;
   studentId: string;
   name: string;
+  guardianName?: string;
+  guardianPhone?: string;
   phone: string;
   batch: string;
   department: string;
@@ -41,6 +43,8 @@ export const studentMarkRowZodSchema = z.object({
   studentId: z.string().min(1, "Student ID is required"),
   name: z.string().min(1, "Name is required"),
   phone: z.string(),
+  guardianName: z.string().optional().default(""),
+  guardianPhone: z.string().optional().default(""),
   batch: z.string(),
   department: z.string(),
   source: z.enum(["internal", "external"]),
@@ -55,11 +59,8 @@ export const studentMarkRowZodSchema = z.object({
   writtenMarks: z.number().min(0, "Cannot be negative").default(0),
 });
 
-// পুরো ফর্মের (Bulk Submit) জন্য Zod Schema
 export const bulkExamMarksZodSchema = z.object({
-  batchId: z
-    .string({ message: "Please select a batch" })
-    .min(1, "Please select a batch"),
+  batchId: z.string().optional().default(""),
   examId: z
     .string({ message: "Please select an exam" })
     .min(1, "Please select an exam"),

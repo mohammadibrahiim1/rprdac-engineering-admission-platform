@@ -16,10 +16,10 @@ import {
 } from "lucide-react";
 
 import {
+  useGetBatchesQuery,
   useCreateBatchMutation,
   useDeleteBatchMutation,
-  useGetBatchesQuery,
-} from "../../../../redux/features/batch/batchApi";
+} from "@/features/control-panel/control-panel-services/batch/batchApi";
 
 import SubjectManagement from "../components/SubjectManagement";
 import InstituteManagement from "../components/InstituteManagement";
@@ -39,8 +39,16 @@ export default function AcademicManager() {
   }, [activeTab]);
 
   /* API Hooks */
-  const { data } = useGetBatchesQuery(search);
-  const allBatches = data?.data || [];
+  const {
+    data: allBatches = [],
+    isLoading,
+    isFetching,
+  } = useGetBatchesQuery(search);
+
+  console.count("AcademicManagement render");
+  console.log("all batches", allBatches);
+  console.log("isLoading:", isLoading);
+  console.log("isFetching:", isFetching);
 
   const [createBatch, createState] = useCreateBatchMutation();
   const [deleteBatch] = useDeleteBatchMutation();

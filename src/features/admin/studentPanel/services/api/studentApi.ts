@@ -40,9 +40,27 @@ const studentApi = baseApi.injectEndpoints({
     }),
 
     // ── Students List ───────────────────────────────
+    // ── Students List ───────────────────────────────
     getStudents: builder.query<StudentsListResponse, GetStudentsParams | void>({
       query: (params) => {
-        return { url: "students/all", params: params || {} };
+        if (!params) {
+          return { url: "students/all" };
+        }
+
+        const queryParams: Record<string, string | number> = {};
+        Object.entries(params).forEach(([key, value]) => {
+          if (value === undefined || value === null || value === "") return;
+
+          if (Array.isArray(value)) {
+            if (value.length > 0) {
+              queryParams[key] = value.join(",");
+            }
+          } else {
+            queryParams[key] = value;
+          }
+        });
+
+        return { url: "students/all", params: queryParams };
       },
     }),
 
@@ -302,6 +320,7 @@ export const {
   useGetAdmitCardsQuery,
   useDeleteBulkAdmitCardsByDateMutation,
   useGetStudentsActivityLogsQuery,
+  useLazyGetStudentsQuery,
 } = studentApi;
 
 export default studentApi;

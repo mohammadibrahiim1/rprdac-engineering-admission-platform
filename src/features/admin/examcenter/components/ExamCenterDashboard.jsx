@@ -291,7 +291,7 @@ const NavButton = ({ active, onClick, icon, label, colorClass }) => (
     )}
     <span className="relative z-10 flex items-center gap-2">
       {icon}
-      {label}
+      {label} 
     </span>
   </button>
 );

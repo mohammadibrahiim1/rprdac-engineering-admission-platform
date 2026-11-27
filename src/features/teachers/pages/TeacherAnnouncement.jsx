@@ -288,7 +288,7 @@ const TeacherAnnouncement = () => {
     [teachersData?.data],
   );
 
-  const allBatches = useMemo(() => batches?.data || [], [batches]);
+  const allBatches = useMemo(() => batches || [], [batches]);
 
   // Helper functions
   const getTimeAgo = (dateString) => {

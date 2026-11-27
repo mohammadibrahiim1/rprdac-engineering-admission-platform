@@ -9,6 +9,8 @@ import { ExamInsights, IdleEditor } from "../exam-components/ExamInsights";
 import { ExamEditForm } from "../exam-components/ExamEditForm";
 import type { ExamRecord, SidePanel } from "../types/Exam.types";
 import { useExamList } from "../hooks/useExamList";
+import { useDeleteExamsMutation } from "../services/examApi";
+const getExamId = (exam: ExamRecord) => exam._id || exam.id;
 
 export function ExamDesk() {
   const {
@@ -29,31 +31,71 @@ export function ExamDesk() {
   } = useExamList();
 
   const [panel, setPanel] = useState<SidePanel>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const [deleteExams, { isLoading: isDeleting }] = useDeleteExamsMutation();
 
   const activeExam = panel
-    ? filteredExams.find(
-        (exam) => exam.id === panel.id || exam._id === panel.id,
-      )
+    ? filteredExams.find((exam) => getExamId(exam) === panel.id)
     : undefined;
+
+  const handleToggleSelect = useCallback((id: string) => {
+    if (!id) return;
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }, []);
+
+  const handleToggleSelectAll = useCallback((idsOnPage: string[]) => {
+    setSelectedIds((prev) => {
+      const allSelected =
+        idsOnPage.length > 0 && idsOnPage.every((id) => prev.includes(id));
+      if (allSelected) {
+        return prev.filter((id) => !idsOnPage.includes(id));
+      }
+      return Array.from(new Set([...prev, ...idsOnPage]));
+    });
+  }, []);
+
+  const handleDeleteSelected = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+
+    try {
+      const res = await deleteExams(selectedIds).unwrap();
+      toast.success(
+        res?.message || `${selectedIds?.length} exam(s) deleted successfully.`,
+      );
+
+      if (panel && selectedIds.includes(panel.id)) {
+        setPanel(null);
+      }
+      setSelectedIds([]);
+    } catch (err: any) {
+      toast.error(
+        err?.data?.message ||
+          err?.message ||
+          "Failed to delete selected exams.",
+      );
+    }
+  }, [deleteExams, panel, selectedIds]);
 
   const openEdit = useCallback((exam: ExamRecord) => {
     if (exam.status === "published") {
       toast("Unpublish this exam before editing.");
       return;
     }
-    setPanel({ type: "edit", id: exam.id });
+    setPanel({ type: "edit", id: getExamId(exam) });
   }, []);
 
   const toggleStatus = useCallback(
     (exam: ExamRecord) => {
+      const examId = getExamId(exam);
       const next = exam.status === "published" ? "draft" : "published";
 
-      // TODO: call mutation here (e.g. updateExamStatus)
-      // For now just optimistic UI feedback
       if (
         next === "published" &&
         panel?.type === "edit" &&
-        panel.id === exam.id
+        panel.id === examId
       ) {
         setPanel(null);
       }
@@ -68,7 +110,7 @@ export function ExamDesk() {
   if (error) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-destructive">Failed to load exams.</p>
+        <p className="text-destructive">Failed to load data.</p>
       </div>
     );
   }
@@ -76,7 +118,7 @@ export function ExamDesk() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
-        <div className="mx-auto flex w-full flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full flex-col gap-6 px-4 py-5 sm:px-5">
           <div className="flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-md bg-primary font-display text-lg text-primary-foreground">
               E
@@ -153,15 +195,22 @@ export function ExamDesk() {
         </div>
       </header>
 
-      <main className="mx-auto grid w-full items-start gap-6 px-4 py-6 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(28rem,36rem)]">
+      <main className="mx-auto grid w-full items-start gap-6 px-4 py-6 sm:px-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(28rem,36rem)]">
         <section className={cn("min-w-0", panel && "order-2 xl:order-1")}>
           <ExamList
             exams={filteredExams}
             totalCount={allExamsCount}
             batches={batches}
             activeId={panel?.id}
+            selectedIds={selectedIds}
+            isDeleting={isDeleting}
+            onToggleSelect={handleToggleSelect}
+            onToggleSelectAll={handleToggleSelectAll}
+            onDeleteSelected={handleDeleteSelected}
             onEdit={openEdit}
-            onOpen={(mode, exam) => setPanel({ type: mode, id: exam.id })}
+            onOpen={(mode, exam) =>
+              setPanel({ type: mode, id: getExamId(exam) })
+            }
             onToggleStatus={toggleStatus}
             getBatchNames={getBatchNames}
           />
@@ -180,7 +229,7 @@ export function ExamDesk() {
         >
           {panel?.type === "edit" && activeExam && (
             <ExamEditForm
-              key={activeExam.id}
+              key={getExamId(activeExam)}
               exam={activeExam}
               batches={batches}
               onCancel={() => setPanel(null)}

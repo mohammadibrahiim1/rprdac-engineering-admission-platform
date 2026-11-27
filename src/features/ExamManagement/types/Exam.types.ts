@@ -104,6 +104,8 @@ export interface StudentMarkPayloadItem {
   studentId: string;
   name: string;
   phone: string;
+  guardianName?: string;
+  guardianPhone?: string;
   batch: string;
   department: string;
   source: "internal" | "external";
@@ -118,7 +120,7 @@ export interface StudentMarkPayloadItem {
 
 export interface CreateResultSheetRequest {
   batchId?: string;
-  batch: string;
+  batch?: string;
   examId: string;
   fullMarks: number;
   studentsMarks: StudentMarkPayloadItem[];

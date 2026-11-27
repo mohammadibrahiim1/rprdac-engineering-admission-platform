@@ -28,7 +28,7 @@ import {
   useGetRoutinesQuery,
   useUpdateRoutineMutation,
 } from "../../../../redux/features/routine/routineApi";
-import { useGetBatchesQuery } from "../../../../redux/features/batch/batchApi";
+import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 import { useGetSubjectsQuery } from "../../../../redux/features/subject/subjectApi";
 import { useGetOnlyTeachersQuery } from "../../../../redux/features/users/userApi";
 import routineImg from "../../../../assets/img/rpr_class_routine-removebg-preview.png";
@@ -157,7 +157,8 @@ const RoutineManager = () => {
     () => routinesResponse?.data || [],
     [routinesResponse],
   );
-  const batches = useMemo(() => batchesData?.data || [], [batchesData]);
+  const batches = useMemo(() => batchesData || [], [batchesData]);
+
   const teachers = useMemo(() => teachersData?.data || [], [teachersData]);
   const subjects = useMemo(() => {
     const data = subjectsData?.data || [];

@@ -254,10 +254,7 @@ const StudentAnnouncement = () => {
   // API Queries - FIXED: Remove .data since backend returns data directly
   const { data: batchesData } = useGetBatchesQuery(search);
 
-  const allBatches = useMemo(
-    () => batchesData?.data || [],
-    [batchesData?.data],
-  );
+  const allBatches = useMemo(() => batchesData || [], [batchesData]);
 
   useEffect(() => {
     const fetchUpcomingDeletes = async () => {

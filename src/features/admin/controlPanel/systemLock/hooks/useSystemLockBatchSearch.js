@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useGetBatchesQuery } from "../../../../../redux/features/batch/batchApi";
+import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 
 export const useSystemLockBatchSearch = () => {
   const [batchQuery, setBatchQuery] = useState("");
@@ -13,7 +13,7 @@ export const useSystemLockBatchSearch = () => {
   }, [batchQuery]);
 
   const { data: batchesData, isLoading } = useGetBatchesQuery(searchTerm);
-  const batches = batchesData?.data || [];
+  const batches = batchesData || [];
 
   return {
     batchQuery,

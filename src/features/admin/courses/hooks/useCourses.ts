@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
-import { useGetCoursesQuery } from '../services/courseApi';
-import type { ICourse, ITopic, CourseType } from '../types/course.types';
+import { useState, useEffect } from "react";
+import { useGetCoursesQuery } from "../services/courseApi";
+import type { ICourse, ITopic, CourseType } from "../types/course.types";
 
 export function useCourses() {
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [courseType, setCourseType] = useState<CourseType | ''>('');
-  const [searchTarget, setSearchTarget] = useState<'all' | 'course' | 'topic'>(
-    'all',
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [courseType, setCourseType] = useState<CourseType | "">("");
+  const [searchTarget, setSearchTarget] = useState<"all" | "course" | "topic">(
+    "all",
   );
 
   const [selectedCourse, setSelectedCourse] = useState<ICourse | null>(null);
@@ -44,8 +44,8 @@ export function useCourses() {
       t.title.toLowerCase().includes(query),
     );
 
-    if (searchTarget === 'course') return matchesCourse;
-    if (searchTarget === 'topic') return matchesTopic;
+    if (searchTarget === "course") return matchesCourse;
+    if (searchTarget === "topic") return matchesTopic;
     return matchesCourse || matchesTopic;
   });
 

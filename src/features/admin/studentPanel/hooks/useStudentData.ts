@@ -89,7 +89,7 @@ export const useStudentData = (
 
     // Data Arrays
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    allBatches: (batches as any)?.data || [],
+    allBatches: (batches as any) || [],
     sscInformation: academicData?.sscInformation || [],
     diplomaInformation: academicData?.diplomaInformation || [],
     institutes: institutesData?.data || [],

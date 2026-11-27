@@ -26,7 +26,7 @@ const batchApi = baseApi.injectEndpoints({
       transformResponse: (response: {
         success: boolean;
         data: BatchRecord[];
-      }) => response.data,
+      }) => response?.data,
       providesTags: ["Batch"],
     }),
 
