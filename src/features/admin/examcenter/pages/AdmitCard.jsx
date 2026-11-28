@@ -12,9 +12,9 @@ import { useGetAdmitCardsQuery } from "../../studentPanel/services/api/studentAp
 import { useAdmitCardFilters } from "../hooks/admitcard/useAdmitCardFilters";
 import AdmitCardFormDashboard from "../components/AdmitCard/AdmitCardFormDashboard";
 import AdmitCardFilters from "../components/AdmitCard/AdmitCardFilters";
+import AdmitCardPagination from "../components/AdmitCard/AdmitCardPagination";
 import AdmitCardPrintContainer from "../components/AdmitCard/AdmitCardPrintContainer";
 import SingleAdmitCard from "../components/AdmitCard/SingleAdmitCard";
-import AdmitCardPagination from "../components/AdmitCard/AdmitCardPagination";
 
 const AdmitCard = () => {
   const [activeTab, setActiveTab] = useState("form");
@@ -154,7 +154,7 @@ const AdmitCard = () => {
                     )}
 
                     {/* Grid Core Render Lifecycle Handler switcher */}
-                    <div className="min-h-[400px]">
+                    <div className="min-h-100">
                       {isError ? (
                         <div className="flex flex-col items-center justify-center p-12 border border-red-100 bg-red-50/40 rounded-2xl">
                           <AlertCircle className="w-10 h-10 mb-3 text-red-500" />

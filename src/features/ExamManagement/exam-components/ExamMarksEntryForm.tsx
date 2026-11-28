@@ -172,7 +172,7 @@ export function ExamMarksEntryForm() {
       className="p-4 md:p-6 space-y-6"
     >
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-gradient-to-r from-primary/10 via-indigo-500/5 to-transparent p-5 rounded-xl border border-primary/15">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-linear-to-r from-primary/10 via-indigo-500/5 to-transparent p-5 rounded-xl border border-primary/15">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold tracking-wide uppercase mb-1.5">
             <BookOpen className="h-3 w-3" />

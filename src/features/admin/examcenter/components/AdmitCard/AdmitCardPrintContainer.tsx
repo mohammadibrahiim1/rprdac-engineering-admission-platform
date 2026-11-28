@@ -1,32 +1,51 @@
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
-import SingleAdmitCard from "./SingleAdmitCard";
+import { AdmitCardData } from "./SingleAdmitCard";
 import { AlertCircle, CheckCircle2, Loader2, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useDeleteBulkAdmitCardsByDateMutation } from "@/features/admin/studentPanel/services/api/studentApi";
+import SingleAdmitCard from "./SingleAdmitCard";
 
-// @ts-ignore
-const AdmitCardPrintContainer = ({ admitCardsData }) => {
-  const [message, setMessage] = useState({ type: "", text: "" });
-  const [selectedDate, setSelectedDate] = useState("");
-  const printRef = useRef();
-  const [loading, setLoading] = useState(false);
+interface AdmitCardPrintContainerProps {
+  admitCardsData?: AdmitCardData[];
+}
+
+interface StatusMessage {
+  type: "success" | "error" | "";
+  text: string;
+}
+
+const CARDS_PER_PAGE = 8;
+
+const AdmitCardPrintContainer: React.FC<AdmitCardPrintContainerProps> = ({
+  admitCardsData = [],
+}) => {
+  const [message, setMessage] = useState<StatusMessage>({ type: "", text: "" });
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+
+  // Typed ref for react-to-print v3+
+  const printRef = useRef<HTMLDivElement | null>(null);
 
   const handlePrintAdmitCard = useReactToPrint({
-    // @ts-ignore
-    content: () => printRef.current,
+    contentRef: printRef,
     documentTitle: "Admit_Cards_RPR",
+    onAfterPrint: () => {},
+    onPrintError: (_errorLocation, error) => {
+      toast.error("Print failed. Please try again.");
+      console.error("Print error:", error);
+    },
   });
 
   const [deleteBulkAdmitCardsByDate, { isLoading }] =
     useDeleteBulkAdmitCardsByDateMutation();
 
-  // @ts-ignore
-  const handleDelete = async (e) => {
+  const handleDelete = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     e.preventDefault();
-    if (loading) return;
-    if (!selectedDate) return;
+    if (loading || isLoading || !selectedDate) return;
 
     const confirmDelete = window.confirm(
       `Sorbonash! Apni ki nishchit? ${selectedDate} tarikh-er shob admit card permanently delete hoye jabe.`,
@@ -39,25 +58,36 @@ const AdmitCardPrintContainer = ({ admitCardsData }) => {
     try {
       setLoading(true);
       const response = await deleteBulkAdmitCardsByDate(selectedDate).unwrap();
-      toast.success(response.message);
+      const successMsg =
+        response?.message || "Admit cards deleted successfully.";
+      setMessage({ type: "success", text: successMsg });
+      toast.success(successMsg);
       setSelectedDate("");
-    } catch (error) {
-      // @ts-ignore
-      toast.error(error?.data?.message || "Something went wrong!");
+    } catch (error: unknown) {
+      const apiError = error as { data?: { message?: string } };
+      const errorMsg = apiError?.data?.message || "Something went wrong!";
+      setMessage({ type: "error", text: errorMsg });
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
   };
 
-  // ১টি লিগ্যাল পেজে পারফেক্টলি ৮টি কার্ড ফিক্সড
-  const CARDS_PER_PAGE = 8;
-
-  const chunkedCards = [];
-  if (admitCardsData && admitCardsData.length > 0) {
+  // Chunk admit cards into pages of 8 cards (Legal portrait 2x4 grid)
+  const chunkedCards: AdmitCardData[][] = [];
+  if (admitCardsData.length > 0) {
     for (let i = 0; i < admitCardsData.length; i += CARDS_PER_PAGE) {
       chunkedCards.push(admitCardsData.slice(i, i + CARDS_PER_PAGE));
     }
   }
+
+  const triggerPrint = (): void => {
+    if (!admitCardsData.length || !printRef.current) {
+      toast.error("There are no admit cards to print.");
+      return;
+    }
+    handlePrintAdmitCard();
+  };
 
   return (
     <div>
@@ -83,10 +113,10 @@ const AdmitCardPrintContainer = ({ admitCardsData }) => {
 
               <button
                 type="submit"
-                disabled={isLoading || !selectedDate}
+                disabled={isLoading || loading || !selectedDate}
                 className="h-10 px-4 text-[11px] font-bold tracking-widest uppercase transition-all bg-slate-900 text-white rounded hover:bg-red-600 disabled:opacity-20 flex items-center gap-2 shadow-sm active:scale-95"
               >
-                {isLoading ? (
+                {isLoading || loading ? (
                   <Loader2 className="animate-spin" size={14} />
                 ) : (
                   <>
@@ -120,34 +150,37 @@ const AdmitCardPrintContainer = ({ admitCardsData }) => {
             </AnimatePresence>
           </motion.div>
 
-          {/* Download Action Trigger */}
+          {/* Download / Print Action Trigger */}
           <button
-            onClick={handlePrintAdmitCard}
-            className="flex items-center justify-center gap-2 px-8 text-xs font-bold tracking-widest text-white uppercase transition-all bg-cyan-600 shadow-lg h-14 md:h-11 rounded hover:bg-cyan-700 shadow-indigo-100 active:scale-95"
+            type="button"
+            onClick={triggerPrint}
+            disabled={!admitCardsData.length}
+            className="flex items-center justify-center gap-2 px-8 text-xs font-bold tracking-widest text-white uppercase transition-all bg-cyan-600 shadow-lg h-14 md:h-11 rounded hover:bg-cyan-700 disabled:opacity-40 shadow-indigo-100 active:scale-95"
           >
             Download Cards
           </button>
         </div>
       </div>
 
-      {/* Printable Area */}
-      <div className="hidden">
-        <div
-          // @ts-ignore
-          ref={printRef}
-          id="print-area"
-        >
+      {/* Off-screen Printable Area (Avoid display: none so layout stays measured during print) */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-[-9999px] pointer-events-none"
+      >
+        <div ref={printRef} id="print-area">
           <style>
             {`
               @media print {
-                body * { visibility: hidden; }
-                #print-area, #print-area * { visibility: visible; }
-                
+                body {
+                  margin: 0 !important;
+                  padding: 0 !important;
+                }
+
                 #print-area {
-                  position: absolute !important;
-                  left: 0;
-                  top: 0;
-                  width: 100%;
+                  position: static !important;
+                  left: auto !important;
+                  top: auto !important;
+                  width: 100% !important;
                   display: block !important;
                 }
 
@@ -155,15 +188,10 @@ const AdmitCardPrintContainer = ({ admitCardsData }) => {
                   display: grid !important;
                   grid-template-columns: repeat(2, 1fr) !important;
                   grid-template-rows: repeat(4, 1fr) !important;
-                  
-                  /* কলাম ও রো এর মাঝের গ্যাপ পারফেক্টলি অ্যালাইনড */
-                  gap: 12px !important; 
-                  
-                  /* ওপর-নিচের এক্সট্রা মার্জিন ও বর্ডার কাটাকাটি রোধ করতে ক্যালকুলেটেড হাইট */
-                  height: calc(355.6mm - 16mm) !important; 
+                  gap: 12px !important;
+                  height: calc(355.6mm - 16mm) !important;
                   width: 100% !important;
                   box-sizing: border-box !important;
-                  
                   page-break-after: always !important;
                   break-after: page !important;
                 }
@@ -179,25 +207,27 @@ const AdmitCardPrintContainer = ({ admitCardsData }) => {
                   page-break-inside: avoid !important;
                   break-inside: avoid !important;
                   overflow: hidden !important;
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
+                  display: flex !important;
+                  justify-content: center !important;
+                  align-items: center !important;
                   box-sizing: border-box !important;
                 }
 
                 @page {
                   size: legal portrait;
-                  /* প্রিন্টারের নিজের সেফ মার্জিন এখানে পুশ করা হয়েছে যাতে বর্ডার না কাটে */
-                  margin: 8mm 6mm !important; 
+                  margin: 8mm 6mm !important;
                 }
               }
             `}
           </style>
 
-          {chunkedCards?.map((pageCards, pageIndex) => (
+          {chunkedCards.map((pageCards, pageIndex) => (
             <div key={pageIndex} className="print-page">
-              {pageCards?.map((card) => (
-                <div key={card?._id} className="admit-card-wrapper">
+              {pageCards.map((card, cardIndex) => (
+                <div
+                  key={card._id ?? `page-${pageIndex}-card-${cardIndex}`}
+                  className="admit-card-wrapper"
+                >
                   <SingleAdmitCard data={card} />
                 </div>
               ))}

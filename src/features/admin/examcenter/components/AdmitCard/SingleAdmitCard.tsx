@@ -1,11 +1,33 @@
+import React from "react";
 import logo from "../../../../../assets/img/log-rpr.png";
 import signature from "../../../../../assets/img/rpr-director-sign.png";
 
-const formatDate = (dateString) => {
+export interface PrizeItem {
+  id?: string | number;
+  prizeName: string;
+}
+
+export interface AdmitCardData {
+  _id?: string;
+  topics?: string;
+  examType?: string;
+  date?: string;
+  time?: string;
+  studentId?: string | number;
+  department?: string;
+  venue?: string;
+  prizes?: PrizeItem[];
+  totalPrizeWinners?: string | number;
+}
+
+interface SingleAdmitCardProps {
+  data?: AdmitCardData;
+}
+
+const formatDate = (dateString?: string): string => {
   if (!dateString) return "09-11-2025";
   const date = new Date(dateString);
-  // @ts-ignore
-  if (isNaN(date)) return "09-11-2025";
+  if (Number.isNaN(date.getTime())) return "09-11-2025";
 
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -14,10 +36,8 @@ const formatDate = (dateString) => {
   return `${day}-${month}-${year}`;
 };
 
-// @ts-ignore
-const SingleAdmitCard = ({ data }) => {
-  // ১০টি পুরস্কার ২ কলামে ডিস্ট্রিবিউশন লজিক
-  const defaultPrizes = [
+const SingleAdmitCard: React.FC<SingleAdmitCardProps> = ({ data }) => {
+  const defaultPrizes: { id: string | number; name: string }[] = [
     { id: 1, name: "১ম পুরস্কার-মোবাইল ফোন।" },
     { id: 2, name: "২য় পুরস্কার-টেবিল ঘড়ি।" },
     { id: 3, name: "৩য় পুরস্কার-১/২ রিম খাতা।" },
@@ -31,23 +51,26 @@ const SingleAdmitCard = ({ data }) => {
   ];
 
   const prizesList =
-    data?.prizes && data?.prizes?.length > 0
-      ? data.prizes.map((p, i) => ({ id: p.id || i, name: `${p.prizeName}।` }))
+    data?.prizes && data.prizes.length > 0
+      ? data.prizes.map((p, i) => ({
+          id: p.id ?? i,
+          name: `${p.prizeName}।`,
+        }))
       : defaultPrizes;
 
-  const leftColumnPrizes = prizesList?.slice(0, 5);
-  const rightColumnPrizes = prizesList?.slice(5, 10);
+  const leftColumnPrizes = prizesList.slice(0, 5);
+  const rightColumnPrizes = prizesList.slice(5, 10);
 
   return (
     <div className="w-full h-full flex items-center justify-center font-serif text-black box-border">
-      <div className="w-full max-w-[390px] mx-auto h-[310px] border-2 border-black bg-white p-2 flex flex-col overflow-hidden leading-tight box-border font-serif select-none shadow-none">
+      <div className="w-full max-w-97.5 mx-auto h-77.5 border-2 border-black bg-white p-2 flex flex-col overflow-hidden leading-tight box-border font-serif select-none shadow-none">
         {/* Header Section */}
         <div className="flex justify-center mb-1 border border-black">
           <div className="flex items-center justify-center flex-1 gap-2 py-1">
             <img
               src={logo}
               alt="rpr_logo"
-              className="object-contain h-[46px] relative right-2"
+              className="object-contain h-11.5 relative right-2"
             />
             <div className="relative right-4">
               <p className="text-[10.5px] leading-none uppercase tracking-tight font-medium">
@@ -88,7 +111,7 @@ const SingleAdmitCard = ({ data }) => {
           </p>
         </div>
 
-        {/* Info Section*/}
+        {/* Info Section */}
         <div className="pt-1.5 space-y-1.5 text-[13px]">
           <div className="flex justify-between items-center border-b border-dotted border-black pb-1">
             <div>
@@ -123,21 +146,21 @@ const SingleAdmitCard = ({ data }) => {
           <div className="text-[11.5px] leading-tight font-sans text-black space-y-0.5 font-medium">
             <p>* এডমিটে উল্লেখিত সময় এবং স্থানে পরীক্ষা দিতে আসতে হবে।</p>
             <p className="text-red-600 font-bold">
-              * সময় পরিবর্তন হলে এসএমএস এর মাধ্যমে জানানো হবে।
+              - সময় পরিবর্তন হলে এসএমএস এর মাধ্যমে জানানো হবে।
             </p>
           </div>
 
           <div className="flex justify-between items-start mt-1 gap-2 relative h-full">
             <div className="w-[72%] font-sans text-[11px] leading-tight grid grid-cols-2 gap-x-2 pt-0.5 font-normal">
               <div className="space-y-0.5">
-                {leftColumnPrizes?.map((p, i) => (
+                {leftColumnPrizes.map((p, i) => (
                   <p key={p.id} className="whitespace-nowrap">
                     ({String.fromCharCode(2453 + i)}) {p.name}
                   </p>
                 ))}
               </div>
               <div className="space-y-0.5">
-                {rightColumnPrizes?.map((p, i) => (
+                {rightColumnPrizes.map((p, i) => (
                   <p key={p.id} className="whitespace-nowrap">
                     ({String.fromCharCode(2458 + i)}) {p.name}
                   </p>
@@ -145,13 +168,13 @@ const SingleAdmitCard = ({ data }) => {
               </div>
             </div>
 
-            <div className="absolute right-0 bottom-[-1px] flex flex-col items-center w-[25%]">
+            <div className="absolute right-0 -bottom-px flex flex-col items-center w-[25%]">
               <img
                 src={signature}
                 alt="Sign"
                 className="object-contain relative top-1.5"
               />
-              <div className="w-full border-t border-black"></div>
+              <div className="w-full border-t border-black" />
               <p className="text-[9.5px] font-bold uppercase tracking-tight mt-0.5 text-center whitespace-nowrap">
                 Director Sign
               </p>
