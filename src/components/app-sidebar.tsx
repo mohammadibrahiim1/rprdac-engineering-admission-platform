@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, ChevronDown, Command, LifeBuoy } from "lucide-react";
+import { ChevronRight, X, Menu, Home } from "lucide-react";
 import { sidebarData } from "@/config/navigationConfig";
 import { useAppSelector } from "@/hooks/storeHooks";
 import {
@@ -13,38 +13,46 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { NavUser } from "@/components/nav-user";
 import { cn } from "@/lib/utils";
-
-const MotionDropdownTrigger = motion.create(DropdownMenuTrigger);
+import logo from "../../src/assets/img/log-rpr.png";
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   badgeCounts?: Record<string, string | number>;
-  onHelpClick?: () => void;
+}
+
+function useIsPhoneScreen() {
+  const [isPhone, setIsPhone] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(max-width: 767px)").matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e: MediaQueryListEvent) => setIsPhone(e.matches);
+    setIsPhone(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return isPhone;
 }
 
 export function AppSidebar({
   badgeCounts,
-  onHelpClick,
   className,
   ...props
 }: AppSidebarProps) {
   const { user: authUser } = useAppSelector((state) => state?.auth);
   const location = useLocation();
-  const { state, isMobile, setOpenMobile } = useSidebar();
-  const isExpanded = isMobile || state === "expanded";
+  const { state, isMobile, openMobile, setOpenMobile } = useSidebar();
+  const isPhoneScreen = useIsPhoneScreen();
+  const isPhoneView = isPhoneScreen || isMobile;
+  const isExpanded = isPhoneView || state === "expanded";
 
   const [expandedPanels, setExpandedPanels] = useState<Record<string, boolean>>(
     {},
-  );
-  const [selectedWorkspace, setSelectedWorkspace] = useState<string>(
-    authUser?.workspaceName || "RPRDAC Academy",
   );
 
   const userType = authUser?.userType?.toLowerCase() || "";
@@ -64,33 +72,37 @@ export function AppSidebar({
     role: authUser?.role || "School administrator",
   };
 
-  const workspaceList: string[] =
-    Array.isArray(sidebarData?.workspaces) && sidebarData.workspaces.length > 0
-      ? sidebarData.workspaces
-          .map((w: any) => w.title || w.name)
-          .filter(Boolean)
-      : [selectedWorkspace];
-
   useEffect(() => {
-    if (authUser?.workspaceName) {
-      setSelectedWorkspace(authUser.workspaceName);
-    }
-  }, [authUser?.workspaceName]);
+    if (!isPhoneView || !openMobile) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMobile(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isPhoneView, openMobile, setOpenMobile]);
 
   const handleNavClick = () => {
-    if (isMobile) {
+    if (isPhoneView) {
       setOpenMobile(false);
     }
   };
 
   const renderIcon = (
     IconComponent?: React.ElementType | React.ReactNode,
-    className = "h-[18px] w-[18px]",
+    iconClass = "h-[18px] w-[18px]",
   ) => {
     if (!IconComponent) return null;
     if (React.isValidElement(IconComponent)) return IconComponent;
     const Icon = IconComponent as React.ElementType;
-    return <Icon className={className} strokeWidth={1.85} />;
+    return <Icon className={iconClass} strokeWidth={1.85} />;
   };
 
   const isRouteActive = (path?: string) => {
@@ -107,7 +119,6 @@ export function AppSidebar({
     setExpandedPanels((prev) => ({ ...prev, [panelName]: !prev[panelName] }));
   };
 
-  // Direct Panel Access Verification
   const hasPanelAccess = (item: any) => {
     if (isAdmin) return true;
     const itemTitle = (item.title || item.name || "").toLowerCase().trim();
@@ -119,7 +130,6 @@ export function AppSidebar({
     );
   };
 
-  // Direct Route/Sub-item Access Verification
   const hasRouteAccess = (sub: any) => {
     if (isAdmin) return true;
     const subKey = (sub.routeKey || sub.key || "").toLowerCase().trim();
@@ -154,16 +164,16 @@ export function AppSidebar({
         to={sub.url || sub.path || "#"}
         onClick={handleNavClick}
         className={cn(
-          "relative flex items-center gap-2.5 rounded-xl py-2 pl-9 pr-3 text-[13px] transition-all duration-150",
+          "relative flex items-center gap-2.5 rounded-xl py-2.5 pl-9 pr-3 text-[13px] transition-all duration-150",
           active
-            ? "bg-white font-semibold text-[#2B82C9] shadow-[0_4px_12px_rgba(15,65,110,0.12)]"
-            : "font-medium text-white/90 hover:bg-white/12 hover:text-white",
+            ? "bg-gradient-to-r from-[#1E3A5F] to-[#162C49] font-semibold text-[#38BDF8] shadow-[0_4px_14px_rgba(2,8,23,0.35)] ring-1 ring-[#38BDF8]/30"
+            : "font-medium text-slate-300/85 hover:bg-white/[0.06] hover:text-white",
         )}
       >
         <span
           className={cn(
-            "h-1.5 w-1.5 shrink-0 rounded-full",
-            active ? "bg-[#2B82C9]" : "bg-white/50",
+            "h-1.5 w-1.5 shrink-0 rounded-full transition-colors",
+            active ? "bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" : "bg-slate-500",
           )}
         />
         {sub.icon && (
@@ -192,10 +202,8 @@ export function AppSidebar({
     const panelKey = item.title || item.name;
     const badge = getBadgeValue(item);
 
-    // Leaf item (no children)
     if (!hasSubItems || filteredSubItems.length === 0) {
       if (!itemHasPanelAccess && !hasRouteAccess(item)) return null;
-
       const active = isRouteActive(item.url || item.path);
 
       return (
@@ -215,8 +223,8 @@ export function AppSidebar({
                 ? "justify-between px-3.5 py-2.5"
                 : "justify-center p-2.5",
               active
-                ? "bg-white text-[#2B82C9] shadow-[0_6px_16px_rgba(15,65,110,0.14)]"
-                : "text-white hover:bg-white/12",
+                ? "bg-gradient-to-r from-[#1E3A5F] to-[#152A47] text-white shadow-[0_6px_18px_rgba(2,8,23,0.4)] ring-1 ring-[#38BDF8]/35"
+                : "text-slate-300 hover:bg-white/[0.06] hover:text-white",
             )}
           >
             <div className="flex min-w-0 items-center gap-3.5">
@@ -224,8 +232,8 @@ export function AppSidebar({
                 className={cn(
                   "flex shrink-0 items-center justify-center transition-colors",
                   active
-                    ? "text-[#2B82C9]"
-                    : "text-white/95 group-hover:text-white",
+                    ? "text-[#38BDF8]"
+                    : "text-slate-400 group-hover:text-white",
                 )}
               >
                 {renderIcon(item.icon, "h-[18px] w-[18px]")}
@@ -234,10 +242,10 @@ export function AppSidebar({
               {isExpanded && (
                 <span
                   className={cn(
-                    "truncate text-[14px] leading-none tracking-[-0.01em]",
+                    "truncate text-[13.5px] leading-none tracking-[-0.01em]",
                     active
-                      ? "font-semibold text-[#2B82C9]"
-                      : "font-medium text-white",
+                      ? "font-semibold text-white"
+                      : "font-medium text-slate-200 group-hover:text-white",
                   )}
                 >
                   {panelKey}
@@ -248,8 +256,10 @@ export function AppSidebar({
             {isExpanded && badge !== null && badge !== undefined && (
               <span
                 className={cn(
-                  "ml-2 shrink-0 text-[12.5px] font-semibold tabular-nums",
-                  active ? "text-[#2B82C9]" : "text-white/90",
+                  "ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+                  active
+                    ? "bg-[#38BDF8]/20 text-[#38BDF8]"
+                    : "bg-white/10 text-slate-300",
                 )}
               >
                 {typeof badge === "number" ? badge.toLocaleString() : badge}
@@ -260,14 +270,13 @@ export function AppSidebar({
       );
     }
 
-    // Expandable panel
     const isChildActive = filteredSubItems.some((sr: any) =>
       isRouteActive(sr.url || sr.path),
     );
     const isCurrentExpanded = expandedPanels[panelKey] ?? isChildActive;
 
     return (
-      <div key={panelKey} className="space-y-0.5">
+      <div key={panelKey} className="space-y-1">
         <motion.button
           type="button"
           whileTap={{ scale: 0.99 }}
@@ -279,17 +288,24 @@ export function AppSidebar({
               ? "justify-between px-3.5 py-2.5"
               : "justify-center p-2.5",
             isChildActive
-              ? "bg-white/18 text-white"
-              : "text-white hover:bg-white/12",
+              ? "bg-white/[0.08] text-white ring-1 ring-white/10"
+              : "text-slate-300 hover:bg-white/[0.06] hover:text-white",
           )}
         >
           <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex shrink-0 items-center justify-center text-white/95 group-hover:text-white">
+            <span
+              className={cn(
+                "flex shrink-0 items-center justify-center transition-colors",
+                isChildActive
+                  ? "text-[#38BDF8]"
+                  : "text-slate-400 group-hover:text-white",
+              )}
+            >
               {renderIcon(item.icon, "h-[18px] w-[18px]")}
             </span>
 
             {isExpanded && (
-              <span className="truncate text-[14px] font-medium leading-none tracking-[-0.01em] text-white">
+              <span className="truncate text-[13.5px] font-medium leading-none tracking-[-0.01em] text-slate-200 group-hover:text-white">
                 {panelKey}
               </span>
             )}
@@ -298,14 +314,14 @@ export function AppSidebar({
           {isExpanded && (
             <div className="flex shrink-0 items-center gap-2">
               {badge !== null && badge !== undefined && (
-                <span className="text-[12.5px] font-semibold tabular-nums text-white/90">
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-300">
                   {typeof badge === "number" ? badge.toLocaleString() : badge}
                 </span>
               )}
               <ChevronRight
                 className={cn(
-                  "h-4 w-4 text-white/80 transition-transform duration-200 ease-out",
-                  isCurrentExpanded && "rotate-90 text-white",
+                  "h-4 w-4 text-slate-400 transition-transform duration-200 ease-out",
+                  isCurrentExpanded && "rotate-90 text-[#38BDF8]",
                 )}
               />
             </div>
@@ -346,7 +362,7 @@ export function AppSidebar({
     return (
       <div className="pt-4 first:pt-0">
         {isExpanded && sectionTitle && (
-          <p className="mb-2.5 px-3.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/75">
+          <p className="mb-2 px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400/80">
             {sectionTitle}
           </p>
         )}
@@ -355,102 +371,256 @@ export function AppSidebar({
     );
   };
 
-  const workspaceInitial = (selectedWorkspace || "R").charAt(0).toUpperCase();
+  const navigationSections = (
+    <div className="space-y-2 pb-3">
+      {renderNavSection(sidebarData?.navMain || [], "MAIN MENUS")}
+      {renderNavSection(sidebarData?.navSecondary || [], "SECONDARY MODULES")}
+      {isAdmin &&
+        Array.isArray(sidebarData?.projects) &&
+        sidebarData.projects.length > 0 &&
+        renderNavSection(sidebarData.projects, "CONTROL PANEL & ACCESS")}
+      {isAdmin &&
+        Array.isArray(sidebarData?.workspaces) &&
+        sidebarData.workspaces.length > 0 &&
+        renderNavSection(sidebarData.workspaces, "WORKSPACES & ACCESS")}
+    </div>
+  );
+
+  const quickNavItems = (sidebarData?.navMain || [])
+    .filter((item: any) => isAdmin || hasPanelAccess(item))
+    .slice(0, 3);
 
   return (
-    <Sidebar
-      collapsible="icon"
-      {...props}
-      className={cn(
-        "border-r border-[#4B9FE0]/60 bg-[#5EB1EE] text-white shadow-none [&_[data-slot=sidebar-container]]:bg-[#5EB1EE] [&_[data-slot=sidebar-inner]]:bg-[#5EB1EE]",
-        className,
-      )}
-    >
-      {/* ========== BRAND HEADER ========== */}
-      <SidebarHeader className="px-4 pt-5 pb-3 bg-[#5EB1EE]">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <Link
-              to="/"
-              onClick={handleNavClick}
+    <>
+      {/* ========== PHONE DEVICE: FIXED BOTTOM BAR + SLIDE-UP SHEET ========== */}
+      <div className="md:hidden">
+        {/* Fixed Bottom Navigation Dock (Always pinned at bottom of phone screen) */}
+        <nav
+          aria-label="Phone bottom navigation"
+          style={{
+            position: "fixed",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 50,
+          }}
+          className="flex w-full items-center justify-around border-t border-[#1E3A5F] bg-[#0B1528] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white shadow-[0_-8px_24px_rgba(2,8,23,0.45)]"
+        >
+          <Link
+            to="/"
+            onClick={() => setOpenMobile(false)}
+            className={cn(
+              "flex min-w-[60px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium transition-colors",
+              isRouteActive("/")
+                ? "text-[#38BDF8]"
+                : "text-slate-400 hover:text-white",
+            )}
+          >
+            <Home className="h-[19px] w-[19px]" strokeWidth={2} />
+            <span>Home</span>
+          </Link>
+
+          {quickNavItems.map((item: any) => {
+            const label = item.title || item.name;
+            const targetUrl =
+              item.url ||
+              item.path ||
+              item.items?.[0]?.url ||
+              item.items?.[0]?.path ||
+              "#";
+            const active =
+              isRouteActive(targetUrl) ||
+              (Array.isArray(item.items) &&
+                item.items.some((s: any) => isRouteActive(s.url || s.path)));
+
+            return (
+              <Link
+                key={label}
+                to={targetUrl}
+                onClick={() => setOpenMobile(false)}
+                className={cn(
+                  "flex min-w-[60px] max-w-[82px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium transition-colors",
+                  active ? "text-[#38BDF8]" : "text-slate-400 hover:text-white",
+                )}
+              >
+                {renderIcon(item.icon, "h-[19px] w-[19px]")}
+                <span className="w-full truncate text-center">{label}</span>
+              </Link>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setOpenMobile(!openMobile)}
+            aria-expanded={openMobile}
+            aria-label="Open menu drawer"
+            className={cn(
+              "flex min-w-[60px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-semibold transition-all active:scale-95",
+              openMobile
+                ? "text-[#38BDF8]"
+                : "text-slate-200 hover:text-[#38BDF8]",
+            )}
+          >
+            <span
               className={cn(
-                "flex items-center gap-3 rounded-xl transition-opacity hover:opacity-95",
-                !isExpanded && "justify-center",
+                "flex h-6 w-9 items-center justify-center rounded-full transition-colors",
+                openMobile
+                  ? "bg-[#38BDF8]/20 text-[#38BDF8]"
+                  : "bg-white/10 text-white",
               )}
             >
+              <Menu className="h-[17px] w-[17px]" strokeWidth={2.2} />
+            </span>
+            <span>Menu</span>
+          </button>
+        </nav>
+
+        {/* Bottom-to-Top Facebook-style Menu Sheet */}
+        <AnimatePresence>
+          {openMobile && (
+            <div
+              className="fixed inset-0 z-[60] flex flex-col justify-end"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation menu"
+            >
               <motion.div
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#3B93DC] shadow-[0_3px_10px_rgba(15,65,110,0.14)]"
-              >
-                <Command className="h-5 w-5" strokeWidth={2.2} />
-              </motion.div>
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setOpenMobile(false)}
+                className="fixed inset-0 bg-slate-950/70 backdrop-blur-[2px]"
+              />
 
-              {isExpanded && (
-                <div className="flex min-w-0 flex-col text-left">
-                  <span className="truncate text-[18px] font-bold leading-tight tracking-tight text-white">
-                    rprdac
-                  </span>
-                  <span className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.11em] text-white/80">
-                    EDUCATION PORTAL
-                  </span>
+              <motion.div
+                initial={{ y: "100%" }}
+                animate={{ y: 0 }}
+                exit={{ y: "100%" }}
+                transition={{
+                  type: "spring",
+                  damping: 32,
+                  stiffness: 340,
+                  mass: 0.85,
+                }}
+                drag="y"
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0, bottom: 0.45 }}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 90 || info.velocity.y > 450) {
+                    setOpenMobile(false);
+                  }
+                }}
+                className="relative z-10 flex max-h-[85dvh] w-full flex-col rounded-t-[26px] border-t border-[#1E3A5F] bg-[#0B1528] text-white shadow-[0_-12px_40px_rgba(2,6,23,0.65)]"
+              >
+                <div className="flex w-full shrink-0 cursor-grab justify-center pt-2.5 pb-1 active:cursor-grabbing">
+                  <span className="h-1.5 w-11 rounded-full bg-white/25" />
                 </div>
-              )}
-            </Link>
-          </SidebarMenuItem>
-        </SidebarMenu>
 
-        {/* ========== WORKSPACE SWITCHER CARD ========== */}
-        {isExpanded && (
-          <div className="mt-4">
-            <DropdownMenu>
-              <DropdownMenuContent
-                align="start"
-                className="w-56 rounded-xl border-slate-200/90 bg-white p-1 text-slate-800 shadow-lg"
-              >
-                {workspaceList.map((wsName: string) => (
-                  <DropdownMenuItem
-                    key={wsName}
-                    onClick={() => setSelectedWorkspace(wsName)}
-                    className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 focus:bg-slate-100"
+                <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 pt-1.5 pb-3.5">
+                  <Link
+                    to="/"
+                    onClick={handleNavClick}
+                    className="flex items-center gap-3"
                   >
-                    {wsName}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
-      </SidebarHeader>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
+                      <img
+                        src={logo}
+                        alt="rpr-logo"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <div className="flex flex-col text-left">
+                      <span className="text-[16px] font-bold leading-tight tracking-tight text-white">
+                        rprdac
+                      </span>
+                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#38BDF8]">
+                        EDUCATION PORTAL
+                      </span>
+                    </div>
+                  </Link>
 
-      {/* ========== NAVIGATION SECTIONS ========== */}
-      <SidebarContent className="bg-[#5EB1EE] px-3 py-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-track]:bg-transparent">
-        <div className="space-y-2 pb-3">
-          {renderNavSection(sidebarData?.navMain || [], "MAIN MENUS")}
-          {renderNavSection(
-            sidebarData?.navSecondary || [],
-            "SECONDARY MODULES",
+                  <button
+                    type="button"
+                    onClick={() => setOpenMobile(false)}
+                    aria-label="Close navigation menu"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-300 transition-colors hover:bg-white/20 hover:text-white active:scale-95"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15">
+                  {navigationSections}
+                </div>
+
+                <div className="shrink-0 border-t border-white/10 bg-[#08101F] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <NavUser user={user} />
+                </div>
+              </motion.div>
+            </div>
           )}
+        </AnimatePresence>
+      </div>
 
-          {isAdmin &&
-            Array.isArray(sidebarData?.projects) &&
-            sidebarData.projects.length > 0 &&
-            renderNavSection(sidebarData.projects, "CONTROL PANEL & ACCESS")}
+      {/* ========== TABLET & DESKTOP: DARK NAVY SIDEBAR ========== */}
+      <Sidebar
+        collapsible="icon"
+        {...props}
+        className={cn(
+          "hidden border-r border-[#172846] bg-[#0B1528] text-white shadow-none transition-colors duration-200 md:flex **:data-[slot=sidebar-container]:bg-[#0B1528] **:data-[slot=sidebar-inner]:bg-[#0B1528]",
+          className,
+        )}
+      >
+        <SidebarHeader className="bg-[#0B1528] px-4 pt-5 pb-3">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Link
+                to="/"
+                onClick={handleNavClick}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl transition-opacity hover:opacity-95",
+                  !isExpanded && "justify-center",
+                )}
+              >
+                <motion.div
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_4px_14px_rgba(2,8,23,0.4)]"
+                >
+                  <img
+                    src={logo}
+                    alt="rpr-logo"
+                    className="h-full w-full object-contain"
+                  />
+                </motion.div>
 
-          {isAdmin &&
-            Array.isArray(sidebarData?.workspaces) &&
-            sidebarData.workspaces.length > 0 &&
-            renderNavSection(sidebarData.workspaces, "WORKSPACES & ACCESS")}
-        </div>
-      </SidebarContent>
+                {isExpanded && (
+                  <div className="flex min-w-0 flex-col text-left">
+                    <span className="truncate text-[18px] font-bold leading-tight tracking-tight text-white">
+                      rprdac
+                    </span>
+                    <span className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[#38BDF8]">
+                      EDUCATION PORTAL
+                    </span>
+                  </div>
+                )}
+              </Link>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
 
-      {/* ========== HELP CARD + USER FOOTER ========== */}
-      <SidebarFooter className="gap-3 bg-[#5EB1EE] px-3 pt-2 pb-4">
-        <div className="border-t border-white/15 pt-3">
-          <NavUser user={user} />
-        </div>
-      </SidebarFooter>
-    </Sidebar>
+        <SidebarContent className="bg-[#0B1528] px-3 py-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+          {navigationSections}
+        </SidebarContent>
+
+        <SidebarFooter className="gap-3 bg-[#0B1528] px-3 pt-2 pb-4">
+          <div className="border-t border-white/10 pt-3">
+            <NavUser user={user} />
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+    </>
   );
 }
 

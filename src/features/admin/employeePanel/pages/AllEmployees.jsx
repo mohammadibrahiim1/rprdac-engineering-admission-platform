@@ -459,7 +459,7 @@ const AllEmployees = () => {
                         placeholder="Search employees..."
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-md w-[250px] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-md w-62.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                     </div>
                   </div>
@@ -515,13 +515,13 @@ const AllEmployees = () => {
                   </div>
 
                   {/* States Management */}
-                  <div className="min-h-[400px] flex flex-col">
+                  <div className="min-h-100 flex flex-col">
                     {/* Loading State */}
                     {isLoading && (
                       <div className="flex flex-col items-center justify-center flex-1 p-12">
                         <Loader2 className="w-10 h-10 mb-4 text-indigo-600 animate-spin" />
                         <p className="font-medium text-slate-500 animate-pulse">
-                          Loading employees...
+                          Please wait...
                         </p>
                       </div>
                     )}
@@ -584,7 +584,7 @@ const AllEmployees = () => {
                               {/* Employee Profile Header */}
                               <div className="flex flex-col justify-between gap-3 mb-8 lg:flex-row lg:items-center">
                                 <div className="flex items-start gap-4">
-                                  <div className="flex items-center justify-center flex-shrink-0 w-10 h-10 font-bold text-white uppercase rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700">
+                                  <div className="flex items-center justify-center shrink-0 w-10 h-10 font-bold text-white uppercase rounded-xl bg-linear-to-br from-blue-600 to-indigo-700">
                                     {employee?.userName?.charAt(0) || "N/A"}
                                   </div>
                                   <div>
@@ -821,7 +821,7 @@ const AllEmployees = () => {
                                 </div>
                                 <div className="w-full h-1.5 overflow-hidden rounded-full bg-slate-100">
                                   <div
-                                    className="h-full bg-gradient-to-r from-blue-500 to-indigo-600"
+                                    className="h-full bg-linear-to-r from-blue-500 to-indigo-600"
                                     style={{
                                       width: `${Math.min(
                                         (employee?.paidAmount /
@@ -1117,7 +1117,7 @@ const AllEmployees = () => {
                                 <button
                                   key={pageNum}
                                   onClick={() => handlePageChange(pageNum)}
-                                  className={`min-w-[28px] h-7 text-xs font-medium rounded-md transition-colors ${
+                                  className={`min-w-7 h-7 text-xs font-medium rounded-md transition-colors ${
                                     filters.page === pageNum
                                       ? "bg-gray-900 text-white"
                                       : "text-gray-600 hover:bg-gray-100"
@@ -1136,7 +1136,7 @@ const AllEmployees = () => {
                                     onClick={() =>
                                       handlePageChange(pagination.totalPages)
                                     }
-                                    className="min-w-[28px] h-7 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+                                    className="min-w-7 h-7 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
                                   >
                                     {pagination.totalPages}
                                   </button>
@@ -1145,7 +1145,7 @@ const AllEmployees = () => {
 
                             <button
                               onClick={() => handlePageChange(filters.page + 1)}
-                              disabled={filters.page === pagination.totalPages}
+                              disabled={filters?.page === pagination.totalPages}
                               className={`p-1.5 rounded-md transition-colors ${
                                 filters.page === pagination.totalPages
                                   ? "text-gray-300 cursor-not-allowed"

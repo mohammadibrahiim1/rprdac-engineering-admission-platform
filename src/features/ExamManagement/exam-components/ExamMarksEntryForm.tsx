@@ -550,35 +550,31 @@ export function ExamMarksEntryForm() {
                 <Table className="w-full text-left text-xs">
                   <TableHeader className="bg-slate-100/80 dark:bg-muted/70 uppercase text-[11px] font-semibold text-slate-600 dark:text-muted-foreground border-b">
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="w-[220px] py-3">
-                        Student Info
-                      </TableHead>
+                      <TableHead className="w-55 py-3">Student Info</TableHead>
 
-                      <TableHead className="w-[180px] py-3">
-                        Guardian Name
-                      </TableHead>
+                      <TableHead className="w-45 py-3">Guardian Name</TableHead>
 
-                      <TableHead className="w-[160px] py-3">
+                      <TableHead className="w-40 py-3">
                         Guardian Phone
                       </TableHead>
 
-                      <TableHead className="w-[150px] py-3">
+                      <TableHead className="w-37.5 py-3">
                         Dept / Source
                       </TableHead>
 
-                      <TableHead className="w-[95px] py-3 text-center">
+                      <TableHead className="w-23.75 py-3 text-center">
                         MCQ Ans
                       </TableHead>
 
-                      <TableHead className="w-[95px] py-3 text-center">
+                      <TableHead className="w-23.75 py-3 text-center">
                         MCQ Right
                       </TableHead>
 
-                      <TableHead className="w-[95px] py-3 text-center">
+                      <TableHead className="w-23.75 py-3 text-center">
                         MCQ Wrong
                       </TableHead>
 
-                      <TableHead className="w-[115px] py-3 text-center bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300">
+                      <TableHead className="w-28.75 py-3 text-center bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300">
                         MCQ Marks
                         {selectedExam && (
                           <span className="block text-[10px] font-normal normal-case opacity-80">
@@ -587,7 +583,7 @@ export function ExamMarksEntryForm() {
                         )}
                       </TableHead>
 
-                      <TableHead className="w-[115px] py-3 text-center bg-violet-50/50 dark:bg-violet-950/20 text-violet-700 dark:text-violet-300">
+                      <TableHead className="w-28.75 py-3 text-center bg-violet-50/50 dark:bg-violet-950/20 text-violet-700 dark:text-violet-300">
                         Written Marks
                         {selectedExam && (
                           <span className="block text-[10px] font-normal normal-case opacity-80">
@@ -606,7 +602,7 @@ export function ExamMarksEntryForm() {
                           <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                             <Loader2 className="h-6 w-6 animate-spin text-primary" />
                             <p className="text-xs font-medium">
-                              Loading students...
+                              Please wait...
                             </p>
                           </div>
                         </TableCell>
@@ -625,7 +621,7 @@ export function ExamMarksEntryForm() {
                           >
                             {/* Student Info */}
                             <TableCell className="p-2.5 align-middle">
-                              <div className="min-w-[160px] space-y-0.5">
+                              <div className="min-w-40 space-y-0.5">
                                 <p className="font-semibold text-foreground text-xs">
                                   {student.name || "N/A"}
                                 </p>
@@ -647,7 +643,7 @@ export function ExamMarksEntryForm() {
 
                             {/* Guardian Name */}
                             <TableCell className="p-2.5 align-middle">
-                              <div className="flex items-center gap-2 min-w-[140px]">
+                              <div className="flex items-center gap-2 min-w-35">
                                 <UserRound className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
 
                                 <span className="text-xs font-medium text-foreground">
@@ -658,12 +654,12 @@ export function ExamMarksEntryForm() {
 
                             {/* Guardian Phone */}
                             <TableCell className="p-2.5 align-middle">
-                              <div className="flex items-center gap-2 min-w-[130px]">
+                              <div className="flex items-center gap-2 min-w-32.5">
                                 <Phone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
 
-                                {studentInfo.guardianPhone?.trim() ? (
+                                {studentInfo?.guardianPhone?.trim() ? (
                                   <span className="text-xs font-mono text-foreground">
-                                    {studentInfo.guardianPhone}
+                                    {studentInfo?.guardianPhone}
                                   </span>
                                 ) : (
                                   <span className="text-xs text-muted-foreground">
@@ -675,7 +671,7 @@ export function ExamMarksEntryForm() {
 
                             {/* Dept / Batch / Source */}
                             <TableCell className="p-2.5 align-middle">
-                              <div className="min-w-[110px]">
+                              <div className="min-w-27.5">
                                 <p className="text-xs font-medium capitalize text-foreground/90">
                                   {student?.department || "N/A"}
 

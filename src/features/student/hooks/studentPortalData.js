@@ -1,14 +1,13 @@
-
-import { useSelector } from 'react-redux';
-import { useGetStudentExamResultQuery } from '../../meritlist/services/meritApi';
-import { useGetStudentInvoiceByIDQuery } from '../../admin/studentPanel/services/api/studentInvoiceApi';
+import { useSelector } from "react-redux";
+import { useGetStudentExamResultQuery } from "../../meritlist/services/meritApi";
+import { useGetStudentInvoiceByIDQuery } from "../../admin/studentPanel/services/api/studentInvoiceApi";
 
 export const useStudentPortalData = () => {
   const { student } = useSelector((state) => state?.studentAuth);
   const studentId = student?._id;
 
   const money = (amount) =>
-    `${Number(amount || 0).toLocaleString('en-US', { style: 'currency', currency: 'BDT' })}`;
+    `${Number(amount || 0).toLocaleString("en-US", { style: "currency", currency: "BDT" })}`;
 
   // ==========================================
   // 1. INVOICE QUERY & STATES
@@ -26,7 +25,7 @@ export const useStudentPortalData = () => {
   const studentInvoices = invoiceApiResponse?.data || [];
   const isInvoiceError = !!invoiceError;
   const invoiceErrorMessage =
-    invoiceError?.data?.message || 'Failed to load invoices.';
+    invoiceError?.data?.message || "Failed to load invoices.";
 
   // ==========================================
   // 2. EXAM RESULT QUERY & STATES
@@ -44,7 +43,7 @@ export const useStudentPortalData = () => {
   const examData = examApiResponse?.data || examApiResponse || [];
   const isExamError = !!examError;
   const examErrorMessage =
-    examError?.data?.message || 'Failed to load exam results.';
+    examError?.data?.message || "Failed to load exam results.";
 
   // ==========================================
   // 3. STUDENT INFO & LOGGING

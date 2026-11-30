@@ -6,6 +6,7 @@ import {
   IResultResponse,
 } from "../types/Exam.types";
 import { baseApi } from "@/api/baseApi";
+import { ResultSheetQueryArgs } from "../types/ResultSheet.types";
 
 export const examApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -69,34 +70,51 @@ export const examApi = baseApi.injectEndpoints({
 
     getResultSheets: builder.query<
       IResultResponse,
-      {
-        studentId?: string;
-        examId?: string;
-        batch?: string;
-        page?: number;
-        limit?: number | string;
-      }
+      ResultSheetQueryArgs | void
     >({
       query: (params) => {
         const queryParams = new URLSearchParams();
-        if (params.studentId) queryParams.append("studentId", params.studentId);
-        if (params.examId && params.examId !== "all") {
-          queryParams.append("examId", params.examId);
+
+        if (params) {
+          if (params.studentId?.trim()) {
+            queryParams.append("studentId", params.studentId.trim());
+          }
+          if (params.studentStartId?.trim()) {
+            queryParams.append("studentStartId", params.studentStartId.trim());
+          }
+          if (params.studentEndId?.trim()) {
+            queryParams.append("studentEndId", params.studentEndId.trim());
+          }
+          if (
+            params.session?.trim() &&
+            params.session.trim().toLowerCase() !== "all"
+          ) {
+            queryParams.append("session", params.session.trim());
+          }
+          if (params.examId?.trim() && params.examId.trim() !== "all") {
+            queryParams.append("examId", params.examId.trim());
+          }
+          if (params.batch?.trim() && params.batch.trim() !== "all") {
+            queryParams.append("batch", params.batch.trim());
+          }
+          if (params.page !== undefined) {
+            queryParams.append("page", String(params.page));
+          }
+          if (params.limit !== undefined) {
+            queryParams.append("limit", String(params.limit));
+          }
         }
-        if (params.batch && params.batch !== "all")
-          queryParams.append("batch", params.batch);
-        if (params.page) queryParams.append("page", String(params.page));
-        if (params.limit) queryParams.append("limit", String(params.limit));
+
+        const qs = queryParams.toString();
 
         return {
-          url: `result-sheets/all?${queryParams.toString()}`,
+          url: qs ? `result-sheets/all?${qs}` : "result-sheets/all",
           method: "GET",
         };
       },
       providesTags: ["ResultSheets"],
     }),
 
-    // ৫. সিঙ্গেল বা বাল্ক ডিলিটের জন্য (DELETE /api/exams/delete)
     deleteExams: builder.mutation<
       { success: boolean; message: string },
       string[]

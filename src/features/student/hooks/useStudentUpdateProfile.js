@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
-import { useGetAllSystemLocksQuery } from '../../admin/controlPanel/systemLock/api/systemLockApi';
-import { useGetAcademicInfosQuery } from '../../../../redux/features/academic/academicApi';
-import { useGetInstitutesQuery } from '../../../../redux/features/institute/instituteApi';
-import { useGetMessesQuery } from '../../../../redux/features/mess/messApi';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { useParams } from "react-router-dom";
+import { useGetAllSystemLocksQuery } from "../../admin/controlPanel/systemLock/api/systemLockApi";
+import { useGetAcademicInfosQuery } from "../../../../redux/features/academic/academicApi";
+import { useGetInstitutesQuery } from "../../../../redux/features/institute/instituteApi";
+import { useGetMessesQuery } from "../../../../redux/features/mess/messApi";
 import {
   useGetStudentByIdQuery,
   useUpdateStudentInfoByOwnMutation,
-} from '../../../../redux/features/student/studentApi';
-import { useAddressApi } from '../../../global-admission/hooks/useAddressApi';
+} from "../../../../redux/features/student/studentApi";
+import { useAddressApi } from "../../../global-admission/hooks/useAddressApi";
 
 const isLockActive = (lock) => {
   if (!lock?.isActive) return false;
@@ -26,48 +26,48 @@ const generateYears = () => {
 };
 
 const RELATION_OPTIONS = [
-  'Father',
-  'Mother',
-  'Brother',
-  'Sister',
-  'Uncle',
-  'Aunt',
-  'Grandfather',
-  'Grandmother',
-  'Guardian',
-  'Other',
+  "Father",
+  "Mother",
+  "Brother",
+  "Sister",
+  "Uncle",
+  "Aunt",
+  "Grandfather",
+  "Grandmother",
+  "Guardian",
+  "Other",
 ];
 
 const DEFAULT_VALUES = {
-  name: '',
-  nameInBangla: '',
-  phone: '',
-  studentWhatsAppNum: '',
-  bloodGroup: '',
-  session: '',
-  instituteName: '',
-  department: '',
-  sscGroup: '',
-  sscBoard: '',
-  sscYear: '',
-  sscGpa: '',
-  diplomaGroup: '',
-  diplomaBoard: '',
-  diplomaYear: '',
-  diplomaGpa: '',
-  guardianName: '',
-  guardianPhone: '',
-  guardianWhatsAppNum: '',
-  relationWithGuardian: '',
-  permanentZilla: '',
-  permanentUpozilla: '',
-  permanentVillage: '',
-  permanentPostcode: '',
-  presentZilla: '',
-  presentUpozilla: '',
-  presentVillage: '',
-  presentPostcode: '',
-  comment: '',
+  name: "",
+  nameInBangla: "",
+  phone: "",
+  studentWhatsAppNum: "",
+  bloodGroup: "",
+  session: "",
+  instituteName: "",
+  department: "",
+  sscGroup: "",
+  sscBoard: "",
+  sscYear: "",
+  sscGpa: "",
+  diplomaGroup: "",
+  diplomaBoard: "",
+  diplomaYear: "",
+  diplomaGpa: "",
+  guardianName: "",
+  guardianPhone: "",
+  guardianWhatsAppNum: "",
+  relationWithGuardian: "",
+  permanentZilla: "",
+  permanentUpozilla: "",
+  permanentVillage: "",
+  permanentPostcode: "",
+  presentZilla: "",
+  presentUpozilla: "",
+  presentVillage: "",
+  presentPostcode: "",
+  comment: "",
   sameAsPhone: false,
   sameAsGuardianPhone: false,
   sameAsPermanent: false,
@@ -87,45 +87,45 @@ export function useStudentUpdateProfile() {
   } = useForm({ defaultValues: DEFAULT_VALUES });
 
   const [isAdminLocked, setIsAdminLocked] = useState(false);
-  const [unlockDateTime, setUnlockDateTime] = useState('');
-  const [lockMessage, setLockMessage] = useState('');
+  const [unlockDateTime, setUnlockDateTime] = useState("");
+  const [lockMessage, setLockMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [originalPhotoUrl, setOriginalPhotoUrl] = useState('');
+  const [originalPhotoUrl, setOriginalPhotoUrl] = useState("");
 
-  const sameAsPhone = watch('sameAsPhone');
-  const phoneValue = watch('phone');
-  const sameAsGuardianPhone = watch('sameAsGuardianPhone');
-  const guardianPhoneValue = watch('guardianPhone');
-  const sameAsPermanent = watch('sameAsPermanent');
-  const permanentZilla = watch('permanentZilla');
-  const permanentUpozilla = watch('permanentUpozilla');
-  const permanentVillage = watch('permanentVillage');
-  const permanentPostcode = watch('permanentPostcode');
-  const presentZilla = watch('presentZilla');
+  const sameAsPhone = watch("sameAsPhone");
+  const phoneValue = watch("phone");
+  const sameAsGuardianPhone = watch("sameAsGuardianPhone");
+  const guardianPhoneValue = watch("guardianPhone");
+  const sameAsPermanent = watch("sameAsPermanent");
+  const permanentZilla = watch("permanentZilla");
+  const permanentUpozilla = watch("permanentUpozilla");
+  const permanentVillage = watch("permanentVillage");
+  const permanentPostcode = watch("permanentPostcode");
+  const presentZilla = watch("presentZilla");
 
   // Auto-fill WhatsApp
   useEffect(() => {
     if (sameAsPhone && phoneValue) {
-      setValue('studentWhatsAppNum', phoneValue);
+      setValue("studentWhatsAppNum", phoneValue);
     }
   }, [sameAsPhone, phoneValue, setValue]);
 
   useEffect(() => {
     if (sameAsGuardianPhone && guardianPhoneValue) {
-      setValue('guardianWhatsAppNum', guardianPhoneValue);
+      setValue("guardianWhatsAppNum", guardianPhoneValue);
     }
   }, [sameAsGuardianPhone, guardianPhoneValue, setValue]);
 
   // Auto-fill present address from permanent
   useEffect(() => {
     if (!sameAsPermanent) return;
-    setValue('presentZilla', permanentZilla || '');
-    setValue('presentUpozilla', permanentUpozilla || '');
-    setValue('presentVillage', permanentVillage || '');
-    setValue('presentPostcode', permanentPostcode || '');
+    setValue("presentZilla", permanentZilla || "");
+    setValue("presentUpozilla", permanentUpozilla || "");
+    setValue("presentVillage", permanentVillage || "");
+    setValue("presentPostcode", permanentPostcode || "");
   }, [
     sameAsPermanent,
     permanentZilla,
@@ -162,13 +162,13 @@ export function useStudentUpdateProfile() {
   // When permanent district changes, clear permanent upazila if it no longer exists
   const handlePermanentZillaChange = useCallback(
     (value) => {
-      setValue('permanentZilla', value);
+      setValue("permanentZilla", value);
       const match = districts.find(
         (d) => d.name?.toLowerCase() === value?.toLowerCase(),
       );
       const list = match?.upazilas || [];
       if (permanentUpozilla && !list.includes(permanentUpozilla)) {
-        setValue('permanentUpozilla', '');
+        setValue("permanentUpozilla", "");
       }
     },
     [districts, permanentUpozilla, setValue],
@@ -177,14 +177,14 @@ export function useStudentUpdateProfile() {
   const handlePresentZillaChange = useCallback(
     (value) => {
       if (sameAsPermanent) return;
-      setValue('presentZilla', value);
-      const currentUpozilla = watch('presentUpozilla');
+      setValue("presentZilla", value);
+      const currentUpozilla = watch("presentUpozilla");
       const match = districts.find(
         (d) => d.name?.toLowerCase() === value?.toLowerCase(),
       );
       const list = match?.upazilas || [];
       if (currentUpozilla && !list.includes(currentUpozilla)) {
-        setValue('presentUpozilla', '');
+        setValue("presentUpozilla", "");
       }
     },
     [districts, sameAsPermanent, setValue, watch],
@@ -205,11 +205,11 @@ export function useStudentUpdateProfile() {
 
   const { data: academicData } = useGetAcademicInfosQuery();
   const { data: institutesData } = useGetInstitutesQuery({
-    search: '',
+    search: "",
     limit: 100,
     page: 1,
   });
-  const { data: messData } = useGetMessesQuery({ search: '' });
+  const { data: messData } = useGetMessesQuery({ search: "" });
 
   const [updateStudentInfoByOwn, { isLoading: isUpdating }] =
     useUpdateStudentInfoByOwnMutation();
@@ -266,35 +266,35 @@ export function useStudentUpdateProfile() {
     if (!studentResponse?.data) return;
     const s = studentResponse.data;
     reset({
-      name: s.name || '',
-      nameInBangla: s.nameInBangla || '',
-      phone: s.phone || '',
-      studentWhatsAppNum: s.studentWhatsAppNum || '',
-      bloodGroup: s.bloodGroup || '',
-      session: s.session || '',
-      instituteName: s.instituteName || '',
-      department: s.department || '',
-      sscGroup: s.sscGroup || '',
-      sscBoard: s.sscBoard || '',
-      sscYear: s.sscPassingYear ? String(s.sscPassingYear) : '',
-      sscGpa: s.sscGpa ?? '',
-      diplomaGroup: s.diplomaGroup || '',
-      diplomaBoard: s.diplomaBoard || '',
-      diplomaYear: s.diplomaPassingYear ? String(s.diplomaPassingYear) : '',
-      diplomaGpa: s.diplomaGpa ?? '',
-      guardianName: s.guardianName || '',
-      guardianPhone: s.guardianPhone || '',
-      guardianWhatsAppNum: s.guardianWhatsAppNum || '',
-      relationWithGuardian: s.relationWithGuardian || '',
-      permanentZilla: s.permanentZilla || '',
-      permanentUpozilla: s.permanentUpozilla || '',
-      permanentVillage: s.permanentVillage || '',
-      permanentPostcode: s.permanentPostcode || '',
-      presentZilla: s.presentZilla || '',
-      presentUpozilla: s.presentUpozilla || '',
-      presentVillage: s.presentVillage || '',
-      presentPostcode: s.presentPostcode || '',
-      comment: s.comment || '',
+      name: s.name || "",
+      nameInBangla: s.nameInBangla || "",
+      phone: s.phone || "",
+      studentWhatsAppNum: s.studentWhatsAppNum || "",
+      bloodGroup: s.bloodGroup || "",
+      session: s.session || "",
+      instituteName: s.instituteName || "",
+      department: s.department || "",
+      sscGroup: s.sscGroup || "",
+      sscBoard: s.sscBoard || "",
+      sscYear: s.sscPassingYear ? String(s.sscPassingYear) : "",
+      sscGpa: s.sscGpa ?? "",
+      diplomaGroup: s.diplomaGroup || "",
+      diplomaBoard: s.diplomaBoard || "",
+      diplomaYear: s.diplomaPassingYear ? String(s.diplomaPassingYear) : "",
+      diplomaGpa: s.diplomaGpa ?? "",
+      guardianName: s.guardianName || "",
+      guardianPhone: s.guardianPhone || "",
+      guardianWhatsAppNum: s.guardianWhatsAppNum || "",
+      relationWithGuardian: s.relationWithGuardian || "",
+      permanentZilla: s.permanentZilla || "",
+      permanentUpozilla: s.permanentUpozilla || "",
+      permanentVillage: s.permanentVillage || "",
+      permanentPostcode: s.permanentPostcode || "",
+      presentZilla: s.presentZilla || "",
+      presentUpozilla: s.presentUpozilla || "",
+      presentVillage: s.presentVillage || "",
+      presentPostcode: s.presentPostcode || "",
+      comment: s.comment || "",
       sameAsPhone: false,
       sameAsGuardianPhone: false,
       sameAsPermanent: false,
@@ -316,22 +316,22 @@ export function useStudentUpdateProfile() {
     const studentBatch = studentResponse.data.batch;
     if (!studentBatch) {
       setIsAdminLocked(false);
-      setLockMessage('');
-      setUnlockDateTime('');
+      setLockMessage("");
+      setUnlockDateTime("");
       return;
     }
 
     const matching = locksResponse.data.filter(
       (lock) =>
-        lock.scope === 'STUDENT_UPDATE' &&
+        lock.scope === "STUDENT_UPDATE" &&
         lock.batchName === studentBatch &&
         isLockActive(lock),
     );
 
     if (matching.length === 0) {
       setIsAdminLocked(false);
-      setLockMessage('');
-      setUnlockDateTime('');
+      setLockMessage("");
+      setUnlockDateTime("");
       return;
     }
 
@@ -351,7 +351,7 @@ export function useStudentUpdateProfile() {
     setUnlockDateTime(
       activeLock.endDate
         ? new Date(activeLock.endDate).toLocaleString()
-        : 'unknown',
+        : "unknown",
     );
   }, [studentLoading, locksLoading, studentResponse, locksResponse]);
 
@@ -360,7 +360,7 @@ export function useStudentUpdateProfile() {
     const selected = e.target.files?.[0];
     if (!selected) return;
     if (selected.size > 100 * 1024) {
-      alert('File size must be less than 100KB');
+      alert("File size must be less than 100KB");
       return;
     }
     setFile(selected);
@@ -383,7 +383,7 @@ export function useStudentUpdateProfile() {
     const dropped = e.dataTransfer.files?.[0];
     if (!dropped) return;
     if (dropped.size > 100 * 1024) {
-      alert('File size must be less than 100KB');
+      alert("File size must be less than 100KB");
       return;
     }
     setFile(dropped);
@@ -393,7 +393,7 @@ export function useStudentUpdateProfile() {
   const removePhoto = useCallback(() => {
     setFile(null);
     setPreviewUrl(null);
-    setOriginalPhotoUrl('');
+    setOriginalPhotoUrl("");
   }, []);
 
   const handleCapture = useCallback((photo) => {
@@ -410,42 +410,42 @@ export function useStudentUpdateProfile() {
 
       Object.keys(data).forEach((key) => {
         if (
-          key === 'sameAsPhone' ||
-          key === 'sameAsGuardianPhone' ||
-          key === 'sameAsPermanent' ||
-          key === 'studentPhoto'
+          key === "sameAsPhone" ||
+          key === "sameAsGuardianPhone" ||
+          key === "sameAsPermanent" ||
+          key === "studentPhoto"
         ) {
           return;
         }
-        if (data[key] !== '' && data[key] != null) {
+        if (data[key] !== "" && data[key] != null) {
           formData.append(key, data[key]);
         }
       });
 
-      if (data.sscYear) formData.set('sscPassingYear', Number(data.sscYear));
+      if (data.sscYear) formData.set("sscPassingYear", Number(data.sscYear));
       if (data.diplomaYear) {
-        formData.set('diplomaPassingYear', Number(data.diplomaYear));
+        formData.set("diplomaPassingYear", Number(data.diplomaYear));
       }
-      if (data.sscGpa !== '' && data.sscGpa != null) {
-        formData.set('sscGpa', Number(data.sscGpa));
+      if (data.sscGpa !== "" && data.sscGpa != null) {
+        formData.set("sscGpa", Number(data.sscGpa));
       }
-      if (data.diplomaGpa !== '' && data.diplomaGpa != null) {
-        formData.set('diplomaGpa', Number(data.diplomaGpa));
+      if (data.diplomaGpa !== "" && data.diplomaGpa != null) {
+        formData.set("diplomaGpa", Number(data.diplomaGpa));
       }
 
-      formData.delete('sscYear');
-      formData.delete('diplomaYear');
+      formData.delete("sscYear");
+      formData.delete("diplomaYear");
 
-      if (file) formData.append('studentPhoto', file);
+      if (file) formData.append("studentPhoto", file);
 
       await updateStudentInfoByOwn(formData).unwrap();
 
       setIsSuccess(true);
       setTimeout(() => setIsSuccess(false), 4500);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       alert(
-        error?.data?.message || 'Failed to update profile. Please try again.',
+        error?.data?.message || "Failed to update profile. Please try again.",
       );
     }
   };

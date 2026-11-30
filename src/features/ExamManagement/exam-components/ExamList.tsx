@@ -87,7 +87,7 @@ export function ExamList({
       </div>
 
       <div className="overflow-x-auto">
-        <Table className="w-full min-w-[46rem] border-collapse text-left xl:min-w-full">
+        <Table className="w-full min-w-184 border-collapse text-left xl:min-w-full">
           <TableHeader className="border-b border-border bg-muted text-xs tracking-wider text-muted-foreground uppercase">
             <TableRow>
               <TableHead className="w-10 px-4 py-3 pr-0 sm:px-6 sm:pr-0">
@@ -106,7 +106,7 @@ export function ExamList({
               <TableHead className="px-4 py-3 font-semibold sm:px-6">
                 Status
               </TableHead>
-              <TableHead className="w-[11.5rem] px-4 py-3 font-semibold sm:px-6">
+              <TableHead className="w-46 px-4 py-3 font-semibold sm:px-6">
                 Action
               </TableHead>
             </TableRow>
@@ -169,7 +169,7 @@ export function ExamList({
                     </TableCell>
 
                     <TableCell className="px-4 py-4 align-top sm:px-6">
-                      <div className="grid w-full min-w-[9.5rem] grid-cols-2 gap-1.5">
+                      <div className="grid w-full min-w-38 grid-cols-2 gap-1.5">
                         <Button
                           type="button"
                           variant="outline"

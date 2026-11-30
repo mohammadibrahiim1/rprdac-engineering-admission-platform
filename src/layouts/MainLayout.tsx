@@ -6,26 +6,22 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 
 const MainLayoutContent: React.FC = () => {
   const location = useLocation();
-  const { openMobile, setOpenMobile, toggleSidebar } = useSidebar();
+  const { setOpenMobile } = useSidebar();
 
   useEffect(() => {
     setOpenMobile(false);
   }, [location.pathname, setOpenMobile]);
 
   return (
-    <div className="flex min-h-screen w-full max-w-full bg-[#F5F8FB]">
-      {/* Left Sidebar: Desktop-e fixed, Mobile-e Sheet drawer */}
+    <div className="relative flex min-h-screen w-full max-w-full overflow-x-clip bg-[#F5F8FB]">
       <AppSidebar />
 
-      {/* Right Column: Fixed/Sticky Header + Scrollable Outlet (gap-1 from sidebar on desktop) */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col md:pl-1">
-        {/* Fixed / Sticky Top AppHeader */}
-        <header className="sticky top-0 z-30 w-full shrink-0 bg-white">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col transition-all duration-200 md:pl-1">
+        <header className="sticky top-0 z-30 w-full shrink-0 border-b border-slate-200/70 bg-white/95 backdrop-blur-sm">
           <AppHeader />
         </header>
 
-        {/* Outlet Area: pt-1 = gap-1 from AppHeader, niche kono gap nei */}
-        <main className="min-w-0 flex-1 pt-1">
+        <main className="min-w-0 flex-1 pt-1 pb-24 md:pb-0">
           <div className="w-full min-w-0">
             <Outlet />
           </div>
