@@ -39,16 +39,7 @@ export default function AcademicManager() {
   }, [activeTab]);
 
   /* API Hooks */
-  const {
-    data: allBatches = [],
-    isLoading,
-    isFetching,
-  } = useGetBatchesQuery(search);
-
-  console.count("AcademicManagement render");
-  console.log("all batches", allBatches);
-  console.log("isLoading:", isLoading);
-  console.log("isFetching:", isFetching);
+  const { data: allBatches = [] } = useGetBatchesQuery(search);
 
   const [createBatch, createState] = useCreateBatchMutation();
   const [deleteBatch] = useDeleteBatchMutation();
@@ -157,7 +148,7 @@ export default function AcademicManager() {
                   {isActive && (
                     <motion.div
                       layoutId="activeTab"
-                      className="absolute inset-0 z-0 shadow-lg bg-gradient-to-r from-emerald-500 to-teal-600 shadow-emerald-500/20"
+                      className="absolute inset-0 z-0 shadow-lg bg-linear-to-r from-emerald-500 to-teal-600 shadow-emerald-500/20"
                       style={{ borderRadius: 9999 }}
                       transition={{
                         type: "spring",
@@ -200,7 +191,7 @@ export default function AcademicManager() {
                     <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
                       Add Batches
                     </h2>
-                    <p className="text-sm text-gray-500 text-muted-foreground">
+                    <p className="text-sm text-gray-500">
                       Create multiple batch entries at once.
                     </p>
                   </div>
@@ -323,7 +314,7 @@ export default function AcademicManager() {
 
                         {/* Subtle Background Shine Effect */}
                         {!createState.isLoading && (
-                          <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full hover:animate-[shimmer_2s_infinite]" />
+                          <div className="absolute inset-0 w-full h-full bg-linear-to-r from-transparent via-white/5 to-transparent -translate-x-full hover:animate-[shimmer_2s_infinite]" />
                         )}
                       </motion.button>
                     </div>

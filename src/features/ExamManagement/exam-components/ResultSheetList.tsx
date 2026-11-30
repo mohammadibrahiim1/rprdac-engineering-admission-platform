@@ -73,8 +73,6 @@ export default function ResultSheetList() {
     handleExportExcel,
   } = useResultSheetList();
 
-  console.log("results", results);
-
   return (
     <div className="min-h-screen flex bg-[#f7f7f5] text-[#171918] antialiased">
       <AnimatePresence>

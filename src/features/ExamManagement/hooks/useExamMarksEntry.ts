@@ -1088,11 +1088,7 @@ export function useExamMarksEntry() {
           : {}),
       };
 
-      console.log("RESULT SHEET SUBMISSION:", payload);
-
       const response = await createResultSheets(payload).unwrap();
-
-      console.log("RESULT SHEET CREATED:", response);
 
       toast.success(
         response.message || "Result sheet submitted successfully.",

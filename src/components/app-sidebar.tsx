@@ -166,8 +166,8 @@ export function AppSidebar({
         className={cn(
           "relative flex items-center gap-2.5 rounded-xl py-2.5 pl-9 pr-3 text-[13px] transition-all duration-150",
           active
-            ? "bg-gradient-to-r from-[#1E3A5F] to-[#162C49] font-semibold text-[#38BDF8] shadow-[0_4px_14px_rgba(2,8,23,0.35)] ring-1 ring-[#38BDF8]/30"
-            : "font-medium text-slate-300/85 hover:bg-white/[0.06] hover:text-white",
+            ? "bg-linear-to-r from-[#1E3A5F] to-[#162C49] font-semibold text-[#38BDF8] shadow-[0_4px_14px_rgba(2,8,23,0.35)] ring-1 ring-[#38BDF8]/30"
+            : "font-medium text-slate-300/85 hover:bg-white/6 hover:text-white",
         )}
       >
         <span
@@ -223,8 +223,8 @@ export function AppSidebar({
                 ? "justify-between px-3.5 py-2.5"
                 : "justify-center p-2.5",
               active
-                ? "bg-gradient-to-r from-[#1E3A5F] to-[#152A47] text-white shadow-[0_6px_18px_rgba(2,8,23,0.4)] ring-1 ring-[#38BDF8]/35"
-                : "text-slate-300 hover:bg-white/[0.06] hover:text-white",
+                ? "bg-linear-to-r from-[#1E3A5F] to-[#152A47] text-white shadow-[0_6px_18px_rgba(2,8,23,0.4)] ring-1 ring-[#38BDF8]/35"
+                : "text-slate-300 hover:bg-white/6 hover:text-white",
             )}
           >
             <div className="flex min-w-0 items-center gap-3.5">
@@ -288,8 +288,8 @@ export function AppSidebar({
               ? "justify-between px-3.5 py-2.5"
               : "justify-center p-2.5",
             isChildActive
-              ? "bg-white/[0.08] text-white ring-1 ring-white/10"
-              : "text-slate-300 hover:bg-white/[0.06] hover:text-white",
+              ? "bg-white/8 text-white ring-1 ring-white/10"
+              : "text-slate-300 hover:bg-white/6 hover:text-white",
           )}
         >
           <div className="flex min-w-0 items-center gap-3.5">
@@ -362,7 +362,7 @@ export function AppSidebar({
     return (
       <div className="pt-4 first:pt-0">
         {isExpanded && sectionTitle && (
-          <p className="mb-2 px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400/80">
+          <p className="mb-2 px-3.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80">
             {sectionTitle}
           </p>
         )}
@@ -410,13 +410,13 @@ export function AppSidebar({
             to="/"
             onClick={() => setOpenMobile(false)}
             className={cn(
-              "flex min-w-[60px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium transition-colors",
+              "flex min-w-15 flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium transition-colors",
               isRouteActive("/")
                 ? "text-[#38BDF8]"
                 : "text-slate-400 hover:text-white",
             )}
           >
-            <Home className="h-[19px] w-[19px]" strokeWidth={2} />
+            <Home className="h-4.75 w-4.75" strokeWidth={2} />
             <span>Home</span>
           </Link>
 
@@ -439,7 +439,7 @@ export function AppSidebar({
                 to={targetUrl}
                 onClick={() => setOpenMobile(false)}
                 className={cn(
-                  "flex min-w-[60px] max-w-[82px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium transition-colors",
+                  "flex min-w-15 max-w-20.5 flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-medium transition-colors",
                   active ? "text-[#38BDF8]" : "text-slate-400 hover:text-white",
                 )}
               >
@@ -455,7 +455,7 @@ export function AppSidebar({
             aria-expanded={openMobile}
             aria-label="Open menu drawer"
             className={cn(
-              "flex min-w-[60px] flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-semibold transition-all active:scale-95",
+              "flex min-w-15 flex-col items-center justify-center gap-1 rounded-xl py-1 text-[10.5px] font-semibold transition-all active:scale-95",
               openMobile
                 ? "text-[#38BDF8]"
                 : "text-slate-200 hover:text-[#38BDF8]",
@@ -469,7 +469,7 @@ export function AppSidebar({
                   : "bg-white/10 text-white",
               )}
             >
-              <Menu className="h-[17px] w-[17px]" strokeWidth={2.2} />
+              <Menu className="h-4.25 w-4.25" strokeWidth={2.2} />
             </span>
             <span>Menu</span>
           </button>
@@ -479,7 +479,7 @@ export function AppSidebar({
         <AnimatePresence>
           {openMobile && (
             <div
-              className="fixed inset-0 z-[60] flex flex-col justify-end"
+              className="fixed inset-0 z-60 flex flex-col justify-end"
               role="dialog"
               aria-modal="true"
               aria-label="Mobile navigation menu"
