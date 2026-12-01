@@ -1,26 +1,19 @@
-import { useMemo, useRef, useEffect } from "react";
+import { useMemo, useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Loader2,
   FileSpreadsheet,
   Search,
-  RotateCcw,
   CheckCircle2,
   GraduationCap,
-  Phone,
-  ChevronDown,
-  Users,
-  SearchX,
-  BookOpen,
-  Hash,
-  UserRound,
+  Upload,
+  X,
+  Check,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import {
   Select,
@@ -41,9 +34,8 @@ import {
 
 import { useExamMarksEntry } from "../hooks/useExamMarksEntry";
 
-type StudentWithGuardian = {
+type StudentRowItem = {
   _formIndex: number;
-  id?: string;
   studentId?: string;
   name?: string;
   phone?: string;
@@ -52,6 +44,45 @@ type StudentWithGuardian = {
   department?: string;
   batch?: string;
   source?: string;
+  mcqAnswered?: number;
+  mcqCorrect?: number;
+  mcqIncorrect?: number;
+  mcqMarks?: number;
+  writtenMarks?: number;
+};
+
+type BatchOption = {
+  _id?: string;
+  id?: string;
+  title?: string;
+  name?: string;
+  session?: string;
+};
+
+type ExamOption = {
+  _id?: string;
+  id?: string;
+  title?: string;
+  name?: string;
+  batchId?: string;
+  batch?: string;
+  session?: string;
+  mcqFullMarks?: number;
+  writtenFullMarks?: number;
+  fullMarks?: number;
+};
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="mb-1.5 block text-xs font-medium text-slate-700">
+      {children}
+    </label>
+  );
+}
+
+const toNum = (val: unknown): number => {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : 0;
 };
 
 export function ExamMarksEntryForm() {
@@ -67,801 +98,673 @@ export function ExamMarksEntryForm() {
     isStudentLoading,
     isLoadingExams,
     isSubmitting,
-    examBatchSearch,
-    setExamBatchSearch,
     studentSearchQuery,
     setStudentSearchQuery,
     startStudentId,
     setStartStudentId,
     endStudentId,
+    setEndStudentId,
     session,
     setSession,
     sessionOptions,
-    setEndStudentId,
-    isBatchDropdownOpen,
-    setIsBatchDropdownOpen,
     handleExcelUpload,
     handleClearForm,
     onSubmit,
   } = useExamMarksEntry();
 
   const {
+    register,
     setValue,
     watch,
+    getValues,
     formState: { errors },
   } = form;
 
   const selectedBatchId = watch("batchId");
   const selectedExamId = watch("examId");
+  const watchedStudentsMarks = watch("studentsMarks");
 
-  const batchDropdownRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  // Close batch dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        batchDropdownRef.current &&
-        !batchDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsBatchDropdownOpen(false);
+  const normalizedBatches = useMemo<BatchOption[]>(() => {
+    if (!Array.isArray(batches)) return [];
+    return batches as BatchOption[];
+  }, [batches]);
+
+  const filteredExams = useMemo<ExamOption[]>(() => {
+    if (!Array.isArray(exams)) return [];
+    const list = exams as ExamOption[];
+
+    if (!selectedBatchId) return list;
+
+    return list.filter((exam) => {
+      const examBatchId =
+        typeof exam.batchId === "object" && exam.batchId !== null
+          ? String((exam.batchId as { _id?: string })._id ?? "")
+          : String(exam.batchId ?? exam.batch ?? "");
+      return !examBatchId || examBatchId === String(selectedBatchId);
+    });
+  }, [exams, selectedBatchId]);
+
+  const filteredStudents = useMemo<StudentRowItem[]>(() => {
+    const list = (Array.isArray(students) ? students : []) as StudentRowItem[];
+    const startVal = startStudentId.trim().toLowerCase();
+    const endVal = endStudentId.trim().toLowerCase();
+
+    if (!startVal && !endVal) return list;
+
+    const extractDigits = (idStr?: string) => {
+      const match = String(idStr ?? "").match(/\d+/g);
+      return match ? Number(match[match.length - 1]) : NaN;
+    };
+
+    const startNum = Number(startVal);
+    const endNum = Number(endVal);
+    const hasNumericRange =
+      startVal !== "" &&
+      endVal !== "" &&
+      Number.isFinite(startNum) &&
+      Number.isFinite(endNum);
+
+    return list.filter((student) => {
+      const sid = String(student.studentId ?? "").toLowerCase();
+
+      if (hasNumericRange) {
+        const currentNum = extractDigits(student.studentId);
+        if (!Number.isFinite(currentNum)) return false;
+        const min = Math.min(startNum, endNum);
+        const max = Math.max(startNum, endNum);
+        return currentNum >= min && currentNum <= max;
       }
-    };
 
-    document.addEventListener("mousedown", handleClickOutside);
+      if (startVal && endVal) {
+        return sid >= startVal && sid <= endVal;
+      }
+      if (startVal) {
+        return sid.includes(startVal);
+      }
+      if (endVal) {
+        return sid.includes(endVal);
+      }
+      return true;
+    });
+  }, [students, startStudentId, endStudentId]);
 
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [setIsBatchDropdownOpen]);
+  const maxMcqMarks = selectedExam?.mcqFullMarks ?? 50;
+  const maxWrittenMarks = selectedExam?.writtenFullMarks ?? 50;
 
-  const handleBatchSelect = (batchId: string, batchTitle: string) => {
-    setValue("batchId", batchId, {
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
+  useEffect(() => {
+    if (!draftSaved) return;
+    const timer = setTimeout(() => setDraftSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [draftSaved]);
+
+  const handleBatchChange = (value: string) => {
+    setValue("batchId", value === "__all__" ? "" : value, {
       shouldValidate: true,
       shouldDirty: true,
     });
-
     setValue("examId", "", {
       shouldValidate: true,
       shouldDirty: true,
     });
-
     setStudentSearchQuery("");
     setStartStudentId("");
     setEndStudentId("");
-    setExamBatchSearch(batchTitle);
-    setIsBatchDropdownOpen(false);
   };
 
-  const handleExamChange = (value: string | null) => {
-    setValue("examId", value || "", {
+  const handleExamChange = (value: string) => {
+    setValue("examId", value, {
       shouldValidate: true,
       shouldDirty: true,
     });
   };
 
-  const selectedBatchTitle = useMemo(() => {
-    if (!selectedBatchId) return "";
+  const handleReset = () => {
+    handleClearForm();
+    setDraftSaved(false);
+    setSaved(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
-    const found = batches?.find(
-      (b: { _id?: string; title?: string }) =>
-        String(b._id) === String(selectedBatchId),
-    );
+  const handleDraft = () => {
+    try {
+      const currentValues = getValues();
+      localStorage.setItem(
+        "exam_marks_entry_draft_v1",
+        JSON.stringify({
+          session,
+          batchId: currentValues.batchId,
+          examId: currentValues.examId,
+          studentsMarks: currentValues.studentsMarks,
+          savedAt: new Date().toISOString(),
+        }),
+      );
+      setDraftSaved(true);
+    } catch {
+      setDraftSaved(false);
+    }
+  };
 
-    return found?.title || examBatchSearch;
-  }, [selectedBatchId, batches, examBatchSearch]);
-
-  const maxMcqMarks = selectedExam?.mcqFullMarks ?? 100;
-  const maxWrittenMarks = selectedExam?.writtenFullMarks ?? 100;
-
-  const hasActiveFilter =
-    Boolean(studentSearchQuery.trim()) ||
-    Boolean(startStudentId.trim()) ||
-    Boolean(endStudentId.trim());
-
-  const handleClearFilters = () => {
-    setStudentSearchQuery("");
-    setStartStudentId("");
-    setEndStudentId("");
+  const handleSubmitWrapper = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    await onSubmit(event);
+    if (!isSubmitting && Object.keys(errors).length === 0) {
+      setSaved(true);
+    }
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="p-4 md:p-6 space-y-6"
-    >
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-linear-to-r from-primary/10 via-indigo-500/5 to-transparent p-5 rounded-xl border border-primary/15">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold tracking-wide uppercase mb-1.5">
-            <BookOpen className="h-3 w-3" />
-            Result Sheet Management
-          </div>
-
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-primary text-primary-foreground shadow-sm">
-              <GraduationCap className="h-5 w-5" />
-            </span>
-            Batch-wise Exam Marks Entry
-          </h1>
-
-          <p className="text-xs md:text-sm text-muted-foreground mt-1">
-            Select an optional batch, filter by Student ID range, upload MCQ
-            Excel, or enter marks directly.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleClearForm}
-          disabled={isSubmitting}
-          className="h-9 gap-1.5 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-rose-200 dark:border-rose-900 self-start sm:self-auto"
+    <div className="min-h-screen bg-white text-slate-900 capitalize">
+      <main className="mx-auto max-w-full px-4 pb-10 pt-8 sm:px-5 lg:px-5">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
         >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Form
-        </Button>
-      </div>
-
-      {/* Main Form Card */}
-      <Card className="shadow-sm border-border/80 overflow-visible">
-        <CardContent className="pt-6 space-y-6">
-          <form onSubmit={onSubmit} className="space-y-6">
-            {/* Controls */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 p-4 rounded-xl bg-muted/30 border border-border/60">
-              {/* Optional Batch Select */}
-              <div className="space-y-1.5 relative" ref={batchDropdownRef}>
-                <Label
-                  htmlFor="batchSearch"
-                  className="text-xs font-semibold flex items-center gap-1.5 text-foreground"
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[10px] text-white font-bold">
-                    1
-                  </span>
-                  Select Batch (Optional)
-                </Label>
-
-                <div className="relative">
-                  <Input
-                    id="batchSearch"
-                    type="text"
-                    placeholder={
-                      isBatchLoading
-                        ? "Loading batches..."
-                        : "Search & select batch..."
-                    }
-                    value={
-                      isBatchDropdownOpen ? examBatchSearch : selectedBatchTitle
-                    }
-                    onChange={(e) => {
-                      setExamBatchSearch(e.target.value);
-                      setIsBatchDropdownOpen(true);
-
-                      if (selectedBatchId) {
-                        setValue("batchId", "", {
-                          shouldValidate: true,
-                        });
-
-                        setValue("examId", "", {
-                          shouldValidate: true,
-                        });
-                      }
-                    }}
-                    onFocus={() => setIsBatchDropdownOpen(true)}
-                    disabled={isSubmitting}
-                    className="h-9 text-xs pr-8 bg-background focus-visible:ring-indigo-500"
-                    autoComplete="off"
-                  />
-
-                  <ChevronDown
-                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-transform duration-200 ${
-                      isBatchDropdownOpen ? "rotate-180 text-indigo-600" : ""
-                    }`}
-                  />
-                </div>
-
-                {isBatchDropdownOpen && (
-                  <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg max-h-60 overflow-auto py-1">
-                    {isBatchLoading ? (
-                      <div className="flex items-center justify-center py-6 text-xs text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin mr-2 text-indigo-600" />
-                        Searching batches...
-                      </div>
-                    ) : (batches?.length ?? 0) === 0 ? (
-                      <div className="py-6 text-center text-xs text-muted-foreground">
-                        No batches found
-                      </div>
-                    ) : (
-                      batches?.map((batch: { _id: string; title: string }) => {
-                        const isSelected =
-                          String(batch._id) === String(selectedBatchId);
-
-                        return (
-                          <button
-                            key={batch._id}
-                            type="button"
-                            onClick={() =>
-                              handleBatchSelect(String(batch._id), batch.title)
-                            }
-                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors ${
-                              isSelected
-                                ? "bg-indigo-50/80 dark:bg-indigo-950/60 font-semibold text-indigo-700 dark:text-indigo-300"
-                                : "text-foreground"
-                            }`}
-                          >
-                            <span>{batch.title}</span>
-
-                            {isSelected && (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-indigo-600" />
-                            )}
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
-                )}
-
-                {errors?.batchId && (
-                  <p className="text-[11px] text-destructive font-medium">
-                    {String(errors.batchId.message)}
-                  </p>
-                )}
+          <form onSubmit={handleSubmitWrapper} noValidate>
+            <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+                  Exam marks entry
+                </h1>
+                <p className="mt-1 text-sm text-slate-500">
+                  Record and review student scores.
+                </p>
               </div>
-
-              {/* Session */}
-              <div className="space-y-1.5">
-                <label htmlFor="session" className="text-sm font-medium">
-                  Session *
-                </label>
-
-                <select
-                  id="session"
-                  value={session}
-                  onChange={(e) => setSession(e.target.value)}
-                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
-                >
-                  <option value="">Select session</option>
-
-                  {sessionOptions?.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Exam */}
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="examId"
-                  className="text-xs font-semibold flex items-center gap-1.5 text-foreground"
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-violet-600 text-[10px] text-white font-bold">
-                    2
-                  </span>
-                  Select Exam
-                </Label>
-
-                <Select
-                  onValueChange={handleExamChange}
-                  value={selectedExamId || ""}
-                >
-                  <SelectTrigger
-                    id="examId"
-                    className="h-9 text-xs w-full bg-background focus:ring-violet-500"
-                  >
-                    <SelectValue
-                      placeholder={
-                        !session.trim()
-                          ? "Select a session first"
-                          : isLoadingExams
-                            ? "Loading exams..."
-                            : "Choose Exam"
-                      }
-                    />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {(exams?.length ?? 0) === 0 ? (
-                      <div className="py-4 text-center text-xs text-muted-foreground">
-                        No exams available
-                      </div>
-                    ) : (
-                      exams?.map((exam: any) => (
-                        <SelectItem
-                          key={exam._id}
-                          value={String(exam._id)}
-                          className="text-xs"
-                        >
-                          {exam?.title} (Full Marks: {exam?.fullMarks})
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-
-                {errors?.examId && (
-                  <p className="text-[11px] text-destructive font-medium">
-                    {String(errors.examId.message)}
-                  </p>
-                )}
-              </div>
-
-              {/* Excel Upload */}
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="excelFile"
-                  className="text-xs font-semibold flex items-center gap-1.5 text-foreground"
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] text-white font-bold">
-                    3
-                  </span>
-                  Upload MCQ Excel (.xlsx)
-                </Label>
-
-                <div className="relative">
-                  <Input
-                    id="excelFile"
-                    type="file"
-                    accept=".xlsx"
-                    onChange={handleExcelUpload}
-                    disabled={
-                      !session.trim() || isSubmitting || isStudentLoading
-                    }
-                    className="cursor-pointer pr-9 h-9 text-xs bg-background file:text-xs file:font-semibold file:text-emerald-700 dark:file:text-emerald-400"
-                  />
-
-                  <FileSpreadsheet className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-600 pointer-events-none" />
-                </div>
-
-                {excelFileName ? (
-                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
-                    <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
-                    {excelFileName}
-                  </p>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground">
-                    {!session.trim()
-                      ? "Select a session first, then upload Excel."
-                      : "Roll No column required (e.g. 9116). Matches EEE-9116 / CSE-9116."}
-                  </p>
-                )}
-              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleReset}
+                className="h-8 self-start px-2 text-xs text-slate-500 sm:self-auto"
+              >
+                Reset
+              </Button>
             </div>
 
-            {/* Selected Exam Summary */}
-            {selectedExam && (
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 text-xs">
-                <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-medium">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <Card className="overflow-visible rounded-xl border-slate-200 bg-white shadow-none">
+              <CardHeader className="border-b border-slate-100 px-4 py-3 sm:px-5">
+                <CardTitle className="text-sm font-medium">
+                  Exam details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 sm:p-5">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <div>
+                    <FieldLabel>
+                      Academic session <span className="text-rose-500">*</span>
+                    </FieldLabel>
+                    <Select
+                      value={session}
+                      onValueChange={(value) => setSession(value)}
+                    >
+                      <SelectTrigger className="h-10 w-full rounded-lg border-slate-200 bg-white text-xs">
+                        <SelectValue placeholder="Choose session" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Array.isArray(sessionOptions) &&
+                        sessionOptions.length > 0
+                          ? sessionOptions
+                          : ["2024–2025", "2023–2024", "2022–2023"]
+                        ).map((opt) => {
+                          const optionValue =
+                            typeof opt === "string"
+                              ? opt
+                              : String(
+                                  (opt as { value?: string; label?: string })
+                                    .value ??
+                                    (opt as { label?: string }).label ??
+                                    "",
+                                );
+                          const optionLabel =
+                            typeof opt === "string"
+                              ? opt
+                              : String(
+                                  (opt as { label?: string; value?: string })
+                                    .label ??
+                                    (opt as { value?: string }).value ??
+                                    "",
+                                );
+                          if (!optionValue) return null;
+                          return (
+                            <SelectItem key={optionValue} value={optionValue}>
+                              {optionLabel}
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                  <span>
-                    Active Exam: <strong>{selectedExam?.title}</strong>
-                  </span>
+                  <div>
+                    <FieldLabel>
+                      Select batch{" "}
+                      <span className="font-normal text-slate-400">
+                        (optional)
+                      </span>
+                    </FieldLabel>
+                    <Select
+                      value={selectedBatchId || "__all__"}
+                      onValueChange={handleBatchChange}
+                      disabled={isBatchLoading}
+                    >
+                      <SelectTrigger className="h-10 w-full rounded-lg border-slate-200 bg-white text-xs">
+                        <SelectValue
+                          placeholder={
+                            isBatchLoading
+                              ? "Loading batches..."
+                              : "Choose batch"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__all__">All batches</SelectItem>
+                        {normalizedBatches?.map((b, idx) => {
+                          const bId = String(b._id ?? b.id ?? idx);
+                          const bTitle = String(b.title ?? b.name ?? bId);
+                          return (
+                            <SelectItem key={bId} value={bId}>
+                              {bTitle}
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <FieldLabel>
+                      Examination <span className="text-rose-500">*</span>
+                    </FieldLabel>
+                    <Select
+                      value={selectedExamId || ""}
+                      onValueChange={handleExamChange}
+                      disabled={isLoadingExams}
+                    >
+                      <SelectTrigger className="h-10 w-full rounded-lg border-slate-200 bg-white text-xs">
+                        <SelectValue
+                          placeholder={
+                            isLoadingExams ? "Loading exams..." : "Choose exam"
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {filteredExams?.map((ex, idx) => {
+                          const eId = String(ex._id ?? ex.id ?? idx);
+                          const eTitle = String(ex.title ?? ex.name ?? eId);
+                          return (
+                            <SelectItem key={eId} value={eId}>
+                              {eTitle}
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                    {errors?.examId && (
+                      <p className="mt-1 text-[11px] text-rose-500">
+                        {String(errors.examId.message ?? "Exam is required")}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <FieldLabel>Import MCQ answers</FieldLabel>
+                    <input
+                      ref={fileInputRef}
+                      id="excel-upload"
+                      type="file"
+                      accept=".xlsx"
+                      className="sr-only"
+                      onChange={handleExcelUpload}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex h-10 w-full items-center gap-2 rounded-lg border border-dashed border-[#cbd9d2] bg-[#f8faf8] px-3 text-left text-xs transition-colors hover:border-[#7ba192] hover:bg-[#f1f6f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#548073]"
+                    >
+                      <span className="flex size-6 items-center justify-center rounded-md bg-white text-[#548073] shadow-sm">
+                        <Upload className="size-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-slate-600">
+                        {excelFileName || "Choose .xlsx file"}
+                      </span>
+                      <FileSpreadsheet className="size-4 shrink-0 text-[#7b9a8e]" />
+                    </button>
+                  </div>
                 </div>
+              </CardContent>
+            </Card>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="secondary"
-                    className="bg-white dark:bg-background text-foreground border text-[11px]"
-                  >
-                    Total: {selectedExam.fullMarks}
-                  </Badge>
-
-                  <Badge
-                    variant="secondary"
-                    className="bg-indigo-100/80 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border-indigo-200 text-[11px]"
-                  >
-                    MCQ Max: {selectedExam.mcqFullMarks}
-                  </Badge>
-
-                  <Badge
-                    variant="secondary"
-                    className="bg-violet-100/80 text-violet-800 dark:bg-violet-950 dark:text-violet-300 border-violet-200 text-[11px]"
-                  >
-                    Written Max: {selectedExam?.writtenFullMarks}
-                  </Badge>
-                </div>
+            <section className="mt-6" aria-labelledby="students-heading">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 id="students-heading" className="text-sm font-semibold">
+                  Student marks
+                </h2>
+                <span className="text-xs text-slate-500">
+                  {filteredStudents.length} students
+                </span>
               </div>
-            )}
 
-            {/* Student Marks Table */}
-            <div className="space-y-3 pt-2">
-              {/* Filter Bar */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/80 dark:bg-muted/20 p-3 rounded-xl border border-border/60">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                    <Users className="h-4 w-4 text-primary" />
-                    Students Mark Sheet
-                  </h3>
-
-                  <Badge
-                    variant="outline"
-                    className="text-[11px] font-medium bg-primary/5 text-primary border-primary/20"
-                  >
-                    {allFieldsLength > 0
-                      ? `${allFieldsLength} Loaded`
-                      : "No Students"}
-                  </Badge>
-                </div>
-
-                {/* ID Range & Search */}
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Start ID */}
-                  <div className="relative w-32 sm:w-36">
-                    <Hash className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-
+              <Card className="overflow-hidden rounded-xl border-slate-200/80 bg-white shadow-[0_2px_8px_rgba(15,23,42,.025)]">
+                <div className="flex flex-col gap-2 border-b border-slate-100 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+                  <div className="relative w-full sm:max-w-[320px]">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
                     <Input
-                      type="text"
-                      placeholder="From ID (1002)"
-                      value={startStudentId}
-                      onChange={(e) => setStartStudentId(e.target.value)}
-                      className="pl-8 h-8 text-xs bg-background font-mono"
-                    />
-                  </div>
-
-                  <span className="text-xs text-muted-foreground font-medium">
-                    to
-                  </span>
-
-                  {/* End ID */}
-                  <div className="relative w-32 sm:w-36">
-                    <Hash className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-
-                    <Input
-                      type="text"
-                      placeholder="To ID (1024)"
-                      value={endStudentId}
-                      onChange={(e) => setEndStudentId(e.target.value)}
-                      className="pl-8 h-8 text-xs bg-background font-mono"
-                    />
-                  </div>
-
-                  {/* Search */}
-                  <div className="relative w-full sm:w-64">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-
-                    <Input
-                      type="text"
-                      placeholder="Search Name, ID, or Phone..."
                       value={studentSearchQuery}
-                      onChange={(e) => setStudentSearchQuery(e.target.value)}
-                      className="pl-9 pr-7 h-8 text-xs bg-background"
+                      onChange={(event) =>
+                        setStudentSearchQuery(event.target.value)
+                      }
+                      placeholder="Search students"
+                      aria-label="Search students"
+                      className="h-9 rounded-md border-slate-200 pl-9 pr-8 text-sm placeholder:text-slate-400"
                     />
-
                     {studentSearchQuery && (
                       <button
                         type="button"
+                        aria-label="Clear search"
                         onClick={() => setStudentSearchQuery("")}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground hover:text-foreground"
-                        title="Clear search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                       >
-                        ✕
+                        <X className="size-3.5" />
                       </button>
                     )}
                   </div>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={startStudentId}
+                      onChange={(event) =>
+                        setStartStudentId(event.target.value)
+                      }
+                      placeholder="From ID"
+                      aria-label="Student ID range start"
+                      className="h-9 w-24 rounded-md border-slate-200 text-xs"
+                    />
+                    <span className="text-xs text-slate-400">to</span>
+                    <Input
+                      value={endStudentId}
+                      onChange={(event) => setEndStudentId(event.target.value)}
+                      placeholder="To ID"
+                      aria-label="Student ID range end"
+                      className="h-9 w-24 rounded-md border-slate-200 text-xs"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              {/* Table */}
-              <div className="overflow-x-auto rounded-xl border border-border shadow-xs bg-card">
-                <Table className="w-full text-left text-xs">
-                  <TableHeader className="bg-slate-100/80 dark:bg-muted/70 uppercase text-[11px] font-semibold text-slate-600 dark:text-muted-foreground border-b">
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="w-55 py-3">Student Info</TableHead>
-
-                      <TableHead className="w-45 py-3">Guardian Name</TableHead>
-
-                      <TableHead className="w-40 py-3">
-                        Guardian Phone
-                      </TableHead>
-
-                      <TableHead className="w-37.5 py-3">
-                        Dept / Source
-                      </TableHead>
-
-                      <TableHead className="w-23.75 py-3 text-center">
-                        MCQ Ans
-                      </TableHead>
-
-                      <TableHead className="w-23.75 py-3 text-center">
-                        MCQ Right
-                      </TableHead>
-
-                      <TableHead className="w-23.75 py-3 text-center">
-                        MCQ Wrong
-                      </TableHead>
-
-                      <TableHead className="w-28.75 py-3 text-center bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300">
-                        MCQ Marks
-                        {selectedExam && (
-                          <span className="block text-[10px] font-normal normal-case opacity-80">
-                            (Max: {maxMcqMarks})
-                          </span>
-                        )}
-                      </TableHead>
-
-                      <TableHead className="w-28.75 py-3 text-center bg-violet-50/50 dark:bg-violet-950/20 text-violet-700 dark:text-violet-300">
-                        Written Marks
-                        {selectedExam && (
-                          <span className="block text-[10px] font-normal normal-case opacity-80">
-                            (Max: {maxWrittenMarks})
-                          </span>
-                        )}
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-
-                  <TableBody className="divide-y divide-border">
-                    {/* Loading */}
-                    {isStudentLoading ? (
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={9} className="h-44 text-center">
-                          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                            <p className="text-xs font-medium">
-                              Please wait...
-                            </p>
-                          </div>
-                        </TableCell>
+                <div className="overflow-x-auto">
+                  <Table className="min-w-245">
+                    <TableHeader>
+                      <TableRow className="border-slate-100 bg-slate-50/70 hover:bg-slate-50/70">
+                        <TableHead className="h-10 pl-5 text-xs font-medium text-slate-500">
+                          Student
+                        </TableHead>
+                        <TableHead className="h-10 text-xs font-medium text-slate-500">
+                          Guardian
+                        </TableHead>
+                        <TableHead className="h-10 text-xs font-medium text-slate-500">
+                          Department
+                        </TableHead>
+                        <TableHead className="h-10 text-center text-xs font-medium text-slate-500">
+                          Answered
+                        </TableHead>
+                        <TableHead className="h-10 text-center text-xs font-medium text-slate-500">
+                          Correct
+                        </TableHead>
+                        <TableHead className="h-10 text-center text-xs font-medium text-slate-500">
+                          Incorrect
+                        </TableHead>
+                        <TableHead className="h-10 text-center text-xs font-medium text-slate-500">
+                          MCQ / {maxMcqMarks}
+                        </TableHead>
+                        <TableHead className="h-10 text-center text-xs font-medium text-slate-500">
+                          Written / {maxWrittenMarks}
+                        </TableHead>
+                        <TableHead className="h-10 pr-5 text-right text-xs font-medium text-slate-500">
+                          Total
+                        </TableHead>
                       </TableRow>
-                    ) : students?.length > 0 ? (
-                      students?.map((student) => {
-                        const idx = student._formIndex;
-
-                        // Guardian fields are fetched from the student database.
-                        const studentInfo = student as StudentWithGuardian;
-
-                        return (
-                          <TableRow
-                            key={student.studentId || idx}
-                            className="hover:bg-muted/30 transition-colors"
-                          >
-                            {/* Student Info */}
-                            <TableCell className="p-2.5 align-middle">
-                              <div className="min-w-40 space-y-0.5">
-                                <p className="font-semibold text-foreground text-xs">
-                                  {student.name || "N/A"}
-                                </p>
-
-                                <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground font-mono">
-                                  <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-muted text-slate-700 dark:text-slate-300 font-semibold">
-                                    {student.studentId || "N/A"}
-                                  </span>
-
-                                  {student.phone && (
-                                    <span className="flex items-center gap-1 text-muted-foreground/80">
-                                      <Phone className="h-2.5 w-2.5" />
-                                      {student.phone}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </TableCell>
-
-                            {/* Guardian Name */}
-                            <TableCell className="p-2.5 align-middle">
-                              <div className="flex items-center gap-2 min-w-35">
-                                <UserRound className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-
-                                <span className="text-xs font-medium text-foreground">
-                                  {studentInfo.guardianName?.trim() || "N/A"}
-                                </span>
-                              </div>
-                            </TableCell>
-
-                            {/* Guardian Phone */}
-                            <TableCell className="p-2.5 align-middle">
-                              <div className="flex items-center gap-2 min-w-32.5">
-                                <Phone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-
-                                {studentInfo?.guardianPhone?.trim() ? (
-                                  <span className="text-xs font-mono text-foreground">
-                                    {studentInfo?.guardianPhone}
-                                  </span>
-                                ) : (
-                                  <span className="text-xs text-muted-foreground">
-                                    N/A
-                                  </span>
-                                )}
-                              </div>
-                            </TableCell>
-
-                            {/* Dept / Batch / Source */}
-                            <TableCell className="p-2.5 align-middle">
-                              <div className="min-w-27.5">
-                                <p className="text-xs font-medium capitalize text-foreground/90">
-                                  {student?.department || "N/A"}
-
-                                  <span className="text-muted-foreground mx-1">
-                                    •
-                                  </span>
-
-                                  {student?.batch || "N/A"}
-                                </p>
-
-                                <span className="inline-block px-1.5 py-0.5 text-[10px] bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800 rounded uppercase font-semibold mt-0.5">
-                                  {student.source || "System"}
-                                </span>
-                              </div>
-                            </TableCell>
-
-                            {/* MCQ Answered */}
-                            <TableCell className="p-2.5 align-middle text-center">
-                              <Input
-                                type="number"
-                                min="0"
-                                step="1"
-                                className="h-8 w-20 mx-auto text-center text-xs bg-background"
-                                {...form.register(
-                                  `studentsMarks.${idx}.mcqAnswered`,
-                                  { valueAsNumber: true },
-                                )}
-                              />
-                            </TableCell>
-
-                            {/* MCQ Correct */}
-                            <TableCell className="p-2.5 align-middle text-center">
-                              <Input
-                                type="number"
-                                min="0"
-                                step="1"
-                                className="h-8 w-20 mx-auto text-center text-xs bg-background text-emerald-700 dark:text-emerald-400 font-medium"
-                                {...form.register(
-                                  `studentsMarks.${idx}.mcqCorrect`,
-                                  { valueAsNumber: true },
-                                )}
-                              />
-                            </TableCell>
-
-                            {/* MCQ Incorrect */}
-                            <TableCell className="p-2.5 align-middle text-center">
-                              <Input
-                                type="number"
-                                min="0"
-                                step="1"
-                                className="h-8 w-20 mx-auto text-center text-xs bg-background text-rose-600 dark:text-rose-400 font-medium"
-                                {...form.register(
-                                  `studentsMarks.${idx}.mcqIncorrect`,
-                                  { valueAsNumber: true },
-                                )}
-                              />
-                            </TableCell>
-
-                            {/* MCQ Marks */}
-                            <TableCell className="p-2.5 align-middle text-center bg-indigo-50/20 dark:bg-indigo-950/10">
-                              <Input
-                                type="number"
-                                min="0"
-                                max={maxMcqMarks}
-                                step="0.5"
-                                placeholder={`0-${maxMcqMarks}`}
-                                className="h-8 w-20 mx-auto text-center text-xs font-semibold bg-background border-indigo-200 dark:border-indigo-900 focus-visible:ring-indigo-500"
-                                {...form.register(
-                                  `studentsMarks.${idx}.mcqMarks`,
-                                  {
-                                    valueAsNumber: true,
-                                    onChange: (e) => {
-                                      const value = Number(e.target.value);
-
-                                      if (value > maxMcqMarks) {
-                                        setValue(
-                                          `studentsMarks.${idx}.mcqMarks`,
-                                          maxMcqMarks,
-                                          { shouldValidate: true },
-                                        );
-                                      }
-                                    },
-                                  },
-                                )}
-                              />
-                            </TableCell>
-
-                            {/* Written Marks */}
-                            <TableCell className="p-2.5 align-middle text-center bg-violet-50/20 dark:bg-violet-950/10">
-                              <Input
-                                type="number"
-                                min="0"
-                                max={maxWrittenMarks}
-                                step="0.5"
-                                placeholder={`0-${maxWrittenMarks}`}
-                                className="h-8 w-20 mx-auto text-center text-xs font-semibold bg-background border-violet-200 dark:border-violet-900 focus-visible:ring-violet-500"
-                                {...form.register(
-                                  `studentsMarks.${idx}.writtenMarks`,
-                                  {
-                                    valueAsNumber: true,
-                                    onChange: (e) => {
-                                      const value = Number(e.target.value);
-
-                                      if (value > maxWrittenMarks) {
-                                        setValue(
-                                          `studentsMarks.${idx}.writtenMarks`,
-                                          maxWrittenMarks,
-                                          { shouldValidate: true },
-                                        );
-                                      }
-                                    },
-                                  },
-                                )}
-                              />
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    ) : (
-                      /* No Students */
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={9} className="h-44 text-center">
-                          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                            <div className="p-2.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-500">
-                              <SearchX className="h-5 w-5" />
+                    </TableHeader>
+                    <TableBody>
+                      {isStudentLoading ? (
+                        <TableRow>
+                          <TableCell colSpan={9} className="h-40 text-center">
+                            <div className="inline-flex items-center gap-2 text-xs text-slate-500">
+                              <Loader2 className="size-4 animate-spin text-[#32695d]" />
+                              Please wait...
                             </div>
+                          </TableCell>
+                        </TableRow>
+                      ) : filteredStudents.length > 0 ? (
+                        filteredStudents.map((student) => {
+                          const formIdx = student._formIndex;
+                          const rowWatched = watchedStudentsMarks?.[formIdx];
+                          const mcqVal = toNum(
+                            rowWatched?.mcqMarks ?? student.mcqMarks,
+                          );
+                          const writtenVal = toNum(
+                            rowWatched?.writtenMarks ?? student.writtenMarks,
+                          );
 
-                            <p className="text-sm font-semibold text-foreground">
-                              No data found
-                            </p>
+                          return (
+                            <motion.tr
+                              key={`${student.studentId ?? formIdx}-${formIdx}`}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="border-b border-slate-100 transition-colors hover:bg-slate-50/50"
+                            >
+                              <TableCell className="py-3 pl-5">
+                                <div className="min-w-0">
+                                  <p className="whitespace-nowrap text-sm font-medium text-slate-800">
+                                    {student.name || "—"}
+                                  </p>
+                                  <p className="mt-0.5 whitespace-nowrap font-mono text-xs text-slate-400">
+                                    {student.studentId || "—"}
+                                  </p>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div>
+                                  <p className="whitespace-nowrap text-xs font-medium text-slate-600">
+                                    {student.guardianName || "—"}
+                                  </p>
+                                  <p className="mt-0.5 whitespace-nowrap text-xs text-slate-400">
+                                    {student.guardianPhone || "—"}
+                                  </p>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div>
+                                  <p className="text-xs font-medium text-slate-600">
+                                    {student.department || "—"}
+                                  </p>
+                                  <p className="mt-0.5 whitespace-nowrap text-xs text-slate-400">
+                                    {student.batch || "—"}
+                                  </p>
+                                </div>
+                              </TableCell>
 
-                            <p className="text-xs max-w-sm">
-                              {hasActiveFilter
-                                ? "No student matched your search."
-                                : "Select a session and upload Excel, or load students to display them here."}
-                            </p>
+                              <TableCell className="text-center">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  aria-label={`${student.name ?? "Student"} answered`}
+                                  {...register(
+                                    `studentsMarks.${formIdx}.mcqAnswered`,
+                                    {
+                                      valueAsNumber: true,
+                                    },
+                                  )}
+                                  className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
+                                />
+                              </TableCell>
 
-                            {hasActiveFilter && (
+                              <TableCell className="text-center">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  aria-label={`${student.name ?? "Student"} correct`}
+                                  {...register(
+                                    `studentsMarks.${formIdx}.mcqCorrect`,
+                                    {
+                                      valueAsNumber: true,
+                                    },
+                                  )}
+                                  className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
+                                />
+                              </TableCell>
+
+                              <TableCell className="text-center">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  aria-label={`${student.name ?? "Student"} incorrect`}
+                                  {...register(
+                                    `studentsMarks.${formIdx}.mcqIncorrect`,
+                                    {
+                                      valueAsNumber: true,
+                                    },
+                                  )}
+                                  className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
+                                />
+                              </TableCell>
+
+                              <TableCell className="text-center">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max={maxMcqMarks}
+                                  step="any"
+                                  aria-label={`${student.name ?? "Student"} mcq marks`}
+                                  {...register(
+                                    `studentsMarks.${formIdx}.mcqMarks`,
+                                    {
+                                      valueAsNumber: true,
+                                    },
+                                  )}
+                                  className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
+                                />
+                              </TableCell>
+
+                              <TableCell className="text-center">
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max={maxWrittenMarks}
+                                  step="any"
+                                  aria-label={`${student.name ?? "Student"} written marks`}
+                                  {...register(
+                                    `studentsMarks.${formIdx}.writtenMarks`,
+                                    {
+                                      valueAsNumber: true,
+                                    },
+                                  )}
+                                  className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
+                                />
+                              </TableCell>
+
+                              <TableCell className="pr-5 text-right">
+                                <span className="font-mono text-sm font-semibold tabular-nums text-slate-700">
+                                  {mcqVal + writtenVal}
+                                </span>
+                              </TableCell>
+                            </motion.tr>
+                          );
+                        })
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={9} className="h-40 text-center">
+                            <div className="mx-auto flex max-w-xs flex-col items-center">
+                              <p className="text-sm font-medium text-slate-700">
+                                No students found
+                              </p>
+                              <p className="mt-1 text-xs text-slate-400">
+                                Try another name or ID.
+                              </p>
                               <Button
                                 type="button"
-                                variant="outline"
+                                variant="ghost"
                                 size="sm"
-                                onClick={handleClearFilters}
-                                className="mt-1 h-7 text-xs"
+                                className="mt-2 text-xs"
+                                onClick={() => {
+                                  setStudentSearchQuery("");
+                                  setStartStudentId("");
+                                  setEndStudentId("");
+                                }}
                               >
-                                Clear Filters
+                                Clear filters
                               </Button>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
 
-              {/* Footer */}
-              <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-                <span>
-                  {selectedExam
-                    ? "Enter marks carefully within the maximum limit."
-                    : "Tip: Select an exam in Step 2 to enforce max mark limits."}
-                </span>
+                <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+                  <span>
+                    Showing {filteredStudents.length} of {allFieldsLength}{" "}
+                    students
+                  </span>
+                  {selectedExam && (
+                    <span className="inline-flex items-center gap-1 text-[#32695d]">
+                      <CheckCircle2 className="size-3.5" />
+                      Full marks:{" "}
+                      {selectedExam.fullMarks ?? maxMcqMarks + maxWrittenMarks}
+                    </span>
+                  )}
+                </div>
+              </Card>
+            </section>
 
-                <span className="font-medium">
-                  Showing {students.length} of {allFieldsLength} students
-                </span>
-              </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDraft}
+                className="h-9 rounded-md border-slate-200 px-3 text-xs text-slate-600"
+              >
+                {draftSaved ? "Draft saved" : "Save draft"}
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="h-9 rounded-md bg-[#1e554a] px-4 text-xs font-medium text-white hover:bg-[#19473e]"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2
+                      className="size-3.5 animate-spin"
+                      data-icon="inline-start"
+                    />
+                    Submitting...
+                  </>
+                ) : saved ? (
+                  <>
+                    <Check data-icon="inline-start" />
+                    Saved
+                  </>
+                ) : (
+                  "Submit marks"
+                )}
+              </Button>
             </div>
-
-            {/* Submit */}
-            <Button
-              type="submit"
-              className="w-full h-10 font-semibold shadow-sm"
-              disabled={
-                isSubmitting || allFieldsLength === 0 || !selectedExamId
-              }
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving Exam Marks...
-                </>
-              ) : (
-                "Submit & Create Result Sheet"
-              )}
-            </Button>
           </form>
-        </CardContent>
-      </Card>
-    </motion.div>
+        </motion.div>
+      </main>
+    </div>
   );
 }

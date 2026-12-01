@@ -40,7 +40,6 @@ const studentApi = baseApi.injectEndpoints({
     }),
 
     // ── Students List ───────────────────────────────
-    // ── Students List ───────────────────────────────
     getStudents: builder.query<StudentsListResponse, GetStudentsParams | void>({
       query: (params) => {
         if (!params) {
