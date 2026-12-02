@@ -221,9 +221,7 @@ function drawWatermark(doc: jsPDF, watermarkDataUrl: string): void {
     const y = (pageHeight - height) / 2;
 
     doc.addImage(watermarkDataUrl, "PNG", x, y, width, height);
-  } catch (error) {
-    console.error("Could not render phone-sheet watermark:", error);
-  }
+  } catch (error) {}
 }
 
 // ======================================================

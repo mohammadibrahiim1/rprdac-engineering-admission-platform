@@ -213,9 +213,7 @@ function drawWatermark(doc: jsPDF, watermarkDataUrl: string): void {
     const y = (pageHeight - imageHeight) / 2;
 
     doc.addImage(watermarkDataUrl, "PNG", x, y, imageWidth, imageHeight);
-  } catch (error) {
-    console.error("Could not render attendance watermark:", error);
-  }
+  } catch (error) {}
 }
 
 // ======================================================

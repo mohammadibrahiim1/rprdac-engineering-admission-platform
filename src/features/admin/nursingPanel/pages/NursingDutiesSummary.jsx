@@ -318,8 +318,7 @@ const NursingDutiesSummary = () => {
       XLSX.writeFile(workbook, fileName);
 
       toast.success("Report exported successfully");
-    } catch (error) {
-      console.error("Failed to export nursing summary:", error);
+    } catch {
       toast.error("Failed to export report. Please try again.");
     }
   };

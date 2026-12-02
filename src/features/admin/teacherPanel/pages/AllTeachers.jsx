@@ -218,7 +218,6 @@ const AllTeachers = () => {
 
       toast.success(`${exportData.length} records exported successfully`);
     } catch (error) {
-      console.error("Teacher Excel export failed:", error);
       toast.error(
         error instanceof Error
           ? error.message
@@ -283,7 +282,7 @@ const AllTeachers = () => {
               </div>
 
               {/* --- States Management --- */}
-              <div className="min-h-[400px] flex flex-col">
+              <div className="min-h-100 flex flex-col">
                 {/* Loading State */}
                 {teachersLoading && (
                   <div className="flex flex-col items-center justify-center flex-1 p-12">
@@ -364,7 +363,7 @@ const AllTeachers = () => {
                             {/* Teacher Profile Header */}
                             <div className="flex flex-col justify-between gap-3 mb-8 lg:flex-row lg:items-center">
                               <div className="flex items-start gap-4">
-                                <div className="flex items-center justify-center flex-shrink-0 w-6 h-6 border rounded-full bg-slate-100 border-slate-200">
+                                <div className="flex items-center justify-center shrink-0 w-6 h-6 border rounded-full bg-slate-100 border-slate-200">
                                   <span className="text-xs font-semibold uppercase text-slate-600">
                                     {teacher?.teacherInfo?.userName?.substring(
                                       0,

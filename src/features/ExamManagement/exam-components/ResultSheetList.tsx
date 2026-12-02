@@ -496,10 +496,7 @@ export default function ResultSheetList() {
                           <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="font-semibold text-[#171918] tabular-nums">
                               {item.mcq}
-                              <span className="font-normal text-[#8c918e]">
-                                {" "}
-                                / 50
-                              </span>
+                              <span className="font-normal text-[#8c918e]"></span>
                             </div>
                             <div className="text-[11px] text-[#8c918e] mt-0.5 tabular-nums">
                               <span className="text-[#278a5d] font-medium">
@@ -512,10 +509,6 @@ export default function ResultSheetList() {
 
                           <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-[#171918] tabular-nums">
                             {item.written}
-                            <span className="font-normal text-[#8c918e]">
-                              {" "}
-                              / 50
-                            </span>
                           </td>
 
                           <td className="py-3.5 px-4 whitespace-nowrap">

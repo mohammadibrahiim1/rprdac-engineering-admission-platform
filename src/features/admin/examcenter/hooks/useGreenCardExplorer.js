@@ -360,8 +360,7 @@ export const useGreenCardExplorer = () => {
       XLSX.writeFile(workbook, fileName);
 
       toast.success("Excel file downloaded successfully!");
-    } catch (error) {
-      console.error("Failed to export Excel file:", error);
+    } catch {
       toast.error("Failed to export Excel file");
     }
   };

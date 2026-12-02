@@ -425,7 +425,6 @@ const AllStudents = () => {
       setIsExcelModalOpen(false);
       toast.success("Excel sheet exported successfully!");
     } catch (err) {
-      console.error("Failed to export Excel sheet:", err);
       toast.error("Failed to export Excel sheet.");
     }
   };
@@ -439,7 +438,7 @@ const AllStudents = () => {
     >
       <motion.section
         variants={itemVariants}
-        className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white"
+        className="relative overflow-hidden bg-linear-to-br from-slate-900 via-blue-950 to-indigo-950 text-white"
       >
         <div className="relative px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
@@ -448,7 +447,7 @@ const AllStudents = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
                 Live Registry Database
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-sky-100 to-sky-300">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-linear-to-r from-white via-sky-100 to-sky-300">
                 Students Registry
               </h1>
               <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">

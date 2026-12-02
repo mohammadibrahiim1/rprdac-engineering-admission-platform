@@ -24,7 +24,7 @@ export function AuthInitializer({ children }: AuthInitializerProps) {
       try {
         await dispatch(loadCurrentUser()).unwrap();
       } catch (error) {
-        console.info("No active session found.");
+        console.info("No  found.");
       }
     };
 

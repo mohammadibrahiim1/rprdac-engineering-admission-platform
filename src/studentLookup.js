@@ -5,15 +5,15 @@ const EXCEL_KEY = "rpr-external-students-demo-v1";
 
 // Normalize Student ID
 function normalizeId(id) {
-  return String(id ?? "").trim().toUpperCase();
+  return String(id ?? "")
+    .trim()
+    .toUpperCase();
 }
 
 // Load students from uploaded Excel files
 export function getExcelStudents() {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(EXCEL_KEY) || "null"
-    );
+    const saved = JSON.parse(localStorage.getItem(EXCEL_KEY) || "null");
 
     if (!saved) return [];
 
@@ -24,35 +24,31 @@ export function getExcelStudents() {
 
     // Multiple Excel file format
     if (Array.isArray(saved.files)) {
-      return saved.files.flatMap(
-        file => file.students || []
-      );
+      return saved.files.flatMap((file) => file.students || []);
     }
 
     return [];
-  } catch (error) {
-    console.error("Excel Student Error:", error);
+  } catch {
     return [];
   }
 }
 
 // Search student by ID
 export function findStudentById(studentId, websiteStudents = []) {
-
   const id = normalizeId(studentId);
 
   if (!id) return null;
 
   // Priority 1: Website Database
   const websiteStudent = websiteStudents.find(
-    student => normalizeId(student.id) === id
+    (student) => normalizeId(student.id) === id,
   );
 
   if (websiteStudent) {
     return {
       ...websiteStudent,
       source: "Website Student",
-      isExternal: false
+      isExternal: false,
     };
   }
 
@@ -60,14 +56,14 @@ export function findStudentById(studentId, websiteStudents = []) {
   const excelStudents = getExcelStudents();
 
   const excelStudent = excelStudents.find(
-    student => normalizeId(student.id) === id
+    (student) => normalizeId(student.id) === id,
   );
 
   if (excelStudent) {
     return {
       ...excelStudent,
       source: "External Student",
-      isExternal: true
+      isExternal: true,
     };
   }
 

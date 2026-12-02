@@ -345,7 +345,6 @@ const AllEmployees = () => {
 
       toast.success("Detailed report exported successfully");
     } catch (error) {
-      console.error("Failed to export employee report:", error);
       toast.error(
         error?.data?.message ||
           error?.message ||

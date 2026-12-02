@@ -58,7 +58,6 @@ export const exportUsersToExcel = (
 
     toast.success("Excel spreadsheet downloaded!");
   } catch (error) {
-    console.error("Failed to export users to Excel:", error);
     toast.error("Failed to export Excel spreadsheet.");
   }
 };

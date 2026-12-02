@@ -650,8 +650,7 @@ const Orders = () => {
       XLSX.writeFile(workbook, "Orders_RPR_DUET.xlsx");
 
       toast.success("Excel exported!");
-    } catch (error) {
-      console.error("Order Excel export failed:", error);
+    } catch {
       toast.error("Failed to export orders. Please try again.");
     }
   };

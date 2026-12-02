@@ -34,7 +34,6 @@ const AdmitCardPrintContainer: React.FC<AdmitCardPrintContainerProps> = ({
     onAfterPrint: () => {},
     onPrintError: (_errorLocation, error) => {
       toast.error("Print failed. Please try again.");
-      console.error("Print error:", error);
     },
   });
 

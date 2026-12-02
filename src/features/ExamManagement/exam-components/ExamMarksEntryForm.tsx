@@ -5,7 +5,6 @@ import {
   FileSpreadsheet,
   Search,
   CheckCircle2,
-  GraduationCap,
   Upload,
   X,
   Check,
@@ -397,7 +396,15 @@ export function ExamMarksEntryForm() {
                           placeholder={
                             isLoadingExams ? "Loading exams..." : "Choose exam"
                           }
-                        />
+                        >
+                          {selectedExam
+                            ? String(
+                                (selectedExam as ExamOption).title ??
+                                  (selectedExam as ExamOption).name ??
+                                  selectedExamId,
+                              )
+                            : undefined}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {filteredExams?.map((ex, idx) => {
@@ -544,7 +551,7 @@ export function ExamMarksEntryForm() {
                             </div>
                           </TableCell>
                         </TableRow>
-                      ) : filteredStudents.length > 0 ? (
+                      ) : filteredStudents?.length > 0 ? (
                         filteredStudents.map((student) => {
                           const formIdx = student._formIndex;
                           const rowWatched = watchedStudentsMarks?.[formIdx];
@@ -601,9 +608,7 @@ export function ExamMarksEntryForm() {
                                   aria-label={`${student.name ?? "Student"} answered`}
                                   {...register(
                                     `studentsMarks.${formIdx}.mcqAnswered`,
-                                    {
-                                      valueAsNumber: true,
-                                    },
+                                    { valueAsNumber: true },
                                   )}
                                   className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
                                 />
@@ -617,9 +622,7 @@ export function ExamMarksEntryForm() {
                                   aria-label={`${student.name ?? "Student"} correct`}
                                   {...register(
                                     `studentsMarks.${formIdx}.mcqCorrect`,
-                                    {
-                                      valueAsNumber: true,
-                                    },
+                                    { valueAsNumber: true },
                                   )}
                                   className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
                                 />
@@ -633,9 +636,7 @@ export function ExamMarksEntryForm() {
                                   aria-label={`${student.name ?? "Student"} incorrect`}
                                   {...register(
                                     `studentsMarks.${formIdx}.mcqIncorrect`,
-                                    {
-                                      valueAsNumber: true,
-                                    },
+                                    { valueAsNumber: true },
                                   )}
                                   className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
                                 />
@@ -650,9 +651,7 @@ export function ExamMarksEntryForm() {
                                   aria-label={`${student.name ?? "Student"} mcq marks`}
                                   {...register(
                                     `studentsMarks.${formIdx}.mcqMarks`,
-                                    {
-                                      valueAsNumber: true,
-                                    },
+                                    { valueAsNumber: true },
                                   )}
                                   className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
                                 />
@@ -667,9 +666,7 @@ export function ExamMarksEntryForm() {
                                   aria-label={`${student.name ?? "Student"} written marks`}
                                   {...register(
                                     `studentsMarks.${formIdx}.writtenMarks`,
-                                    {
-                                      valueAsNumber: true,
-                                    },
+                                    { valueAsNumber: true },
                                   )}
                                   className="mx-auto h-8 w-14 rounded-md border-slate-200 bg-white px-1 text-center text-sm tabular-nums"
                                 />

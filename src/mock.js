@@ -14,8 +14,7 @@ const BATCH_STORAGE_KEY = "rpr-custom-batches-v1";
 function getCustomBatches() {
   try {
     return JSON.parse(localStorage.getItem(BATCH_STORAGE_KEY) || "[]");
-  } catch (error) {
-    console.error("Batch loading error:", error);
+  } catch {
     return [];
   }
 }
@@ -44,8 +43,8 @@ function readState() {
     if (raw) {
       return JSON.parse(raw);
     }
-  } catch (error) {
-    console.error("Demo data read error:", error);
+  } catch {
+    /* empty */
   }
 
   return structuredClone(seed);

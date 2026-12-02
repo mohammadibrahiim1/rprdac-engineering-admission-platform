@@ -68,8 +68,7 @@ function loadUploadedFiles() {
     }
 
     return [];
-  } catch (error) {
-    console.error("Excel data read error:", error);
+  } catch {
     return [];
   }
 }
@@ -182,10 +181,9 @@ export default function StudentManagement() {
 
       setUploadedFiles(files);
       return true;
-    } catch (error) {
+    } catch {
       setNotice("Unable to save Excel data. Browser storage may be full.");
 
-      console.error(error);
       return false;
     }
   }

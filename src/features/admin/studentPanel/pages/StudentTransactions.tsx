@@ -234,7 +234,6 @@ const StudentTransactions: React.FC = () => {
 
       toast.success("Transaction report exported successfully!");
     } catch (error) {
-      console.error("Excel export error:", error);
       toast.error("Failed to export transaction report. Please try again.");
     }
   };

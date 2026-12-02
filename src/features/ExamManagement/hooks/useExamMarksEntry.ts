@@ -1,4 +1,10 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+} from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -22,6 +28,7 @@ import { useLazyGetStudentsQuery } from "@/features/admin/studentPanel/services/
 import {
   useGetExamsQuery,
   useCreateResultSheetsMutation,
+  useGetResultSheetsQuery,
 } from "../services/examApi";
 import { generateSessionOptions } from "@/features/admin/studentPanel/utils/sessionGenerator";
 
@@ -42,28 +49,59 @@ type ExcelMarkRecord = {
   writtenMarks?: number;
 };
 
+type MarksSnapshot = {
+  mcqAnswered: number;
+  mcqCorrect: number;
+  mcqIncorrect: number;
+  mcqMarks: number;
+  writtenMarks: number;
+};
+
 type RawStudentInput = {
   _id?: unknown;
   id?: unknown;
   studentId?: unknown;
+  rollNo?: unknown;
+  roll?: unknown;
   name?: unknown;
   phone?: unknown;
   guardianName?: unknown;
   guardianPhone?: unknown;
   guardianPhoneNumber?: unknown;
   batch?: unknown;
+  session?: unknown;
   department?: unknown;
   source?: unknown;
+};
+
+type ExistingResultRecord = {
+  _id?: string;
+  studentId?: string;
+  name?: string;
+  phone?: string;
+  guardianName?: string;
+  guardianPhone?: string;
+  batch?: string;
+  session?: string;
+  department?: string;
+  source?: string;
+  mcqAnswered?: number;
+  mcqCorrect?: number;
+  mcqIncorrect?: number;
+  mcqMarks?: number;
+  writtenMarks?: number;
 };
 
 type LookupStudent = IStudent & {
   guardianName: string;
   guardianPhone: string;
+  session?: string;
 };
 
 type ExamMarksRow = BulkExamMarksFormValues["studentsMarks"][number] & {
   guardianName: string;
   guardianPhone: string;
+  session?: string;
 };
 
 type StudentsApiResponse = unknown;
@@ -104,7 +142,6 @@ const normalizeStudentId = (value: unknown): string =>
     .replace(/\s+/g, "")
     .toUpperCase();
 
-/** EEE-9116 → 9116 */
 const getCoreStudentId = (value: unknown): string => {
   const normalized = normalizeStudentId(value);
   if (!normalized) return "";
@@ -143,17 +180,65 @@ const getErrorMessage = (err: unknown, fallback: string): string => {
   );
 };
 
+const hasEnteredAnyMarks = (student: {
+  mcqAnswered?: unknown;
+  mcqCorrect?: unknown;
+  mcqIncorrect?: unknown;
+  mcqMarks?: unknown;
+  writtenMarks?: unknown;
+}): boolean => {
+  return (
+    toSafeNumber(student.mcqAnswered, 0) > 0 ||
+    toSafeNumber(student.mcqCorrect, 0) > 0 ||
+    toSafeNumber(student.mcqIncorrect, 0) > 0 ||
+    toSafeNumber(student.mcqMarks, 0) > 0 ||
+    toSafeNumber(student.writtenMarks, 0) > 0
+  );
+};
+
+const isMarksChangedFromSnapshot = (
+  row: {
+    mcqAnswered?: unknown;
+    mcqCorrect?: unknown;
+    mcqIncorrect?: unknown;
+    mcqMarks?: unknown;
+    writtenMarks?: unknown;
+  },
+  snap?: MarksSnapshot,
+): boolean => {
+  const currAnswered = toSafeNumber(row.mcqAnswered, 0);
+  const currCorrect = toSafeNumber(row.mcqCorrect, 0);
+  const currIncorrect = toSafeNumber(row.mcqIncorrect, 0);
+  const currMcq = toSafeNumber(row.mcqMarks, 0);
+  const currWritten = toSafeNumber(row.writtenMarks, 0);
+
+  if (!snap) {
+    return hasEnteredAnyMarks(row);
+  }
+
+  return (
+    currAnswered !== snap.mcqAnswered ||
+    currCorrect !== snap.mcqCorrect ||
+    currIncorrect !== snap.mcqIncorrect ||
+    currMcq !== snap.mcqMarks ||
+    currWritten !== snap.writtenMarks
+  );
+};
+
 const toIStudent = (student: RawStudentInput): LookupStudent => ({
   _id: String(student._id ?? student.id ?? ""),
-  studentId: String(student.studentId ?? ""),
-  name: String(student.name ?? ""),
-  phone: String(student.phone ?? ""),
-  guardianName: String(student.guardianName ?? ""),
+  studentId: String(
+    student.studentId ?? student.rollNo ?? student.roll ?? "",
+  ).trim(),
+  name: String(student.name ?? "").trim(),
+  phone: String(student.phone ?? "").trim(),
+  guardianName: String(student.guardianName ?? "").trim(),
   guardianPhone: String(
     student.guardianPhone ?? student.guardianPhoneNumber ?? "",
-  ),
-  batch: String(student.batch ?? ""),
-  department: String(student.department ?? ""),
+  ).trim(),
+  batch: String(student.batch ?? "").trim(),
+  session: String(student.session ?? "").trim(),
+  department: String(student.department ?? "").trim(),
   source: student.source === "external" ? "external" : "internal",
 });
 
@@ -161,7 +246,9 @@ const extractStudentsFromResponse = (
   response: StudentsApiResponse,
 ): LookupStudent[] => {
   if (Array.isArray(response)) {
-    return response.map((item) => toIStudent((item ?? {}) as RawStudentInput));
+    return response
+      .map((item) => toIStudent((item ?? {}) as RawStudentInput))
+      .filter((s) => Boolean(normalizeStudentId(s.studentId)));
   }
 
   if (!response || typeof response !== "object") {
@@ -184,7 +271,28 @@ const extractStudentsFromResponse = (
     }
   }
 
-  return rawList.map((item) => toIStudent((item ?? {}) as RawStudentInput));
+  return rawList
+    .map((item) => toIStudent((item ?? {}) as RawStudentInput))
+    .filter((s) => Boolean(normalizeStudentId(s.studentId)));
+};
+
+const extractResultSheetsFromResponse = (
+  response: unknown,
+): ExistingResultRecord[] => {
+  if (Array.isArray(response)) {
+    return response as ExistingResultRecord[];
+  }
+  if (!response || typeof response !== "object") {
+    return [];
+  }
+  const payload = response as Record<string, unknown>;
+  if (Array.isArray(payload.data)) {
+    return payload.data as ExistingResultRecord[];
+  }
+  if (Array.isArray(payload.results)) {
+    return payload.results as ExistingResultRecord[];
+  }
+  return [];
 };
 
 const validateExcelMarksAgainstExam = (
@@ -206,6 +314,7 @@ const validateExcelMarksAgainstExam = (
         `Roll ${studentId}: MCQ marks ${mcqMarks} cannot exceed ${maxMcq}.`,
       );
     }
+
     if (writtenMarks > maxWritten) {
       errors.push(
         `Roll ${studentId}: Written marks ${writtenMarks} cannot exceed ${maxWritten}.`,
@@ -219,15 +328,95 @@ const validateExcelMarksAgainstExam = (
 export function useExamMarksEntry() {
   const [examBatchSearch, setExamBatchSearch] = useState("");
   const [studentSearchQuery, setStudentSearchQuery] = useState("");
+  const [debouncedStudentId, setDebouncedStudentId] = useState("");
   const [startStudentId, setStartStudentId] = useState("");
+  const [debouncedStartId, setDebouncedStartId] = useState("");
   const [endStudentId, setEndStudentId] = useState("");
+  const [debouncedEndId, setDebouncedEndId] = useState("");
   const [session, setSession] = useState("");
   const [isBatchDropdownOpen, setIsBatchDropdownOpen] = useState(false);
   const [excelFileName, setExcelFileName] = useState("");
 
-  // ✅ FIXED — never use `useRef | null` or `useRef | (null > null)`
   const lastExcelMapRef = useRef<Map<string, ExcelMarkRecord> | null>(null);
-  const requestCounterRef = useRef(0);
+
+  const requestCounterRef = useRef<number>(0);
+
+  const initialMarksSnapshotRef = useRef<Map<string, MarksSnapshot>>(
+    new Map<string, MarksSnapshot>(),
+  );
+
+  const getSnapshotMap = useCallback((): Map<string, MarksSnapshot> => {
+    if (!(initialMarksSnapshotRef.current instanceof Map)) {
+      initialMarksSnapshotRef.current = new Map<string, MarksSnapshot>();
+    }
+    return initialMarksSnapshotRef.current;
+  }, []);
+
+  const clearSnapshot = useCallback(() => {
+    getSnapshotMap().clear();
+  }, [getSnapshotMap]);
+
+  const getExcelMap = useCallback((): Map<string, ExcelMarkRecord> | null => {
+    return lastExcelMapRef.current instanceof Map
+      ? lastExcelMapRef.current
+      : null;
+  }, []);
+
+  const setExcelMap = useCallback(
+    (map: Map<string, ExcelMarkRecord> | null) => {
+      lastExcelMapRef.current = map;
+    },
+    [],
+  );
+
+  const clearExcelRef = useCallback(() => {
+    setExcelMap(null);
+  }, [setExcelMap]);
+
+  const makeRowKey = useCallback(
+    (
+      studentId: unknown,
+      rowBatch?: unknown,
+      fallbackBatch?: string,
+      rowSession?: unknown,
+      fallbackSession?: string,
+    ) => {
+      const idPart = normalizeStudentId(studentId);
+      const batchPart = String(rowBatch ?? fallbackBatch ?? "")
+        .trim()
+        .toLowerCase();
+      const sessionPart = String(rowSession ?? fallbackSession ?? "")
+        .trim()
+        .toLowerCase();
+      return `${idPart}__${batchPart}__${sessionPart}`;
+    },
+    [],
+  );
+
+  const saveSnapshotForRows = useCallback(
+    (rows: ExamMarksRow[], activeBatch: string, activeSession: string) => {
+      const nextSnap = new Map<string, MarksSnapshot>();
+      for (const r of rows) {
+        if (!normalizeStudentId(r.studentId)) continue;
+        const key = makeRowKey(
+          r.studentId,
+          r.batch,
+          activeBatch,
+          r.session,
+          activeSession,
+        );
+        nextSnap.set(key, {
+          mcqAnswered: toSafeNumber(r.mcqAnswered, 0),
+          mcqCorrect: toSafeNumber(r.mcqCorrect, 0),
+          mcqIncorrect: toSafeNumber(r.mcqIncorrect, 0),
+          mcqMarks: toSafeNumber(r.mcqMarks, 0),
+          writtenMarks: toSafeNumber(r.writtenMarks, 0),
+        });
+      }
+      initialMarksSnapshotRef.current = nextSnap;
+    },
+    [makeRowKey],
+  );
 
   const nextRequestId = useCallback((): number => {
     requestCounterRef.current += 1;
@@ -237,6 +426,15 @@ export function useExamMarksEntry() {
   const isLatestRequest = useCallback((id: number): boolean => {
     return requestCounterRef.current === id;
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedStudentId(studentSearchQuery.trim());
+      setDebouncedStartId(startStudentId.trim());
+      setDebouncedEndId(endStudentId.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [studentSearchQuery, startStudentId, endStudentId]);
 
   const sessionOptions = useMemo(() => generateSessionOptions(), []);
 
@@ -284,6 +482,36 @@ export function useExamMarksEntry() {
     skip: !selectedBatchId && !session.trim(),
   });
 
+  const trimmedSession = session.trim();
+
+  const {
+    data: resultsResponse,
+    isLoading: isLoadingResults,
+    isFetching: isFetchingResults,
+    refetch: refetchResults,
+  } = useGetResultSheetsQuery(
+    {
+      studentId: debouncedStudentId || undefined,
+      studentStartId: debouncedStartId || undefined,
+      studentEndId: debouncedEndId || undefined,
+      batch:
+        selectedBatch && selectedBatch.toLowerCase() !== "all"
+          ? selectedBatch
+          : undefined,
+      session:
+        trimmedSession && trimmedSession.toLowerCase() !== "all"
+          ? trimmedSession
+          : undefined,
+      examId:
+        selectedExamId && selectedExamId !== "all" ? selectedExamId : undefined,
+      page: 1,
+      limit: "all",
+    },
+    {
+      skip: !selectedExamId || selectedExamId === "all" || !trimmedSession,
+    },
+  );
+
   const [createResultSheets, { isLoading: isSubmitting }] =
     useCreateResultSheetsMutation();
 
@@ -302,6 +530,133 @@ export function useExamMarksEntry() {
     [exams, selectedExamId],
   );
 
+  const existingResultsMap = useMemo(() => {
+    const list = extractResultSheetsFromResponse(resultsResponse);
+    const map = new Map<string, ExistingResultRecord>();
+
+    for (const item of list) {
+      if (
+        trimmedSession &&
+        item.session &&
+        String(item.session).trim().toLowerCase() !==
+          trimmedSession.toLowerCase()
+      ) {
+        continue;
+      }
+
+      const fullId = normalizeStudentId(item.studentId);
+      const coreId = getCoreStudentId(item.studentId);
+
+      if (fullId) map.set(fullId, item);
+      if (coreId) map.set(coreId, item);
+    }
+    return map;
+  }, [resultsResponse, trimmedSession]);
+
+  const existingResultsMapRef = useRef(existingResultsMap);
+  useEffect(() => {
+    existingResultsMapRef.current = existingResultsMap;
+  }, [existingResultsMap]);
+
+  // ─── Hydrate previous marks from Result Sheet ─────────────────────────────
+  useEffect(() => {
+    if (!selectedExamId || !trimmedSession || isFetchingResults) return;
+
+    const activeExcel = getExcelMap();
+    if (activeExcel && activeExcel.size > 0) return;
+
+    const currentRows = (form.getValues("studentsMarks") ||
+      []) as ExamMarksRow[];
+
+    if (currentRows.length === 0) return;
+    if (existingResultsMap.size === 0) return;
+
+    const snapMap = getSnapshotMap();
+    let hasUpdates = false;
+
+    currentRows.forEach((row, index) => {
+      const fullId = normalizeStudentId(row.studentId);
+      const coreId = getCoreStudentId(row.studentId);
+
+      const prev =
+        existingResultsMap.get(fullId) || existingResultsMap.get(coreId);
+
+      if (!prev) return;
+
+      const prevAnswered = toSafeNumber(prev.mcqAnswered, 0);
+      const prevCorrect = toSafeNumber(prev.mcqCorrect, 0);
+      const prevIncorrect = toSafeNumber(prev.mcqIncorrect, 0);
+      const prevMcq = toSafeNumber(prev.mcqMarks, 0);
+      const prevWritten = toSafeNumber(prev.writtenMarks, 0);
+
+      // Only update if the current values are still 0 (or different from previous)
+      const currentMcq = toSafeNumber(row.mcqMarks, 0);
+      const currentWritten = toSafeNumber(row.writtenMarks, 0);
+
+      if (
+        currentMcq === 0 &&
+        currentWritten === 0 &&
+        (prevMcq > 0 || prevWritten > 0)
+      ) {
+        form.setValue(`studentsMarks.${index}.mcqAnswered`, prevAnswered, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+        form.setValue(`studentsMarks.${index}.mcqCorrect`, prevCorrect, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+        form.setValue(`studentsMarks.${index}.mcqIncorrect`, prevIncorrect, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+        form.setValue(`studentsMarks.${index}.mcqMarks`, prevMcq, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+        form.setValue(`studentsMarks.${index}.writtenMarks`, prevWritten, {
+          shouldDirty: false,
+          shouldValidate: false,
+        });
+
+        const key = makeRowKey(
+          row.studentId,
+          row.batch,
+          selectedBatch,
+          row.session,
+          trimmedSession,
+        );
+
+        snapMap.set(key, {
+          mcqAnswered: prevAnswered,
+          mcqCorrect: prevCorrect,
+          mcqIncorrect: prevIncorrect,
+          mcqMarks: prevMcq,
+          writtenMarks: prevWritten,
+        });
+
+        hasUpdates = true;
+      }
+    });
+
+    // Force re-render of the form if we updated values
+    if (hasUpdates) {
+      // This triggers a re-render so the number inputs show the new values
+      form.trigger();
+    }
+  }, [
+    selectedExamId,
+    trimmedSession,
+    resultsResponse,
+    isFetchingResults,
+    existingResultsMap,
+    selectedBatch,
+    form,
+    makeRowKey,
+    getExcelMap,
+    getSnapshotMap,
+  ]);
+
   const fetchAndPopulateStudents = useCallback(
     async (
       filter: BackendStudentFilter,
@@ -316,11 +671,18 @@ export function useExamMarksEntry() {
       const preserveExistingMarks = options?.preserveExistingMarks ?? true;
       const showToast = options?.showToast ?? true;
 
+      const activeSession = (filter.session ?? trimmedSession).trim();
+      if (!activeSession) {
+        replace([]);
+        clearSnapshot();
+        return;
+      }
+
       const queryArgs: Record<string, string | number> = {
+        session: activeSession,
         limit: "all",
       };
 
-      if (filter.session?.trim()) queryArgs.session = filter.session.trim();
       if (filter.batch?.trim()) queryArgs.batch = filter.batch.trim();
       if (filter.studentId?.trim()) {
         queryArgs.studentId = normalizeStudentId(filter.studentId);
@@ -342,10 +704,29 @@ export function useExamMarksEntry() {
 
       if (!isLatestRequest(reqId)) return;
 
-      const fetchedStudents = extractStudentsFromResponse(response);
+      const rawStudents = extractStudentsFromResponse(response);
+
+      const uniqueStudentMap = new Map<string, LookupStudent>();
+      for (const st of rawStudents) {
+        const key = makeRowKey(
+          st.studentId,
+          st.batch,
+          filter.batch,
+          st.session,
+          activeSession,
+        );
+        if (!uniqueStudentMap.has(key)) {
+          uniqueStudentMap.set(key, st);
+        }
+      }
+      const fetchedStudents = Array.from(uniqueStudentMap.values());
+
       const fallbackBatch = filter.batch?.trim() || "";
 
-      // ── Excel match path ──────────────────────────────────────────────
+      // Always use the latest results map
+      const prevResultsMap = existingResultsMapRef.current;
+
+      // ── Excel mode ───────────────────────────────────────────────────────
       if (excelMap && excelMap.size > 0) {
         const dbStudentByCoreId = new Map<string, LookupStudent>();
         for (const student of fetchedStudents) {
@@ -359,13 +740,17 @@ export function useExamMarksEntry() {
         const missingIds: string[] = [];
 
         for (const [excelCoreId, excelRecord] of excelMap.entries()) {
-          const coreId = getCoreStudentId(excelCoreId);
-          const dbStudent = dbStudentByCoreId.get(coreId);
+          const normalizedId = normalizeStudentId(excelCoreId);
+          const dbStudent = dbStudentByCoreId.get(normalizedId);
 
           if (!dbStudent) {
-            missingIds.push(coreId);
+            missingIds.push(normalizedId);
             continue;
           }
+
+          const prevResult =
+            prevResultsMap.get(normalizeStudentId(dbStudent.studentId)) ||
+            prevResultsMap.get(normalizedId);
 
           mergedRows.push({
             studentId: dbStudent.studentId,
@@ -374,24 +759,42 @@ export function useExamMarksEntry() {
             guardianName: dbStudent.guardianName || "",
             guardianPhone: dbStudent.guardianPhone || "",
             batch: dbStudent.batch || fallbackBatch,
+            session: dbStudent.session || activeSession,
             department: dbStudent.department || "",
             source: dbStudent.source === "external" ? "external" : "internal",
-            mcqAnswered: toSafeNumber(excelRecord.mcqAnswered, 0),
-            mcqCorrect: toSafeNumber(excelRecord.mcqCorrect, 0),
-            mcqIncorrect: toSafeNumber(excelRecord.mcqIncorrect, 0),
-            mcqMarks: toSafeNumber(excelRecord.mcqMarks, 0),
-            writtenMarks: toSafeNumber(excelRecord.writtenMarks, 0),
+            mcqAnswered:
+              excelRecord.mcqAnswered !== undefined
+                ? toSafeNumber(excelRecord.mcqAnswered, 0)
+                : toSafeNumber(prevResult?.mcqAnswered, 0),
+            mcqCorrect:
+              excelRecord.mcqCorrect !== undefined
+                ? toSafeNumber(excelRecord.mcqCorrect, 0)
+                : toSafeNumber(prevResult?.mcqCorrect, 0),
+            mcqIncorrect:
+              excelRecord.mcqIncorrect !== undefined
+                ? toSafeNumber(excelRecord.mcqIncorrect, 0)
+                : toSafeNumber(prevResult?.mcqIncorrect, 0),
+            mcqMarks:
+              excelRecord.mcqMarks !== undefined
+                ? toSafeNumber(excelRecord.mcqMarks, 0)
+                : toSafeNumber(prevResult?.mcqMarks, 0),
+            writtenMarks:
+              excelRecord.writtenMarks !== undefined
+                ? toSafeNumber(excelRecord.writtenMarks, 0)
+                : toSafeNumber(prevResult?.writtenMarks, 0),
           });
         }
 
         if (mergedRows.length === 0) {
           replace([]);
+          clearSnapshot();
           throw new Error(
-            "Excel-এর কোনো Roll No নির্বাচিত ফিল্টারের student-এর সঙ্গে মিলেনি।",
+            "Excel-এর কোনো Roll No নির্বাচিত session-এর student-এর সঙ্গে মিলেনি।",
           );
         }
 
         replace(mergedRows);
+        saveSnapshotForRows(mergedRows, fallbackBatch, activeSession);
 
         if (showToast) {
           toast.success(
@@ -399,37 +802,62 @@ export function useExamMarksEntry() {
             {
               description:
                 missingIds.length > 0
-                  ? `${missingIds.length}টি Roll No পাওয়া যায়নি: ${missingIds
+                  ? `${missingIds.length}টি Roll No এই session-এ পাওয়া যায়নি: ${missingIds
                       .slice(0, 8)
                       .join(", ")}${missingIds.length > 8 ? "…" : ""}`
-                  : "Excel-এর সব Roll No student-দের সাথে মিলেছে।",
+                  : "Excel-এর সব Roll No selected session-এর student-দের সাথে মিলেছে।",
             },
           );
         }
         return;
       }
 
-      // ── Normal filter path (batch / session / range / search) ─────────
+      // ── Normal load ──────────────────────────────────────────────────────
       if (fetchedStudents.length === 0) {
         replace([]);
+        clearSnapshot();
         if (showToast) {
-          toast.info("প্রদত্ত তথ্য অনুযায়ী কোনো student পাওয়া যায়নি।");
+          toast.info("প্রদত্ত তথ্য অনুযায়ী কোনো student পাওয়া যায়নি।");
         }
         return;
       }
 
       const currentFormRows = preserveExistingMarks
-        ? form.getValues("studentsMarks") || []
+        ? ((form.getValues("studentsMarks") || []) as ExamMarksRow[])
         : [];
 
-      const existingMarksMap = new Map(
-        currentFormRows.map((row) => [getCoreStudentId(row.studentId), row]),
-      );
+      const localRowMap = new Map<string, ExamMarksRow>();
+      for (const r of currentFormRows) {
+        const k = makeRowKey(
+          r.studentId,
+          r.batch,
+          fallbackBatch,
+          r.session,
+          activeSession,
+        );
+        localRowMap.set(k, r);
+      }
+
+      const snapMap = getSnapshotMap();
 
       const rows: ExamMarksRow[] = fetchedStudents.map((student) => {
-        const existing = existingMarksMap.get(
-          getCoreStudentId(student.studentId),
+        const fullId = normalizeStudentId(student.studentId);
+        const coreId = getCoreStudentId(student.studentId);
+        const rowKey = makeRowKey(
+          student.studentId,
+          student.batch,
+          fallbackBatch,
+          student.session,
+          activeSession,
         );
+
+        const localExisting = localRowMap.get(rowKey);
+        const localSnap = snapMap.get(rowKey);
+        const prevResult =
+          prevResultsMap.get(fullId) || prevResultsMap.get(coreId);
+
+        const wasLocallyModified =
+          localExisting && isMarksChangedFromSnapshot(localExisting, localSnap);
 
         return {
           studentId: student.studentId,
@@ -438,23 +866,48 @@ export function useExamMarksEntry() {
           guardianName: student.guardianName || "",
           guardianPhone: student.guardianPhone || "",
           batch: student.batch || fallbackBatch,
+          session: student.session || activeSession,
           department: student.department || "",
           source: student.source === "external" ? "external" : "internal",
-          mcqAnswered: existing ? toSafeNumber(existing.mcqAnswered, 0) : 0,
-          mcqCorrect: existing ? toSafeNumber(existing.mcqCorrect, 0) : 0,
-          mcqIncorrect: existing ? toSafeNumber(existing.mcqIncorrect, 0) : 0,
-          mcqMarks: existing ? toSafeNumber(existing.mcqMarks, 0) : 0,
-          writtenMarks: existing ? toSafeNumber(existing.writtenMarks, 0) : 0,
+
+          // Prefer previous Result Sheet marks
+          mcqAnswered: wasLocallyModified
+            ? toSafeNumber(localExisting?.mcqAnswered, 0)
+            : toSafeNumber(prevResult?.mcqAnswered, 0),
+          mcqCorrect: wasLocallyModified
+            ? toSafeNumber(localExisting?.mcqCorrect, 0)
+            : toSafeNumber(prevResult?.mcqCorrect, 0),
+          mcqIncorrect: wasLocallyModified
+            ? toSafeNumber(localExisting?.mcqIncorrect, 0)
+            : toSafeNumber(prevResult?.mcqIncorrect, 0),
+          mcqMarks: wasLocallyModified
+            ? toSafeNumber(localExisting?.mcqMarks, 0)
+            : toSafeNumber(prevResult?.mcqMarks, 0),
+          writtenMarks: wasLocallyModified
+            ? toSafeNumber(localExisting?.writtenMarks, 0)
+            : toSafeNumber(prevResult?.writtenMarks, 0),
         };
       });
 
       replace(rows);
+      saveSnapshotForRows(rows, fallbackBatch, activeSession);
 
       if (showToast) {
         toast.success(`${rows.length} জন student লোড হয়েছে।`);
       }
     },
-    [nextRequestId, isLatestRequest, triggerGetStudents, replace, form],
+    [
+      nextRequestId,
+      isLatestRequest,
+      trimmedSession,
+      triggerGetStudents,
+      replace,
+      clearSnapshot,
+      makeRowKey,
+      saveSnapshotForRows,
+      getSnapshotMap,
+      form,
+    ],
   );
 
   const syncStudentsFromBackend = useCallback(
@@ -464,10 +917,10 @@ export function useExamMarksEntry() {
       excelStudentMap: Map<string, ExcelMarkRecord>,
       options?: { showToast?: boolean },
     ) => {
-      const trimmedSession = targetSession.trim();
-      const trimmedBatch = batchTitle.trim();
+      const cleanSession = targetSession.trim();
+      const cleanBatch = batchTitle.trim();
 
-      if (!trimmedSession) {
+      if (!cleanSession) {
         throw new Error("Session নির্বাচন করা বাধ্যতামূলক।");
       }
 
@@ -489,13 +942,13 @@ export function useExamMarksEntry() {
       }
 
       const excelIds = Array.from(excelStudentMap.keys())
-        .map((id) => getCoreStudentId(id))
+        .map((id) => normalizeStudentId(id))
         .filter(Boolean);
 
       await fetchAndPopulateStudents(
         {
-          session: trimmedSession,
-          ...(trimmedBatch ? { batch: trimmedBatch } : {}),
+          session: cleanSession,
+          ...(cleanBatch ? { batch: cleanBatch } : {}),
           ...(excelIds.length > 0 ? { studentIds: excelIds.join(",") } : {}),
         },
         {
@@ -508,74 +961,16 @@ export function useExamMarksEntry() {
     [selectedExam, fetchAndPopulateStudents],
   );
 
-  /** Search by single ID or start–end range */
-  const handleSearchStudentsByIdOrRange = useCallback(
-    async (override?: {
-      startId?: string;
-      endId?: string;
-      studentIdOrQuery?: string;
-    }) => {
-      const startVal = (override?.startId ?? startStudentId).trim();
-      const endVal = (override?.endId ?? endStudentId).trim();
-      const queryVal = (
-        override?.studentIdOrQuery ?? studentSearchQuery
-      ).trim();
-      const trimmedSession = session.trim();
-      const trimmedBatch = selectedBatch.trim();
-
-      if (
-        !startVal &&
-        !endVal &&
-        !queryVal &&
-        !trimmedSession &&
-        !trimmedBatch
-      ) {
-        toast.error("Student ID, Start/End ID, Session অথবা Batch দিন।");
-        return;
-      }
-
-      lastExcelMapRef.current = null;
-      setExcelFileName("");
-
-      try {
-        await fetchAndPopulateStudents(
-          {
-            ...(trimmedSession ? { session: trimmedSession } : {}),
-            ...(trimmedBatch ? { batch: trimmedBatch } : {}),
-            ...(startVal ? { startStudentId: startVal } : {}),
-            ...(endVal ? { endStudentId: endVal } : {}),
-            ...(queryVal ? { studentId: queryVal, search: queryVal } : {}),
-          },
-          {
-            excelMap: null,
-            preserveExistingMarks: true,
-            showToast: true,
-          },
-        );
-      } catch (err: unknown) {
-        toast.error(getErrorMessage(err, "Student খুঁজে পাওয়া যায়নি।"));
-      }
-    },
-    [
-      startStudentId,
-      endStudentId,
-      studentSearchQuery,
-      session,
-      selectedBatch,
-      fetchAndPopulateStudents,
-    ],
-  );
-
-  // Validate excel marks when exam changes
   useEffect(() => {
-    const excelMap = lastExcelMapRef.current;
+    const excelMap = getExcelMap();
     if (!excelMap || !selectedExam) return;
 
     const errors = validateExcelMarksAgainstExam(excelMap, selectedExam);
     if (errors.length > 0) {
       nextRequestId();
-      lastExcelMapRef.current = null;
+      clearExcelRef();
       replace([]);
+      clearSnapshot();
       setExcelFileName("");
       toast.error(
         `Selected exam-এর maximum marks অতিক্রম করেছে:\n${errors
@@ -583,26 +978,33 @@ export function useExamMarksEntry() {
           .join("\n")}`,
       );
     }
-  }, [selectedExam, replace, nextRequestId]);
+  }, [
+    selectedExam,
+    replace,
+    nextRequestId,
+    clearExcelRef,
+    clearSnapshot,
+    getExcelMap,
+  ]);
 
-  // Re-sync on session / batch change when excel is loaded
   useEffect(() => {
-    const trimmedSession = session.trim();
-    const trimmedBatch = selectedBatch.trim();
-    const excelMap = lastExcelMapRef.current;
+    const cleanBatch = selectedBatch.trim();
+    const excelMap = getExcelMap();
+
+    if (!trimmedSession) {
+      nextRequestId();
+      clearExcelRef();
+      replace([]);
+      clearSnapshot();
+      setExcelFileName("");
+      return;
+    }
 
     if (excelMap && excelMap.size > 0) {
-      if (!trimmedSession) {
-        nextRequestId();
-        lastExcelMapRef.current = null;
-        replace([]);
-        setExcelFileName("");
-        return;
-      }
-
-      syncStudentsFromBackend(trimmedSession, trimmedBatch, excelMap).catch(
+      syncStudentsFromBackend(trimmedSession, cleanBatch, excelMap).catch(
         (err: unknown) => {
           replace([]);
+          clearSnapshot();
           toast.error(
             getErrorMessage(err, "Session অনুযায়ী student লোড করা যায়নি।"),
           );
@@ -611,39 +1013,42 @@ export function useExamMarksEntry() {
       return;
     }
 
-    // No excel: load by batch and/or session only when something is selected
-    if (trimmedBatch || trimmedSession) {
-      fetchAndPopulateStudents(
-        {
-          ...(trimmedSession ? { session: trimmedSession } : {}),
-          ...(trimmedBatch ? { batch: trimmedBatch } : {}),
-        },
-        {
-          excelMap: null,
-          preserveExistingMarks: true,
-          showToast: false,
-        },
-      ).catch((err: unknown) => {
-        replace([]);
-        toast.error(
-          getErrorMessage(
-            err,
-            "Batch/Session অনুযায়ী student লোড করা যায়নি।",
-          ),
-        );
-      });
-    } else {
-      nextRequestId();
+    fetchAndPopulateStudents(
+      {
+        session: trimmedSession,
+        ...(cleanBatch ? { batch: cleanBatch } : {}),
+        ...(debouncedStartId ? { startStudentId: debouncedStartId } : {}),
+        ...(debouncedEndId ? { endStudentId: debouncedEndId } : {}),
+        ...(debouncedStudentId
+          ? { studentId: debouncedStudentId, search: debouncedStudentId }
+          : {}),
+      },
+      {
+        excelMap: null,
+        preserveExistingMarks: true,
+        showToast: false,
+      },
+    ).catch((err: unknown) => {
       replace([]);
-    }
+      clearSnapshot();
+      toast.error(
+        getErrorMessage(err, "Session অনুযায়ী student লোড করা যায়নি।"),
+      );
+    });
   }, [
-    session,
+    trimmedSession,
     selectedBatchId,
     selectedBatch,
+    debouncedStudentId,
+    debouncedStartId,
+    debouncedEndId,
     replace,
     syncStudentsFromBackend,
     fetchAndPopulateStudents,
     nextRequestId,
+    clearExcelRef,
+    clearSnapshot,
+    getExcelMap,
   ]);
 
   const filteredStudents = useMemo(() => {
@@ -676,7 +1081,7 @@ export function useExamMarksEntry() {
       return;
     }
 
-    if (!session.trim()) {
+    if (!trimmedSession) {
       toast.error("প্রথমে একটি Session সিলেক্ট করুন।");
       e.target.value = "";
       return;
@@ -921,13 +1326,15 @@ export function useExamMarksEntry() {
           );
         }
 
-        lastExcelMapRef.current = excelStudentMap;
+        setExcelMap(excelStudentMap);
         setExcelFileName(file.name);
 
-        await syncStudentsFromBackend(session, selectedBatch, excelStudentMap);
+        await syncStudentsFromBackend(
+          trimmedSession,
+          selectedBatch,
+          excelStudentMap,
+        );
       } catch (err: unknown) {
-        setExcelFileName("");
-        lastExcelMapRef.current = null;
         toast.error(getErrorMessage(err, "Excel upload failed."));
       } finally {
         e.target.value = "";
@@ -935,8 +1342,6 @@ export function useExamMarksEntry() {
     };
 
     reader.onerror = () => {
-      setExcelFileName("");
-      lastExcelMapRef.current = null;
       toast.error("Failed to read Excel file.");
       e.target.value = "";
     };
@@ -944,46 +1349,10 @@ export function useExamMarksEntry() {
     reader.readAsArrayBuffer(file);
   };
 
-  const handleSessionBatchLookup = async () => {
-    const trimmedSession = session.trim();
-    const trimmedBatch = selectedBatch.trim();
-    const startVal = startStudentId.trim();
-    const endVal = endStudentId.trim();
-    const queryVal = studentSearchQuery.trim();
-
-    if (!trimmedSession && !trimmedBatch && !startVal && !endVal && !queryVal) {
-      toast.error("প্রথমে Session, Batch অথবা Student ID / Range দিন।");
-      return;
-    }
-
-    lastExcelMapRef.current = null;
-    setExcelFileName("");
-
-    try {
-      await fetchAndPopulateStudents(
-        {
-          ...(trimmedSession ? { session: trimmedSession } : {}),
-          ...(trimmedBatch ? { batch: trimmedBatch } : {}),
-          ...(startVal ? { startStudentId: startVal } : {}),
-          ...(endVal ? { endStudentId: endVal } : {}),
-          ...(queryVal ? { studentId: queryVal, search: queryVal } : {}),
-        },
-        {
-          excelMap: null,
-          preserveExistingMarks: true,
-          showToast: true,
-        },
-      );
-    } catch (err: unknown) {
-      replace([]);
-      toast.error(
-        getErrorMessage(err, "Session/Batch অনুযায়ী student লোড করা যায়নি।"),
-      );
-    }
-  };
-
   const handleClearForm = () => {
     nextRequestId();
+    clearExcelRef();
+    clearSnapshot();
 
     form.reset({
       batchId: "",
@@ -991,13 +1360,14 @@ export function useExamMarksEntry() {
       studentsMarks: [],
     });
 
-    lastExcelMapRef.current = null;
-
     replace([]);
     setExcelFileName("");
     setStudentSearchQuery("");
+    setDebouncedStudentId("");
     setStartStudentId("");
+    setDebouncedStartId("");
     setEndStudentId("");
+    setDebouncedEndId("");
     setSession("");
     setExamBatchSearch("");
     setIsBatchDropdownOpen(false);
@@ -1012,10 +1382,66 @@ export function useExamMarksEntry() {
         return;
       }
 
-      if (!values.studentsMarks?.length) {
+      if (!trimmedSession) {
+        toast.error("Please select an academic session.");
+        return;
+      }
+
+      const allRows = (values.studentsMarks ?? []) as ExamMarksRow[];
+      if (!allRows.length) {
         toast.error("No student data available to submit.");
         return;
       }
+
+      const activeExcel = getExcelMap();
+      const isExcelMode = Boolean(activeExcel && activeExcel.size > 0);
+      const snapMap = getSnapshotMap();
+
+      const changedRows = allRows.filter((student) => {
+        if (!normalizeStudentId(student.studentId)) return false;
+        const key = makeRowKey(
+          student.studentId,
+          student.batch,
+          selectedBatch,
+          student.session,
+          trimmedSession,
+        );
+        const snap = snapMap.get(key);
+        return isMarksChangedFromSnapshot(student, snap);
+      });
+
+      const candidateRows =
+        changedRows.length > 0
+          ? changedRows
+          : isExcelMode
+            ? allRows.filter(
+                (student) =>
+                  Boolean(normalizeStudentId(student.studentId)) &&
+                  hasEnteredAnyMarks(student),
+              )
+            : [];
+
+      if (!candidateRows.length) {
+        toast.error(
+          "যেকোনো একজন student-এর marks পরিবর্তন বা entry করে তারপর submit করুন।",
+        );
+        return;
+      }
+
+      const uniqueRowsMap = new Map<string, ExamMarksRow>();
+      for (const row of candidateRows) {
+        const key = makeRowKey(
+          row.studentId,
+          row.batch,
+          selectedBatch,
+          row.session,
+          trimmedSession,
+        );
+        if (!normalizeStudentId(row.studentId)) continue;
+        uniqueRowsMap.set(key, row);
+      }
+
+      const rowsToSubmit = Array.from(uniqueRowsMap.values());
 
       const examFullMarks = toSafeNumber(selectedExam.fullMarks, 0);
       const maxMcqMarks = toSafeNumber(selectedExam.mcqFullMarks, 0);
@@ -1026,17 +1452,8 @@ export function useExamMarksEntry() {
         return;
       }
 
-      const studentIds = values.studentsMarks.map((student) =>
-        normalizeStudentId(student.studentId),
-      );
-
-      if (new Set(studentIds).size !== studentIds.length) {
-        toast.error("Duplicate student IDs found in the table.");
-        return;
-      }
-
-      const formattedStudentsMarks: StudentMarkPayloadItem[] =
-        values.studentsMarks.map((student) => {
+      const formattedStudentsMarks: StudentMarkPayloadItem[] = rowsToSubmit.map(
+        (student) => {
           const mcqMarks = toSafeNumber(student.mcqMarks);
           const writtenMarks = toSafeNumber(student.writtenMarks);
 
@@ -1052,7 +1469,9 @@ export function useExamMarksEntry() {
             );
           }
 
-          const studentBatch = String(student.batch ?? "").trim();
+          const studentBatch = String(
+            student.batch ?? selectedBatch ?? "",
+          ).trim();
 
           if (!studentBatch) {
             throw new Error(
@@ -1060,23 +1479,27 @@ export function useExamMarksEntry() {
             );
           }
 
+          const rowSession = String(student.session ?? trimmedSession).trim();
+
           return {
             studentId: student.studentId.trim(),
-            name: student.name.trim(),
-            phone: student.phone?.trim() ?? "",
-            guardianName: student.guardianName?.trim() ?? "",
-            guardianPhone: student.guardianPhone?.trim() ?? "",
+            name: String(student.name ?? "").trim(),
+            phone: String(student.phone ?? "").trim(),
+            guardianName: String(student.guardianName ?? "").trim(),
+            guardianPhone: String(student.guardianPhone ?? "").trim(),
             batch: studentBatch,
-            department: student.department?.trim() ?? "",
-            source: student.source,
+            session: rowSession,
+            department: String(student.department ?? "").trim(),
+            source: student.source === "external" ? "external" : "internal",
             mcqAnswered: toSafeNumber(student.mcqAnswered),
             mcqCorrect: toSafeNumber(student.mcqCorrect),
             mcqIncorrect: toSafeNumber(student.mcqIncorrect),
             mcqMarks,
             writtenMarks,
             fullMarks: examFullMarks,
-          };
-        });
+          } as StudentMarkPayloadItem;
+        },
+      );
 
       const currentBatchId = String(values.batchId ?? "").trim();
 
@@ -1084,6 +1507,7 @@ export function useExamMarksEntry() {
         examId: values.examId,
         fullMarks: examFullMarks,
         studentsMarks: formattedStudentsMarks,
+        session: trimmedSession,
         ...(currentBatchId
           ? {
               batchId: currentBatchId,
@@ -1094,25 +1518,36 @@ export function useExamMarksEntry() {
 
       const response = await createResultSheets(payload).unwrap();
 
+      // Update snapshot after successful submit
+      for (const submitted of formattedStudentsMarks) {
+        const key = makeRowKey(
+          submitted.studentId,
+          submitted.batch,
+          selectedBatch,
+          (submitted as { session?: string }).session,
+          trimmedSession,
+        );
+        snapMap.set(key, {
+          mcqAnswered: toSafeNumber(submitted.mcqAnswered, 0),
+          mcqCorrect: toSafeNumber(submitted.mcqCorrect, 0),
+          mcqIncorrect: toSafeNumber(submitted.mcqIncorrect, 0),
+          mcqMarks: toSafeNumber(submitted.mcqMarks, 0),
+          writtenMarks: toSafeNumber(submitted.writtenMarks, 0),
+        });
+      }
+
+      const countSent = formattedStudentsMarks.length;
       toast.success(
-        response.message || "Result sheet submitted successfully.",
+        response.message ||
+          `Successfully processed result sheets for ${countSent} students.`,
         {
-          description: `Processed: ${response.meta.totalProcessed}, Inserted: ${response.meta.insertedCount}, Updated: ${response.meta.updatedCount}`,
+          description: `Processed: ${response.meta?.totalProcessed ?? countSent}, Inserted: ${response.meta?.insertedCount ?? 0}, Updated: ${response.meta?.updatedCount ?? 0}`,
         },
       );
 
-      replace(
-        values.studentsMarks.map((student) => ({
-          ...student,
-          mcqAnswered: 0,
-          mcqCorrect: 0,
-          mcqIncorrect: 0,
-          mcqMarks: 0,
-          writtenMarks: 0,
-        })),
-      );
-
-      setStudentSearchQuery("");
+      if (selectedExamId) {
+        refetchResults();
+      }
     } catch (err: unknown) {
       console.error("RESULT SHEET SUBMISSION FAILED:", err);
       toast.error(getErrorMessage(err, "Failed to submit exam marks."));
@@ -1121,7 +1556,19 @@ export function useExamMarksEntry() {
 
   const handleInvalidSubmit = (errors: typeof form.formState.errors) => {
     console.error("FORM VALIDATION FAILED:", errors);
-    toast.error("Form validation failed. Check the console.");
+
+    const firstStudentError = Array.isArray(errors.studentsMarks)
+      ? errors.studentsMarks.find(Boolean)
+      : undefined;
+
+    const firstMessage =
+      errors.examId?.message ||
+      errors.batchId?.message ||
+      (firstStudentError as { studentId?: { message?: string } } | undefined)
+        ?.studentId?.message ||
+      "Form validation failed. Check required fields.";
+
+    toast.error(String(firstMessage));
   };
 
   return {
@@ -1135,7 +1582,8 @@ export function useExamMarksEntry() {
     selectedExam,
 
     isBatchLoading,
-    isStudentLoading: isStudentFetching,
+    isStudentLoading:
+      isStudentFetching || isLoadingResults || isFetchingResults,
     isLoadingExams,
     isSubmitting,
 
@@ -1159,10 +1607,9 @@ export function useExamMarksEntry() {
     setIsBatchDropdownOpen,
 
     refetchExams,
+    refetchResults,
 
     handleExcelUpload,
-    handleSessionBatchLookup,
-    handleSearchStudentsByIdOrRange,
 
     excelFileName,
     handleClearForm,
