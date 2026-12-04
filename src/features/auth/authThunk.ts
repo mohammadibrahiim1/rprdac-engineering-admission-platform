@@ -32,34 +32,7 @@ const getBaseQueryApi = (thunkAPI: unknown): BaseQueryApi => {
   };
 };
 
-// 1. Initialize CSRF Token & Visitor Session
-export const initCsrfSession = createAsyncThunk<
-  unknown,
-  void,
-  { rejectValue: string }
->("auth/initCsrfSession", async (_, thunkAPI) => {
-  try {
-    const result = await baseQueryWithReauth(
-      {
-        url: "/csrf/token/get",
-        method: "GET",
-      },
-      getBaseQueryApi(thunkAPI),
-      {},
-    );
-
-    if (result.error) {
-      return thunkAPI.rejectWithValue(
-        getErrorMessage(result.error, "CSRF Init Failed"),
-      );
-    }
-
-    return result.data;
-  } catch (error: unknown) {
-    return thunkAPI.rejectWithValue(getErrorMessage(error, "CSRF Init Failed"));
-  }
-});
-
+// sent otp
 export const sendOtp = createAsyncThunk(
   "auth/sendOtp",
   async (

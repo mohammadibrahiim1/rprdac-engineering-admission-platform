@@ -33,7 +33,7 @@ export function LoginForm() {
     <main className="min-h-screen overflow-hidden bg-white text-slate-900">
       <div className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[1fr_0.92fr]">
         {/* Left Hero Section */}
-        <section className="relative flex min-h-[320px] flex-col justify-between overflow-hidden bg-[#e8f5ff] px-6 py-7 sm:px-10 sm:py-9 lg:min-h-screen lg:px-16 lg:py-12">
+        <section className="relative flex min-h-80 flex-col justify-between overflow-hidden bg-[#e8f5ff] px-6 py-7 sm:px-10 sm:py-9 lg:min-h-screen lg:px-16 lg:py-12">
           {/* Soft ambient sky orbs & subtle grid */}
           <div
             className="sky-orb sky-orb-one pointer-events-none absolute -top-24 -left-20 h-80 w-80 rounded-full bg-sky-200/50 blur-3xl"
@@ -137,7 +137,7 @@ export function LoginForm() {
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-            className="w-full max-w-[410px]"
+            className="w-full max-w-102.5"
           >
             <div className="mb-8">
               <div className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">

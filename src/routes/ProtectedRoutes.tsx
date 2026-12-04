@@ -7,6 +7,8 @@ import { useCheckAuth } from "@/hooks/useCheckAuth";
 export const ProtectedRoute: React.FC = () => {
   const { isAuthenticated, isLoading } = useCheckAuth();
 
+  console.log(isAuthenticated);
+
   const location = useLocation();
 
   // Wait for authentication verification

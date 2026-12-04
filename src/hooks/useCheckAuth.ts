@@ -5,10 +5,12 @@ export const useCheckAuth = () => {
     (state) => state.auth,
   );
 
-  // Authentication verification এখনো শেষ হয়নি
+  console.log("user", user);
+
+  // Authentication verification
   const isLoading = !authChecked;
 
-  // Valid user session থাকলেই authenticated
+  // Valid user session  authenticated
   const isAuthenticated = Boolean(
     isLoggedIn && user && (accessToken || isLoggedIn),
   );
