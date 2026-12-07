@@ -19,11 +19,12 @@ import {
   Zap,
   User,
 } from "lucide-react";
-import { useGetTeacherFinancialStatementQuery } from "../../../../../redux/features/teacher/teacherApi";
 import { useSelector } from "react-redux";
-import TeacherFilterSidebar from "../components/TeacherFilterSidebar";
-import { formatDateDMY } from "../../../../../constants/dateFormat";
+
+import { useGetTeacherFinancialStatementQuery } from "@/redux/features/teacher/teacherApi";
+import { formatDateDMY } from "@/constants/dateFormat";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import TeacherFilterSidebar from "../components/TeacherFilterSidebar";
 
 const StatementOfATeacher = () => {
   const { id } = useParams();
@@ -82,9 +83,9 @@ const StatementOfATeacher = () => {
 
   const user = firstClass
     ? {
-        userName: firstClass.userName || "Teacher",
-        phone: firstClass.phone || "N/A",
-        userType: firstClass.userType || "N/A",
+        userName: firstClass?.teacherInfo?.userName || "Teacher",
+        phone: firstClass?.teacherInfo?.phone || "N/A",
+        userType: firstClass?.teacherInfo?.userType || "N/A",
       }
     : {
         userName: "Teacher",
@@ -700,7 +701,7 @@ const StatementOfATeacher = () => {
             className="relative self-start capitalize group md:self-end"
           >
             {/* The Glow Effect */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-[#0075DE] to-cyan-400 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+            <div className="absolute -inset-1 bg-linear-to-r from-[#0075DE] to-cyan-400 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
 
             <div className="relative flex items-center gap-3 px-4 py-2 bg-white border border-[#E9E9E7] rounded-full shadow-sm">
               <div className="flex flex-col items-end">
@@ -731,7 +732,7 @@ const StatementOfATeacher = () => {
               variants={{
                 visible: { transition: { staggerChildren: 0.1 } },
               }}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto min-w-[320px] md:min-w-[500px]"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto min-w-[320px] md:min-w-125"
             >
               {stats?.map((item, i) => (
                 <motion.div
@@ -764,7 +765,7 @@ const StatementOfATeacher = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.6 }}
               >
-                <div className="px-5 py-2 bg-gradient-to-r from-blue-500/10 via-cyan-500/10 to-emerald-500/10">
+                <div className="px-5 py-2 bg-linear-to-r from-blue-500/10 via-cyan-500/10 to-emerald-500/10">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-black" />
                     <h2 className="text-base font-semibold text-black">
@@ -835,7 +836,7 @@ const StatementOfATeacher = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
               >
-                <div className="px-5 py-2 bg-gradient-to-r from-blue-500/10 via-cyan-500/10 to-emerald-500/10">
+                <div className="px-5 py-2 bg-linear-to-r from-blue-500/10 via-cyan-500/10 to-emerald-500/10">
                   <div className="flex items-center gap-2">
                     <BarChart3 className="w-4 h-4 text-black" />
                     <h2 className="text-base font-semibold text-black">
@@ -846,7 +847,7 @@ const StatementOfATeacher = () => {
                     Monthly breakdown of teaching activities
                   </p>
                 </div>
-                <div className="overflow-x-auto max-h-[400px]">
+                <div className="overflow-x-auto max-h-100">
                   <table className="w-full">
                     <thead className="bg-[#3C6666] sticky top-0">
                       <tr>
@@ -924,7 +925,7 @@ const StatementOfATeacher = () => {
               </button>
               <div className="mt-5 overflow-hidden bg-white">
                 {/* Header Section */}
-                <div className="px-4 py-4 bg-gradient-to-r from-blue-400/10 via-cyan-400/10 to-emerald-400/10 sm:px-6">
+                <div className="px-4 py-4 bg-linear-to-r from-blue-400/10 via-cyan-400/10 to-emerald-400/10 sm:px-6">
                   <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
                     <div className="flex-1">
                       <h2 className="flex items-center gap-2 text-lg font-bold text-black sm:text-xl">
@@ -1052,7 +1053,7 @@ const StatementOfATeacher = () => {
                                   animate={{ height: "auto", opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
                                   transition={{ duration: 0.4 }}
-                                  className="overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100"
+                                  className="overflow-hidden bg-linear-to-br from-gray-50 to-gray-100"
                                 >
                                   <div className="p-4 sm:p-6">
                                     {/* Tab Navigation */}
@@ -1470,7 +1471,7 @@ const StatementOfATeacher = () => {
 
       {/* Teacher Advice Section */}
       <div className="px-4 py-8 mx-auto max-w-7xl">
-        <div className="px-6 py-6 text-center rounded bg-gradient-to-r from-green-50 via-white to-blue-50">
+        <div className="px-6 py-6 text-center rounded bg-linear-to-r from-green-50 via-white to-blue-50">
           <p className="text-lg italic font-medium leading-relaxed text-gray-700">
             "A great teacher inspires curiosity, builds confidence, and lights
             the path to lifelong learning."

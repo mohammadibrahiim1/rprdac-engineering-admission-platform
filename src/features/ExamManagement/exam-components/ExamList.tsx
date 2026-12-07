@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { Edit3, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -35,7 +37,6 @@ type ExamListProps = {
 export function ExamList({
   exams,
   totalCount,
-  batches,
   activeId,
   selectedIds,
   isDeleting = false,
@@ -48,7 +49,7 @@ export function ExamList({
   getBatchNames,
 }: ExamListProps) {
   const visibleIds = useMemo(
-    () => exams.map((exam) => getExamId(exam)).filter(Boolean),
+    () => exams.map((exam) => getExamId(exam)).filter(Boolean) as string[],
     [exams],
   );
 
@@ -59,15 +60,12 @@ export function ExamList({
   const allVisibleSelected =
     visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
 
-  const someVisibleSelected =
-    selectedVisibleCount > 0 && selectedVisibleCount < visibleIds.length;
-
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="flex items-center gap-3">
           <h2 className="text-lg">Register</h2>
-          {selectedIds?.length > 0 && (
+          {selectedIds.length > 0 && (
             <Button
               type="button"
               variant="destructive"
@@ -80,14 +78,13 @@ export function ExamList({
             </Button>
           )}
         </div>
-
         <p className="text-sm text-muted-foreground tabular-nums">
-          Showing {exams?.length} of {totalCount}
+          Showing {exams.length} of {totalCount}
         </p>
       </div>
 
       <div className="overflow-x-auto">
-        <Table className="w-full min-w-184 border-collapse text-left xl:min-w-full">
+        <Table className="w-full min-w-184 border-collapse text-left">
           <TableHeader className="border-b border-border bg-muted text-xs tracking-wider text-muted-foreground uppercase">
             <TableRow>
               <TableHead className="w-10 px-4 py-3 pr-0 sm:px-6 sm:pr-0">
@@ -114,14 +111,17 @@ export function ExamList({
 
           <TableBody className="divide-y divide-border text-sm text-foreground">
             {exams.length > 0 ? (
-              exams.map((exam) => {
+              exams.map((exam, index) => {
                 const rowId = getExamId(exam);
                 const isSelected = selectedIds.includes(rowId);
                 const isPublished = exam.status === "published";
 
                 return (
-                  <TableRow
+                  <motion.tr
                     key={rowId}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.03, duration: 0.2 }}
                     data-state={isSelected ? "selected" : undefined}
                     className={cn(
                       "transition-colors hover:bg-muted/70",
@@ -215,7 +215,7 @@ export function ExamList({
                         </Button>
                       </div>
                     </TableCell>
-                  </TableRow>
+                  </motion.tr>
                 );
               })
             ) : (

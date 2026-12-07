@@ -5,8 +5,6 @@ export const useCheckAuth = () => {
     (state) => state.auth,
   );
 
-  console.log("user", user);
-
   // Authentication verification
   const isLoading = !authChecked;
 

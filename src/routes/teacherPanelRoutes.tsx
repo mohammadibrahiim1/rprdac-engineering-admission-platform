@@ -3,6 +3,7 @@ import AllTeacherClasses from "@/features/admin/teacherPanel/pages/AllTeacherCla
 import AllTeachers from "@/features/admin/teacherPanel/pages/AllTeachers";
 import DisplayTeacherAnnouncementById from "@/features/admin/teacherPanel/pages/DisplayTeacherAnnouncementById";
 import RequestForLoan from "@/features/admin/teacherPanel/pages/RequestForLoan";
+import StatementOfATeacher from "@/features/admin/teacherPanel/pages/StatementOfATeacher";
 import MyClasses from "@/features/teachers/pages/MyClasses";
 import TeacherAllLoanRequest from "@/features/teachers/pages/TeacherAllLoanRequest";
 
@@ -34,5 +35,11 @@ export const teacherPanelRoutes = [
   {
     path: "all-loans",
     element: <TeacherAllLoanRequest />,
+  },
+
+  {
+    path: "/dashboard/teacher/statement/:id",
+    element: <StatementOfATeacher />,
+    handle: { title: "Teacher Financial Statement" },
   },
 ];

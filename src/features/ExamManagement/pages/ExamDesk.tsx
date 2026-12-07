@@ -229,12 +229,13 @@ export function ExamDesk() {
         >
           {panel?.type === "edit" && activeExam && (
             <ExamEditForm
-              key={getExamId(activeExam)}
+              key={getExamId(activeExam)} // ← this is critical
               exam={activeExam}
               batches={batches}
               onCancel={() => setPanel(null)}
             />
           )}
+
           {panel && panel.type !== "edit" && activeExam && (
             <ExamInsights
               exam={activeExam}

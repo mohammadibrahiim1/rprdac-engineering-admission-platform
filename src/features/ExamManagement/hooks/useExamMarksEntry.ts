@@ -1549,14 +1549,11 @@ export function useExamMarksEntry() {
         refetchResults();
       }
     } catch (err: unknown) {
-      console.error("RESULT SHEET SUBMISSION FAILED:", err);
       toast.error(getErrorMessage(err, "Failed to submit exam marks."));
     }
   };
 
   const handleInvalidSubmit = (errors: typeof form.formState.errors) => {
-    console.error("FORM VALIDATION FAILED:", errors);
-
     const firstStudentError = Array.isArray(errors.studentsMarks)
       ? errors.studentsMarks.find(Boolean)
       : undefined;
