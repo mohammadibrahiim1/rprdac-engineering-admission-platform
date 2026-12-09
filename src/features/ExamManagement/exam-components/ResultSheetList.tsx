@@ -5,15 +5,8 @@ import {
   Award,
   BookOpen,
   ChevronDown,
-  GraduationCap,
   ArrowDownToLine,
-  Settings2,
-  CircleHelp,
-  Sparkles,
   ArrowRight,
-  MoreHorizontal,
-  Menu,
-  Bell,
   Users,
   ArrowDown,
   BarChart3,
@@ -25,6 +18,10 @@ import {
   Activity,
   UserCheck,
   Phone,
+  Pencil,
+  Save,
+  AlertCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { useResultSheetList } from "../hooks/useResultSheetList";
 
@@ -71,6 +68,22 @@ export default function ResultSheetList() {
     setActiveNav,
     refresh,
     handleExportExcel,
+    // Update states & handlers from hook
+    selectedIds,
+    editingRows,
+    isEditingAny,
+    editedCount,
+    allVisibleSelected,
+    isSaving,
+    feedback,
+    setFeedback,
+    toggleSelectAll,
+    toggleSelectRow,
+    startSingleEdit,
+    startBulkEdit,
+    cancelEditing,
+    handleFieldChange,
+    handleSaveUpdates,
   } = useResultSheetList();
 
   return (
@@ -109,7 +122,8 @@ export default function ResultSheetList() {
                   Examination results
                 </h1>
                 <p className="text-xs sm:text-[13px] text-[#787d7a] mt-0.5">
-                  Track student performance and celebrate every milestone.
+                  Track student performance, filter by ID range, and update
+                  marks in bulk or individually.
                 </p>
               </div>
 
@@ -240,7 +254,8 @@ export default function ResultSheetList() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.15 }}
             >
-              <div className="px-6 pt-5 pb-4 flex items-center justify-between gap-4">
+              {/* Card Header & Edit Action Bar */}
+              <div className="px-6 pt-5 pb-4 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-[15px] font-semibold text-[#171918]">
@@ -255,15 +270,101 @@ export default function ResultSheetList() {
                   </p>
                 </div>
 
-                <Button
-                  variant="outline"
-                  onClick={refresh}
-                  className="md:hidden h-8 px-3 rounded-lg border-[#e2e2de] text-xs gap-1.5"
-                >
-                  <SlidersHorizontal size={13} />
-                  <span>Filters</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {!isEditingAny ? (
+                    <>
+                      {selectedIds.length > 0 && (
+                        <Button
+                          variant="outline"
+                          onClick={() => startBulkEdit(true)}
+                          className="h-8 px-3 rounded-lg border-[#1e4d3b] text-[#1e4d3b] hover:bg-[#eef7f2] text-xs font-medium gap-1.5 shadow-none"
+                        >
+                          <Pencil size={13} />
+                          <span>Edit selected ({selectedIds.length})</span>
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        onClick={() => startBulkEdit(false)}
+                        disabled={results.length === 0}
+                        className="h-8 px-3 rounded-lg border-[#e2e2de] text-[#171918] hover:bg-[#f4f4f1] text-xs font-medium gap-1.5 shadow-none"
+                      >
+                        <Pencil size={13} />
+                        <span>Bulk edit visible ({results.length})</span>
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant="outline"
+                        onClick={cancelEditing}
+                        disabled={isSaving}
+                        className="h-8 px-3 rounded-lg border-[#e2e2de] text-[#6b706d] hover:text-[#171918] text-xs font-medium gap-1.5 shadow-none"
+                      >
+                        <X size={13} />
+                        <span>Cancel</span>
+                      </Button>
+                      <Button
+                        onClick={handleSaveUpdates}
+                        disabled={isSaving}
+                        className="h-8 px-3.5 rounded-lg bg-[#1e4d3b] hover:bg-[#173d2f] text-white text-xs font-medium gap-1.5 shadow-none"
+                      >
+                        <Save size={13} />
+                        <span>
+                          {isSaving
+                            ? "Saving..."
+                            : `Save ${editedCount} update${editedCount > 1 ? "s" : ""}`}
+                        </span>
+                      </Button>
+                    </>
+                  )}
+
+                  <Button
+                    variant="outline"
+                    onClick={refresh}
+                    className="md:hidden h-8 px-3 rounded-lg border-[#e2e2de] text-xs gap-1.5"
+                  >
+                    <SlidersHorizontal size={13} />
+                    <span>Filters</span>
+                  </Button>
+                </div>
               </div>
+
+              {/* Update Feedback Banner */}
+              <AnimatePresence>
+                {feedback && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="px-6 pb-3"
+                  >
+                    <div
+                      className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-xs font-medium border ${
+                        feedback.type === "success"
+                          ? "bg-[#eef7f2] border-[#cde8d9] text-[#1e7a52]"
+                          : "bg-[#fef2f2] border-[#fecaca] text-[#b91c1c]"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        {feedback.type === "success" ? (
+                          <CheckCircle2 size={14} />
+                        ) : (
+                          <AlertCircle size={14} />
+                        )}
+                        {feedback.message}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setFeedback(null)}
+                        className="opacity-70 hover:opacity-100"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Filters Row */}
               <div className="px-6 pb-4 flex flex-wrap items-center gap-2.5">
@@ -400,16 +501,26 @@ export default function ResultSheetList() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-[#fafaf8] border-b border-[#f0f0ec] text-[10px] font-semibold tracking-wider text-[#8c918e] uppercase">
-                      <th className="py-3 pl-6 pr-4">SL</th>
-                      <th className="py-3 pl-6 pr-4">STUDENT</th>
+                      <th className="py-3 pl-5 pr-2 w-10">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all visible students"
+                          checked={allVisibleSelected}
+                          onChange={toggleSelectAll}
+                          className="h-3.5 w-3.5 rounded border-[#d0d0ca] accent-[#1e4d3b] cursor-pointer"
+                        />
+                      </th>
+                      <th className="py-3 px-3">SL</th>
+                      <th className="py-3 px-4">STUDENT</th>
                       <th className="py-3 px-4">GUARDIAN</th>
-                      <th className="py-3 px-4">EXAMINATION</th>
-                      <th className="py-3 px-4">BATCH</th>
-                      <th className="py-3 px-4">MCQ SCORE</th>
+                      <th className="py-3 px-4">EXAM & SESSION</th>
+                      <th className="py-3 px-4">BATCH / DEPT</th>
+                      <th className="py-3 px-4">MCQ DETAILS</th>
                       <th className="py-3 px-4">WRITTEN</th>
-                      <th className="py-3 px-4">TOTAL SCORE</th>
+                      <th className="py-3 px-4">TOTAL / FULL</th>
                       <th className="py-3 px-4">RANK</th>
-                      <th className="py-3 pl-4 pr-6">REMARKS</th>
+                      <th className="py-3 px-4">REMARKS</th>
+                      <th className="py-3 pl-3 pr-5 text-right">ACTION</th>
                     </tr>
                   </thead>
                   <tbody
@@ -418,156 +529,412 @@ export default function ResultSheetList() {
                     }`}
                   >
                     <AnimatePresence mode="popLayout">
-                      {results?.map((item, index) => (
-                        <motion.tr
-                          key={item.id}
-                          layout
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.18, delay: index * 0.02 }}
-                          className="hover:bg-[#fcfcfb] transition-colors"
-                        >
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <span className="inline-flex items-center px-2.5 py-0.5">
-                              {index + 1}
-                            </span>
-                          </td>
+                      {results?.map((item, index) => {
+                        const draft = editingRows[item.studentId];
+                        const isEditing = Boolean(draft);
 
-                          <td className="py-3.5 pl-6 pr-4 whitespace-nowrap">
-                            <div className="flex items-center gap-3">
-                              <span className="h-9 w-9 rounded-lg bg-[#f3f3f0] border border-[#e8e8e4] text-[#575c59] text-xs font-semibold flex items-center justify-center shrink-0">
-                                {initials(item.name)}
-                              </span>
+                        // Live preview calculation while editing
+                        const liveMcq = draft
+                          ? draft.mcqMarks
+                          : Number(item.mcq ?? 0);
+                        const liveWritten = draft
+                          ? draft.writtenMarks
+                          : Number(item.written ?? 0);
+                        const liveFull = draft
+                          ? draft.fullMarks
+                          : Number(item.fullMarks ?? 100);
+                        const liveTotal = Number(
+                          (liveMcq + liveWritten).toFixed(2),
+                        );
+                        const livePercentage =
+                          liveFull > 0
+                            ? Number(((liveTotal / liveFull) * 100).toFixed(2))
+                            : Number(item.percentage ?? 0);
+
+                        return (
+                          <motion.tr
+                            key={item.id || item.studentId}
+                            layout
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.18, delay: index * 0.02 }}
+                            className={`transition-colors ${
+                              isEditing ? "bg-[#f8fbf9]" : "hover:bg-[#fcfcfb]"
+                            }`}
+                          >
+                            {/* Checkbox */}
+                            <td className="py-3.5 pl-5 pr-2 whitespace-nowrap">
+                              <input
+                                type="checkbox"
+                                aria-label={`Select ${item.name}`}
+                                checked={selectedIds.includes(item.studentId)}
+                                onChange={() => toggleSelectRow(item.studentId)}
+                                className="h-3.5 w-3.5 rounded border-[#d0d0ca] accent-[#1e4d3b] cursor-pointer"
+                              />
+                            </td>
+
+                            {/* SL */}
+                            <td className="py-3.5 px-3 whitespace-nowrap tabular-nums text-[#6b706d]">
+                              {(page - 1) *
+                                (pageSize === "all" ? 0 : Number(pageSize)) +
+                                index +
+                                1}
+                            </td>
+
+                            {/* Student Name, ID & Phone */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <div className="flex items-center gap-3">
+                                <span className="h-9 w-9 rounded-lg bg-[#f3f3f0] border border-[#e8e8e4] text-[#575c59] text-xs font-semibold flex items-center justify-center shrink-0">
+                                  {initials(item.name)}
+                                </span>
+                                <div className="flex flex-col">
+                                  <strong className="font-semibold text-[#171918]">
+                                    {item.name}
+                                  </strong>
+                                  <div className="flex items-center gap-1.5 text-[11px] text-[#8c918e] mt-0.5">
+                                    <span className="font-medium text-[#575c59]">
+                                      {item.studentId}
+                                    </span>
+                                    {item.phone && (
+                                      <>
+                                        <span>·</span>
+                                        <span className="tabular-nums">
+                                          {item.phone}
+                                        </span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* Guardian */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
                               <div className="flex flex-col">
-                                <strong className="font-semibold text-[#171918]">
-                                  {item.name}
-                                </strong>
-                                <span className="text-[11px] text-[#8c918e] mt-0.5">
-                                  {item.studentId}
+                                <span className="inline-flex items-center gap-1.5 font-medium text-[#171918]">
+                                  <UserCheck
+                                    size={13}
+                                    className="text-[#8c918e] shrink-0"
+                                  />
+                                  {item.guardianName || "—"}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 text-[11px] text-[#787d7a] mt-0.5 tabular-nums">
+                                  <Phone
+                                    size={11}
+                                    className="text-[#8c918e] shrink-0"
+                                  />
+                                  {item.guardianPhone || "—"}
                                 </span>
                               </div>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Guardian Name & Guardian Phone */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="flex flex-col">
-                              <span className="inline-flex items-center gap-1.5 font-medium text-[#171918]">
-                                <UserCheck
-                                  size={13}
+                            {/* Exam & Session */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <div className="flex items-center gap-2">
+                                <BookOpen
+                                  size={14}
                                   className="text-[#8c918e] shrink-0"
                                 />
-                                {item.guardianName || "—"}
-                              </span>
-                              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#787d7a] mt-0.5 tabular-nums">
-                                <Phone
-                                  size={11}
-                                  className="text-[#8c918e] shrink-0"
-                                />
-                                {item.guardianPhone || "—"}
-                              </span>
-                            </div>
-                          </td>
+                                <div className="flex flex-col">
+                                  <strong className="font-medium text-[#171918]">
+                                    {item.exam}
+                                  </strong>
+                                  <div className="flex items-center gap-1.5 text-[11px] text-[#8c918e] mt-0.5">
+                                    {item.session && (
+                                      <span className="px-1.5 py-0.5 rounded bg-[#f3f3f0] text-[#575c59] font-medium">
+                                        {item.session}
+                                      </span>
+                                    )}
+                                    <span>{item.date}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
 
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <BookOpen
-                                size={14}
-                                className="text-[#8c918e] shrink-0"
-                              />
-                              <div className="flex flex-col">
-                                <strong className="font-medium text-[#171918]">
-                                  {item.exam}
+                            {/* Batch, Department & Source */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              {draft ? (
+                                <div className="flex flex-col gap-1.5">
+                                  <input
+                                    value={draft.batch}
+                                    onChange={(e) =>
+                                      handleFieldChange(
+                                        item.studentId,
+                                        "batch",
+                                        e.target.value,
+                                      )
+                                    }
+                                    placeholder="Batch"
+                                    className="h-7 w-24 px-2 rounded border border-[#cfd8d3] bg-white text-xs focus:outline-none focus:border-[#1e4d3b]"
+                                  />
+                                  <div className="flex items-center gap-1">
+                                    <input
+                                      value={draft.department}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "department",
+                                          e.target.value,
+                                        )
+                                      }
+                                      placeholder="Dept"
+                                      className="h-6 w-16 px-1.5 rounded border border-[#cfd8d3] bg-white text-[11px] focus:outline-none focus:border-[#1e4d3b]"
+                                    />
+                                    <select
+                                      value={draft.source}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "source",
+                                          e.target.value as
+                                            | "internal"
+                                            | "external",
+                                        )
+                                      }
+                                      className="h-6 px-1 rounded border border-[#cfd8d3] bg-white text-[11px] focus:outline-none"
+                                    >
+                                      <option value="internal">internal</option>
+                                      <option value="external">external</option>
+                                    </select>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-start gap-1">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#f5f5f2] border border-[#e7e7e3] text-[11px] font-medium text-[#575c59]">
+                                    {item.batch}
+                                  </span>
+                                  <span className="text-[11px] text-[#8c918e]">
+                                    {item.department || "—"} ·{" "}
+                                    {item.source || "internal"}
+                                  </span>
+                                </div>
+                              )}
+                            </td>
+
+                            {/* MCQ Details */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              {draft ? (
+                                <div className="flex flex-col gap-1">
+                                  <div className="flex items-center gap-1">
+                                    <span className="text-[10px] text-[#787d7a] w-8">
+                                      Marks
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={draft.mcqMarks}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "mcqMarks",
+                                          Number(e.target.value) || 0,
+                                        )
+                                      }
+                                      className="h-7 w-16 px-2 rounded border border-[#cfd8d3] bg-white text-xs tabular-nums focus:outline-none focus:border-[#1e4d3b]"
+                                    />
+                                  </div>
+                                  <div className="flex items-center gap-1 text-[10px] text-[#787d7a]">
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      title="MCQ Answered"
+                                      value={draft.mcqAnswered}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "mcqAnswered",
+                                          Number(e.target.value) || 0,
+                                        )
+                                      }
+                                      className="h-6 w-11 px-1 rounded border border-[#cfd8d3] bg-white text-[11px] tabular-nums"
+                                    />
+                                    <span>/</span>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      title="MCQ Correct"
+                                      value={draft.mcqCorrect}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "mcqCorrect",
+                                          Number(e.target.value) || 0,
+                                        )
+                                      }
+                                      className="h-6 w-11 px-1 rounded border border-[#cfd8d3] bg-white text-[11px] text-[#278a5d] tabular-nums"
+                                    />
+                                    <span>/</span>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      title="MCQ Incorrect"
+                                      value={draft.mcqIncorrect}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "mcqIncorrect",
+                                          Number(e.target.value) || 0,
+                                        )
+                                      }
+                                      className="h-6 w-11 px-1 rounded border border-[#cfd8d3] bg-white text-[11px] text-[#b91c1c] tabular-nums"
+                                    />
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="font-semibold text-[#171918] tabular-nums">
+                                    {item.mcq}
+                                  </div>
+                                  <div className="text-[11px] text-[#8c918e] mt-0.5 tabular-nums">
+                                    <span>{item.mcqAnswered ?? 0} ans</span>
+                                    <span className="mx-1">·</span>
+                                    <span className="text-[#278a5d] font-medium">
+                                      {item.correct} ok
+                                    </span>
+                                    <span className="mx-1">·</span>
+                                    <span>{item.incorrect} err</span>
+                                  </div>
+                                </>
+                              )}
+                            </td>
+
+                            {/* Written Marks */}
+                            <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-[#171918] tabular-nums">
+                              {draft ? (
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={draft.writtenMarks}
+                                  onChange={(e) =>
+                                    handleFieldChange(
+                                      item.studentId,
+                                      "writtenMarks",
+                                      Number(e.target.value) || 0,
+                                    )
+                                  }
+                                  className="h-7 w-16 px-2 rounded border border-[#1e4d3b] bg-white text-xs font-semibold tabular-nums focus:outline-none"
+                                />
+                              ) : (
+                                item.written
+                              )}
+                            </td>
+
+                            {/* Total / Full Marks & Percentage */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <div className="flex items-baseline gap-1.5 tabular-nums">
+                                <strong className="font-bold text-[#171918]">
+                                  {liveTotal}
                                 </strong>
-                                <span className="text-[11px] text-[#8c918e] mt-0.5">
-                                  {item.date}
+                                <span className="text-[11px] text-[#8c918e]">
+                                  /{" "}
+                                  {draft ? (
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      value={draft.fullMarks}
+                                      onChange={(e) =>
+                                        handleFieldChange(
+                                          item.studentId,
+                                          "fullMarks",
+                                          Number(e.target.value) || 1,
+                                        )
+                                      }
+                                      className="h-6 w-14 px-1.5 rounded border border-[#cfd8d3] bg-white text-[11px] text-[#171918] tabular-nums"
+                                    />
+                                  ) : (
+                                    liveFull
+                                  )}
+                                </span>
+                                <span className="text-[11px] font-medium text-[#1e4d3b]">
+                                  ({livePercentage}%)
                                 </span>
                               </div>
-                            </div>
-                          </td>
+                              <div className="mt-1.5 h-1.5 w-24 rounded-full bg-[#ecece8] overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-[#1e4d3b] transition-all"
+                                  style={{
+                                    width: `${Math.min(100, Math.max(0, livePercentage))}%`,
+                                  }}
+                                />
+                              </div>
+                            </td>
 
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#f5f5f2] border border-[#e7e7e3] text-[11px] font-medium text-[#575c59]">
-                              {item?.batch}
-                            </span>
-                          </td>
-
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="font-semibold text-[#171918] tabular-nums">
-                              {item.mcq}
-                              <span className="font-normal text-[#8c918e]"></span>
-                            </div>
-                            <div className="text-[11px] text-[#8c918e] mt-0.5 tabular-nums">
-                              <span className="text-[#278a5d] font-medium">
-                                {item.correct} correct
+                            {/* Merit Position */}
+                            <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
+                              <span
+                                className={`inline-flex items-center gap-1 font-medium ${
+                                  item.rank <= 3
+                                    ? "text-[#1e4d3b]"
+                                    : "text-[#6b706d]"
+                                }`}
+                              >
+                                {item.rank <= 3 && <Award size={13} />}#
+                                {item.rank}
                               </span>
-                              <span className="mx-1">·</span>
-                              <span>{item.incorrect} wrong</span>
-                            </div>
-                          </td>
+                            </td>
 
-                          <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-[#171918] tabular-nums">
-                            {item.written}
-                          </td>
+                            {/* Remarks */}
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              {draft ? (
+                                <input
+                                  value={draft.remarks}
+                                  onChange={(e) =>
+                                    handleFieldChange(
+                                      item.studentId,
+                                      "remarks",
+                                      e.target.value,
+                                    )
+                                  }
+                                  placeholder="Auto if empty"
+                                  className="h-7 w-28 px-2 rounded border border-[#cfd8d3] bg-white text-[11px] focus:outline-none focus:border-[#1e4d3b]"
+                                />
+                              ) : item.remarks === "Excellent" ||
+                                item.remarks === "Best" ? (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef7f2] text-[#1e7a52] text-[11px] font-medium">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#1e7a52]" />
+                                  {item.remarks}
+                                </span>
+                              ) : item.remarks === "Good" ||
+                                item.remarks === "Passed" ? (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef4fb] text-[#2b6cb0] text-[11px] font-medium">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#2b6cb0]" />
+                                  {item.remarks}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf6ec] text-[#b97724] text-[11px] font-medium">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#d48b2d]" />
+                                  {item.remarks}
+                                </span>
+                              )}
+                            </td>
 
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="flex items-baseline gap-1.5 tabular-nums">
-                              <strong className="font-bold text-[#171918]">
-                                {item.total}
-                              </strong>
-                              <span className="text-[11px] text-[#8c918e]">
-                                {item.percentage ?? item.total}%
-                              </span>
-                            </div>
-                            <div className="mt-1.5 h-1.5 w-20 rounded-full bg-[#ecece8] overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-[#1e4d3b]"
-                                style={{
-                                  width: `${Math.min(100, Math.max(0, item.percentage ?? item.total))}%`,
-                                }}
-                              />
-                            </div>
-                          </td>
-
-                          <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
-                            <span
-                              className={`inline-flex items-center gap-1 font-medium ${
-                                item.rank <= 3
-                                  ? "text-[#1e4d3b]"
-                                  : "text-[#6b706d]"
-                              }`}
-                            >
-                              {item.rank <= 3 && <Award size={13} />}#
-                              {item.rank}
-                            </span>
-                          </td>
-
-                          <td className="py-3.5 pl-4 pr-6 whitespace-nowrap">
-                            {item.remarks === "Excellent" ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef7f2] text-[#1e7a52] text-[11px] font-medium">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#1e7a52]" />
-                                {item.remarks}
-                              </span>
-                            ) : item.remarks === "Good" ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef4fb] text-[#2b6cb0] text-[11px] font-medium">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#2b6cb0]" />
-                                {item.remarks}
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf6ec] text-[#b97724] text-[11px] font-medium">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#d48b2d]" />
-                                {item.remarks}
-                              </span>
-                            )}
-                          </td>
-                        </motion.tr>
-                      ))}
+                            {/* Row Action */}
+                            <td className="py-3.5 pl-3 pr-5 whitespace-nowrap text-right">
+                              {isEditing ? (
+                                <span className="text-[11px] font-medium text-[#1e4d3b]">
+                                  Editing
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => startSingleEdit(item)}
+                                  title={`Edit ${item.name}`}
+                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-[#e3e3df] bg-white hover:bg-[#f4f4f1] text-[11px] font-medium text-[#373b39] transition-colors"
+                                >
+                                  <Pencil size={11} />
+                                  <span>Edit</span>
+                                </button>
+                              )}
+                            </td>
+                          </motion.tr>
+                        );
+                      })}
                     </AnimatePresence>
 
                     {!isLoading && !isFetching && results.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="py-12 px-6 text-center">
+                        <td colSpan={12} className="py-12 px-6 text-center">
                           <div className="inline-flex flex-col items-center">
                             <span className="h-10 w-10 rounded-full bg-[#f4f4f1] text-[#787d7a] flex items-center justify-center mb-2.5">
                               <Search size={18} />
