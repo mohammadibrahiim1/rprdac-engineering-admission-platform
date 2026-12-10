@@ -22,6 +22,7 @@ import {
   Save,
   AlertCircle,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import { useResultSheetList } from "../hooks/useResultSheetList";
 
@@ -50,11 +51,17 @@ export default function ResultSheetList() {
     batches,
     exams,
     results,
+    selectedCount,
     meta,
     paginationRange,
     isLoading,
     isFetching,
     isExporting,
+    hasSelectedRows,
+    isDeleting,
+    handleBulkDelete,
+    handleSingleDelete,
+    deletingId,
     avg,
     topPerformersCount,
     latestAssessment,
@@ -87,7 +94,7 @@ export default function ResultSheetList() {
   } = useResultSheetList();
 
   return (
-    <div className="min-h-screen flex bg-[#f7f7f5] text-[#171918] antialiased">
+    <div className="min-h-screen flex bg-[#f7f7f5] text-[#171918] antialiased capitalize">
       <AnimatePresence>
         {mobileNav && (
           <motion.button
@@ -271,6 +278,24 @@ export default function ResultSheetList() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {/* চেকবক্সে ১ বা একাধিক সিলেক্ট করলেই Bulk Delete বাটন দেখাবে */}
+                  {hasSelectedRows && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isDeleting}
+                      onClick={handleBulkDelete}
+                      className="h-8 px-3 rounded-lg border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800 text-xs font-medium gap-1.5 shadow-none"
+                    >
+                      <Trash2 size={13} />
+                      <span>
+                        {isDeleting
+                          ? "Deleting..."
+                          : `Delete selected (${selectedCount})`}
+                      </span>
+                    </Button>
+                  )}
+
                   {!isEditingAny ? (
                     <>
                       {selectedIds.length > 0 && (

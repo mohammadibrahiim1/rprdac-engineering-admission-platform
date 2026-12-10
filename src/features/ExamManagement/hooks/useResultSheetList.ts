@@ -1,6 +1,11 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { useGetResultSheetsQuery, useGetExamsQuery } from "../services/examApi";
+import {
+  useGetResultSheetsQuery,
+  useGetExamsQuery,
+  useUpdateStudentResultMutation,
+  useDeleteResultSheetsMutation,
+} from "../services/examApi";
 import { exportResultSheetToExcel } from "../utils/exportResultSheetExcel";
 import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 import {
@@ -11,8 +16,13 @@ import {
   StudentResultItem,
 } from "../types/ResultSheet.types";
 
+const isValidObjectId = (value: string): boolean =>
+  /^[a-fA-F0-9]{24}$/.test(value.trim());
+
 // Extended result item type to include all Mongoose ResultSheet fields for display & editing
 export interface ExtendedStudentResultItem extends StudentResultItem {
+  mcqMarks: number;
+  writtenMarks: number;
   department?: string;
   source?: "internal" | "external";
   fullMarks?: number;
@@ -31,6 +41,26 @@ export interface EditableRowFields {
   mcqMarks: number;
   writtenMarks: number;
   remarks: string;
+}
+
+interface ExceededStudentInfo {
+  studentId: string;
+  studentName?: string;
+  obtained: number;
+  fullMarks: number;
+}
+
+interface UpdateStudentResultResponse {
+  success: boolean;
+  message?: string;
+  meta?: {
+    totalRequested?: number;
+    updatedCount?: number;
+    exceededCount?: number;
+    exceededStudents?: ExceededStudentInfo[];
+    notFoundIds?: string[];
+  };
+  data?: unknown;
 }
 
 export interface UpdateFeedback {
@@ -89,7 +119,7 @@ const normalizeResultItem = (
     (total >= 75 ? "Excellent" : total >= 60 ? "Good" : "Needs Focus");
 
   return {
-    id: toSafeText(record._id) || toSafeText(record.id) || String(fallbackRank),
+    id: toSafeText(record._id) || toSafeText(record.id) || "",
     name:
       toSafeText(record.name) ||
       toSafeText(record.studentName) ||
@@ -119,6 +149,7 @@ const normalizeResultItem = (
       toSafeText(record.date) ||
       toSafeText(record.examDate),
     mcq,
+    mcqMarks: mcq,
     mcqAnswered: Number(record.mcqAnswered ?? 0) || 0,
     correct:
       Number(
@@ -129,6 +160,7 @@ const normalizeResultItem = (
         record.incorrect ?? record.mcqIncorrect ?? record.wrongAnswers ?? 0,
       ) || 0,
     written,
+    writtenMarks: written,
     total,
     fullMarks: Number(record.fullMarks ?? 100) || 100,
     percentage: Number(record.percentage ?? total) || 0,
@@ -150,10 +182,19 @@ const toEditableFields = (
   mcqAnswered: Number(item.mcqAnswered ?? 0),
   mcqCorrect: Number(item.correct ?? 0),
   mcqIncorrect: Number(item.incorrect ?? 0),
-  mcqMarks: Number(item.mcq ?? 0),
-  writtenMarks: Number(item.written ?? 0),
+  mcqMarks: Number(item.mcqMarks ?? item.mcq ?? 0),
+  writtenMarks: Number(item.writtenMarks ?? item.written ?? 0),
   remarks: item.remarks ?? "",
 });
+
+const formatExceededList = (list: ExceededStudentInfo[]): string =>
+  list
+    .map((s) =>
+      s.studentName
+        ? `${s.studentName} (ID: ${s.studentId} — ${s.obtained}/${s.fullMarks})`
+        : `ID: ${s.studentId} (${s.obtained}/${s.fullMarks})`,
+    )
+    .join(", ");
 
 export function useResultSheetList() {
   const filterForm = useForm<ResultFilterFormValues>({
@@ -184,22 +225,12 @@ export function useResultSheetList() {
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [activeNav, setActiveNav] = useState<string>("Results");
 
-  // ============================================================================
-  // RESULT SHEET UPDATE STATES (Single & Bulk Inline Editing)
-  // ============================================================================
-
-  // Stores studentIds currently checked via table row checkboxes for bulk actions
+  // Result Sheet Selection (row.id / _id), Inline Editing & Delete States
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
-  // Holds draft edits keyed by studentId so multiple rows can be edited at once
   const [editingRows, setEditingRows] = useState<
     Record<string, EditableRowFields>
   >({});
-
-  // Tracks active PATCH API request state to disable inputs/buttons while saving
-  const [isSaving, setIsSaving] = useState<boolean>(false);
-
-  // Stores success or error banner feedback after a PATCH update attempt
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<UpdateFeedback | null>(null);
 
   const [debouncedStudentId, setDebouncedStudentId] =
@@ -267,6 +298,12 @@ export function useResultSheetList() {
     });
   }, [examsResponse]);
 
+  const [updateStudentResult, { isLoading: isSaving }] =
+    useUpdateStudentResultMutation();
+
+  const [deleteResultSheets, { isLoading: isDeleting }] =
+    useDeleteResultSheetsMutation();
+
   // 3. Paginated & Filtered Result Sheets from Backend
   const {
     data: resultsResponse,
@@ -330,7 +367,6 @@ export function useResultSheetList() {
     return raw.map((item, idx) => normalizeResultItem(item, startRank + idx));
   }, [resultsResponse, meta.page, meta.limit]);
 
-  // Dynamic session options derived from exams + results
   const sessionOptions: string[] = useMemo(() => {
     const set = new Set<string>();
     exams.forEach((e) => {
@@ -342,7 +378,6 @@ export function useResultSheetList() {
     return Array.from(set);
   }, [exams, results]);
 
-  // Safe pagination range display (fixes NaN when limit === "all")
   const paginationRange = useMemo(() => {
     if (meta.total === 0 || results.length === 0) {
       return { start: 0, end: 0 };
@@ -367,9 +402,9 @@ export function useResultSheetList() {
 
   const topPerformersCount = useMemo(
     () =>
-      results?.filter(
+      results.filter(
         (item) => item.remarks === "Excellent" || item.remarks === "Best",
-      )?.length,
+      ).length,
     [results],
   );
 
@@ -424,6 +459,7 @@ export function useResultSheetList() {
     setDebouncedStudentId("");
     setDebouncedStartId("");
     setDebouncedEndId("");
+    setSelectedIds([]);
     setPage(1);
   }, [filterForm]);
 
@@ -466,59 +502,59 @@ export function useResultSheetList() {
   }, [results, exams, selectedBatchTitle, selectedExamId, session]);
 
   // ============================================================================
-  // RESULT SHEET UPDATE DERIVED FLAGS & HANDLERS
+  // SELECTION, INLINE EDITING & DELETE DERIVED FLAGS & HANDLERS
   // ============================================================================
 
-  // True when at least one row is currently in inline edit mode
   const isEditingAny = useMemo(
     () => Object.keys(editingRows).length > 0,
     [editingRows],
   );
 
-  // Number of rows currently staged for editing
   const editedCount = useMemo(
     () => Object.keys(editingRows).length,
     [editingRows],
   );
 
-  // True when every visible row in the current page is selected
+  const selectedCount = selectedIds.length;
+  const hasSelectedRows = selectedCount > 0;
+
+  // Uses unique row.id (_id) so selection works safely for both Bulk Edit and Bulk Delete
   const allVisibleSelected = useMemo(
     () =>
-      results.length > 0 &&
-      results.every((r) => selectedIds.includes(r.studentId)),
+      results.length > 0 && results.every((r) => selectedIds.includes(r.id)),
     [results, selectedIds],
   );
 
-  // Toggles selection for all currently visible student rows
   const toggleSelectAll = useCallback(() => {
     if (allVisibleSelected) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(results.map((r) => r.studentId));
+      setSelectedIds(results.map((r) => r.id));
     }
   }, [allVisibleSelected, results]);
 
-  // Toggles selection for a single student row by studentId
-  const toggleSelectRow = useCallback((targetStudentId: string) => {
+  const toggleSelectRow = useCallback((rowId: string) => {
     setSelectedIds((prev) =>
-      prev.includes(targetStudentId)
-        ? prev.filter((id) => id !== targetStudentId)
-        : [...prev, targetStudentId],
+      prev.includes(rowId)
+        ? prev.filter((id) => id !== rowId)
+        : [...prev, rowId],
     );
   }, []);
 
-  // Opens inline edit mode for a single student row
+  const clearSelection = useCallback(() => {
+    setSelectedIds([]);
+  }, []);
+
   const startSingleEdit = useCallback((item: ExtendedStudentResultItem) => {
     setFeedback(null);
     setEditingRows({ [item.studentId]: toEditableFields(item) });
   }, []);
 
-  // Opens inline edit mode for either checked rows or all visible filtered rows
   const startBulkEdit = useCallback(
     (onlySelected: boolean) => {
       setFeedback(null);
       const targetList = onlySelected
-        ? results.filter((r) => selectedIds.includes(r.studentId))
+        ? results.filter((r) => selectedIds.includes(r.id))
         : results;
 
       if (targetList.length === 0) return;
@@ -532,13 +568,11 @@ export function useResultSheetList() {
     [results, selectedIds],
   );
 
-  // Discards all unsaved inline edits and clears feedback
   const cancelEditing = useCallback(() => {
     setEditingRows({});
     setFeedback(null);
   }, []);
 
-  // Updates a single field inside a student's staged edit draft
   const handleFieldChange = useCallback(
     <K extends keyof EditableRowFields>(
       targetStudentId: string,
@@ -557,11 +591,9 @@ export function useResultSheetList() {
     [],
   );
 
-  // Computes diff-only PATCH payload and submits single or bulk updates to backend
   const handleSaveUpdates = useCallback(async () => {
     setFeedback(null);
 
-    // Resolve required session & examId from active filters or fallback to row data
     const activeSession =
       session.trim() && session.trim().toLowerCase() !== "all"
         ? session.trim()
@@ -579,8 +611,8 @@ export function useResultSheetList() {
       return;
     }
 
-    // Build diff-only update objects so untouched fields are never overwritten
-    const updates: Array<Record<string, unknown>> = [];
+    const validUpdates: Array<Record<string, unknown>> = [];
+    const exceededStudents: ExceededStudentInfo[] = [];
 
     for (const [targetStudentId, draft] of Object.entries(editingRows)) {
       const original = results.find((r) => r.studentId === targetStudentId);
@@ -597,71 +629,255 @@ export function useResultSheetList() {
         }
       });
 
-      if (hasChanges) {
-        updates.push(diff);
+      if (!hasChanges) continue;
+
+      const nextMcq = Number(draft.mcqMarks ?? orig.mcqMarks);
+      const nextWritten = Number(draft.writtenMarks ?? orig.writtenMarks);
+      const nextFullMarks = Number(draft.fullMarks ?? orig.fullMarks);
+      const nextObtained = Number((nextMcq + nextWritten).toFixed(2));
+
+      if (nextObtained > nextFullMarks) {
+        exceededStudents.push({
+          studentId: targetStudentId,
+          studentName: original.name,
+          obtained: nextObtained,
+          fullMarks: nextFullMarks,
+        });
+        continue;
       }
+
+      validUpdates.push(diff);
     }
 
-    if (updates.length === 0) {
-      setFeedback({
-        type: "error",
-        message: "No changes detected to save.",
-      });
+    if (validUpdates.length === 0) {
+      if (exceededStudents.length > 0) {
+        setFeedback({
+          type: "error",
+          message: `0 student(s) updated. ${exceededStudents.length} student(s) exceeded full marks and were NOT updated: ${formatExceededList(exceededStudents)}`,
+        });
+      } else {
+        setFeedback({
+          type: "error",
+          message: "No changes detected to save.",
+        });
+      }
       return;
     }
 
-    // Use single-student format for 1 update, or bulk updates array for multiple
     const payload =
-      updates.length === 1
+      validUpdates.length === 1
         ? {
             session: activeSession,
             examId: activeExamId,
-            ...updates[0],
+            ...validUpdates[0],
           }
         : {
             session: activeSession,
             examId: activeExamId,
-            updates,
+            updates: validUpdates,
           };
 
     try {
-      setIsSaving(true);
-      // Note: Replace URL or swap with an RTK Query mutation from examApi if configured
-      const response = await fetch("/api/v1/result-sheets", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
+      const responseData = (await updateStudentResult(
+        payload,
+      ).unwrap()) as UpdateStudentResultResponse;
 
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to update result sheets.");
+      if (!responseData.success) {
+        throw new Error(
+          responseData.message || "Failed to update result sheets.",
+        );
       }
 
-      setEditingRows({});
-      setSelectedIds([]);
-      setFeedback({
-        type: "success",
-        message:
-          data.message || `Updated ${updates.length} student result sheet(s).`,
+      const updatedCount =
+        responseData.meta?.updatedCount ?? validUpdates.length;
+
+      const combinedExceededMap = new Map<string, ExceededStudentInfo>();
+      exceededStudents.forEach((s) => combinedExceededMap.set(s.studentId, s));
+      (responseData.meta?.exceededStudents ?? []).forEach((s) =>
+        combinedExceededMap.set(s.studentId, s),
+      );
+
+      const allExceeded = Array.from(combinedExceededMap.values());
+      const exceededCount = allExceeded.length;
+      const exceededStudentIdSet = new Set(allExceeded.map((s) => s.studentId));
+
+      setEditingRows((prev) => {
+        const next: Record<string, EditableRowFields> = {};
+        for (const [id, row] of Object.entries(prev)) {
+          if (exceededStudentIdSet.has(id)) {
+            next[id] = row;
+          }
+        }
+        return next;
       });
 
-      // Re-fetch results so auto-calculated total, percentage, remarks, and meritPosition appear
+      const exceededRowIdSet = new Set(
+        results
+          .filter((r) => exceededStudentIdSet.has(r.studentId))
+          .map((r) => r.id),
+      );
+      setSelectedIds((prev) => prev.filter((id) => exceededRowIdSet.has(id)));
+
+      if (exceededCount > 0) {
+        setFeedback({
+          type: "error",
+          message: `${updatedCount} student(s) updated successfully. ${exceededCount} student(s) exceeded full marks and were NOT updated: ${formatExceededList(allExceeded)}`,
+        });
+      } else {
+        setFeedback({
+          type: "success",
+          message:
+            responseData.message ||
+            `Successfully updated ${updatedCount} student result sheet(s).`,
+        });
+      }
+
       await refresh();
     } catch (err: unknown) {
+      const apiError = err as { data?: { message?: string }; message?: string };
       const message =
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while updating.";
+        apiError?.data?.message ||
+        apiError?.message ||
+        "Something went wrong while updating.";
+
       setFeedback({
         type: "error",
         message,
       });
-    } finally {
-      setIsSaving(false);
     }
-  }, [editingRows, results, selectedExamId, session, refresh]);
+  }, [
+    editingRows,
+    results,
+    selectedExamId,
+    session,
+    refresh,
+    updateStudentResult,
+  ]);
+
+  // Single Delete Handler
+  const handleSingleDelete = useCallback(
+    async (rowId: string) => {
+      const cleanId = rowId?.trim();
+      if (!cleanId) {
+        setFeedback({
+          type: "error",
+          message: "Invalid result sheet ID. Unable to delete.",
+        });
+        return;
+      }
+
+      setFeedback(null);
+      setDeletingId(cleanId);
+
+      try {
+        const responseData = await deleteResultSheets({
+          ids: [cleanId],
+        }).unwrap();
+
+        if (!responseData.success) {
+          throw new Error(
+            responseData.message || "Failed to delete result sheet.",
+          );
+        }
+
+        const deletedItem = results.find((r) => r.id === cleanId);
+        if (deletedItem) {
+          setEditingRows((prev) => {
+            const next = { ...prev };
+            delete next[deletedItem.studentId];
+            return next;
+          });
+        }
+
+        setSelectedIds((prev) => prev.filter((id) => id !== cleanId));
+        setFeedback({
+          type: "success",
+          message: responseData.message || "Result sheet deleted successfully.",
+        });
+
+        await refresh();
+      } catch (err: unknown) {
+        const apiError = err as {
+          data?: { message?: string };
+          message?: string;
+        };
+        setFeedback({
+          type: "error",
+          message:
+            apiError?.data?.message ||
+            apiError?.message ||
+            "Failed to delete result sheet.",
+        });
+      } finally {
+        setDeletingId(null);
+      }
+    },
+    [deleteResultSheets, results, refresh],
+  );
+
+  // Bulk Delete Handler
+  const handleBulkDelete = useCallback(async () => {
+    const validIds = Array.from(
+      new Set(selectedIds.map((id) => id?.trim()).filter(Boolean)),
+    );
+
+    if (validIds.length === 0) {
+      setFeedback({
+        type: "error",
+        message: "Please select at least one result sheet to delete.",
+      });
+      return;
+    }
+
+    setFeedback(null);
+
+    try {
+      const responseData = await deleteResultSheets({
+        ids: validIds,
+      }).unwrap();
+
+      if (!responseData.success) {
+        throw new Error(
+          responseData.message || "Failed to delete selected result sheets.",
+        );
+      }
+
+      const deletedCount = responseData.meta?.deletedCount ?? validIds.length;
+      const deletedSet = new Set(validIds);
+
+      setEditingRows((prev) => {
+        const next = { ...prev };
+        results.forEach((r) => {
+          if (deletedSet.has(r.id)) {
+            delete next[r.studentId];
+          }
+        });
+        return next;
+      });
+
+      setSelectedIds([]);
+      setFeedback({
+        type: "success",
+        message:
+          responseData.message ||
+          `Successfully deleted ${deletedCount} result sheet(s).`,
+      });
+
+      await refresh();
+    } catch (err: unknown) {
+      const apiError = err as {
+        data?: { message?: string };
+        message?: string;
+      };
+      setFeedback({
+        type: "error",
+        message:
+          apiError?.data?.message ||
+          apiError?.message ||
+          "Failed to delete selected result sheets.",
+      });
+    }
+  }, [selectedIds, deleteResultSheets, results, refresh]);
 
   return {
     studentId,
@@ -698,21 +914,28 @@ export function useResultSheetList() {
     setActiveNav,
     refresh,
     handleExportExcel,
-    // Update exports
+    // Selection, Edit & Delete exports
     selectedIds,
+    selectedCount,
+    hasSelectedRows,
     editingRows,
     isEditingAny,
     editedCount,
     allVisibleSelected,
     isSaving,
+    isDeleting,
+    deletingId,
     feedback,
     setFeedback,
     toggleSelectAll,
     toggleSelectRow,
+    clearSelection,
     startSingleEdit,
     startBulkEdit,
     cancelEditing,
     handleFieldChange,
     handleSaveUpdates,
+    handleSingleDelete,
+    handleBulkDelete,
   };
 }

@@ -8,6 +8,12 @@ import {
 import { baseApi } from "@/api/baseApi";
 import { ResultSheetQueryArgs } from "../types/ResultSheet.types";
 
+export interface UpdateStudentResultResponse {
+  success: boolean;
+  message?: string;
+  data?: unknown;
+}
+
 export const examApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getExams: builder.query<
@@ -126,6 +132,35 @@ export const examApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Exam"],
     }),
+
+    updateStudentResult: builder.mutation<
+      UpdateStudentResultResponse,
+      Record<string, unknown>
+    >({
+      query: (payload) => ({
+        url: "/result-sheets/update-student-result",
+        method: "PATCH",
+        body: payload,
+      }),
+      invalidatesTags: ["ResultSheets", "Result"],
+    }),
+
+    // delete student result sheet
+    deleteResultSheets: builder.mutation<
+      {
+        success: boolean;
+        message?: string;
+        meta?: { totalRequested?: number; deletedCount?: number };
+      },
+      { ids: string[] }
+    >({
+      query: (body) => ({
+        url: "/result-sheets/delete-result-sheets",
+        method: "DELETE",
+        body,
+      }),
+      invalidatesTags: ["ResultSheets", "Result"],
+    }),
   }),
 });
 
@@ -137,4 +172,7 @@ export const {
   useCreateResultSheetsMutation,
   useUpdateExamMutation,
   useDeleteExamsMutation,
+  useUpdateStudentResultMutation, // update student result
+
+  useDeleteResultSheetsMutation, // delete student result sheet
 } = examApi;
