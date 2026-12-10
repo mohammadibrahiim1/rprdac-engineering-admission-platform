@@ -30,7 +30,7 @@
 ServerSignature Off
 
 <IfModule mod_headers.c>
-    # Clickjacking protection (allow same-origin framing; change to DENY if no framing is needed)
+    # Clickjacking protection
     Header always set X-Frame-Options "SAMEORIGIN"
 
     # Prevent MIME-type sniffing
@@ -49,8 +49,8 @@ ServerSignature Off
     # Force HTTPS for 1 year across subdomains (only when served over HTTPS)
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
 
-    # Content Security Policy (includes Cloudflare Turnstile for login & password reset)
-    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: https://challenges.cloudflare.com; media-src 'self' blob: https:; frame-src 'self' https://challenges.cloudflare.com; upgrade-insecure-requests;"
+    # Content Security Policy
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://server.rprdac.com https://challenges.cloudflare.com https://cloudflareinsights.com https:; media-src 'self' blob: https:; frame-src 'self' https://challenges.cloudflare.com; upgrade-insecure-requests;"
 
     # Prevent stale caching of index.html so latest SPA build loads cleanly
     <FilesMatch "^(index\.html)$">

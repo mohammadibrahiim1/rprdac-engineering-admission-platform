@@ -24,9 +24,12 @@ jobs:
 
       - name: Build Vite project
         run: npm run build
-        # প্রয়োজন হলে নিচের লাইনগুলো আনকমেন্ট করে env দিন:
-        # env:
-        #   VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+          VITE_ENABLE_TURNSTILE: ${{ secrets.VITE_ENABLE_TURNSTILE }}
+          VITE_ENABLE_TURNSTILE: "true"
+          VITE_BD_ADDRESS_API: "https://bdaddressapi.vercel.app"
 
       - name: Deploy files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -40,5 +43,4 @@ jobs:
             **/.git*
             **/.git*/**
             **/node_modules/**
-            .htaccess
             .well-known/**
