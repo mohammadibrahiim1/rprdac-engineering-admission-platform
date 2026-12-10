@@ -25,11 +25,11 @@ jobs:
       - name: Build Vite project
         run: npm run build
         env:
-          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
-          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
-          VITE_ENABLE_TURNSTILE: ${{ secrets.VITE_ENABLE_TURNSTILE }}
-          VITE_ENABLE_TURNSTILE: "true"
-          VITE_BD_ADDRESS_API: "https://bdaddressapi.vercel.app"
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_BD_ADDRESS_API: ${{ vars.VITE_BD_ADDRESS_API }}
+          VITE_ENABLE_TURNSTILE: ${{ vars.VITE_ENABLE_TURNSTILE }}
+          VITE_SERVER_BASE_URL: ${{ vars.VITE_SERVER_BASE_URL }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
 
       - name: Deploy files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
