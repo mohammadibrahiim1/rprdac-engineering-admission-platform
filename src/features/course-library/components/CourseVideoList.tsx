@@ -178,10 +178,14 @@ export default function CourseVideoList({
               />
             </th>
             <th className="w-10 px-1 py-2">#</th>
-            <th className="px-3 py-2">Video</th>
-            <th className="px-3 py-2">Status</th>
-            <th className="px-3 py-2 text-right">Length</th>
-            <th className="px-3 py-2 text-right">Actions</th>
+            <th className="w-full px-3 py-2">Video</th>
+            <th className="w-px whitespace-nowrap px-3 py-2">Status</th>
+            <th className="w-px whitespace-nowrap px-3 py-2 text-right">
+              Length
+            </th>
+            <th className="w-px whitespace-nowrap px-3 py-2 text-right">
+              Actions
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -212,7 +216,7 @@ export default function CourseVideoList({
                   </td>
                 ) : (
                   <>
-                    <td className="max-w-0 px-3 py-2">
+                    <td className="w-full max-w-0 px-3 py-2">
                       <p
                         className="truncate font-medium text-slate-800"
                         title={video.title}
@@ -232,7 +236,7 @@ export default function CourseVideoList({
                         stalled={stalled}
                       />
                     </td>
-                    <td className="px-3 py-2 text-right text-xs tabular-nums text-slate-500">
+                    <td className="whitespace-nowrap px-3 py-2 text-right text-xs tabular-nums text-slate-500">
                       {video.status === "ready"
                         ? formatDuration(video.durationSeconds)
                         : "—"}
