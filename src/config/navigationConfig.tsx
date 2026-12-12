@@ -7,6 +7,7 @@ import {
   Briefcase,
   UserCheck,
   Megaphone,
+  Clapperboard,
   UserCog,
   PackageSearch,
   FileEdit,
@@ -332,6 +333,13 @@ export const APP_ROUTES: Record<string, RouteConfigItem> = {
     title: "Course Management",
     path: "/dashboard/control/admin/control/course",
     icon: Megaphone,
+  },
+  CONTROL_VIDEO_COURSES: {
+    key: "c15",
+    panel: "control",
+    title: "Video Courses",
+    path: "/dashboard/control/admin/video-courses",
+    icon: Clapperboard,
   },
   CONTROL_NOTICE: {
     key: "c2",
@@ -718,6 +726,12 @@ export const sidebarData: SidebarData = {
       url: APP_ROUTES.CONTROL_COURSE.path,
       routeKey: APP_ROUTES.CONTROL_COURSE.key,
       icon: Megaphone,
+    },
+    {
+      title: APP_ROUTES.CONTROL_VIDEO_COURSES.title,
+      url: APP_ROUTES.CONTROL_VIDEO_COURSES.path,
+      routeKey: APP_ROUTES.CONTROL_VIDEO_COURSES.key,
+      icon: Clapperboard,
     },
     {
       title: APP_ROUTES.CONTROL_NOTICE.title,
