@@ -13,8 +13,9 @@ import NewCourseDialog from "../components/NewCourseDialog";
 import UploadDropzone from "../components/UploadDropzone";
 import VideoLibraryTable from "../components/VideoLibraryTable";
 import VideoPreviewDialog from "../components/VideoPreviewDialog";
+import DownloadAlertsTab from "../components/alerts/DownloadAlertsTab";
 
-type Tab = "courses" | "videos";
+type Tab = "courses" | "videos" | "alerts";
 type PublishedFilter = "" | "true" | "false";
 const PAGE_SIZE = 25;
 
@@ -196,7 +197,9 @@ function VideosTab() {
 
 export default function CourseLibraryPage() {
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get("tab") === "videos" ? "videos" : "courses";
+  const tabParam = params.get("tab");
+  const tab: Tab =
+    tabParam === "videos" || tabParam === "alerts" ? tabParam : "courses";
 
   return (
     <div className="min-h-screen bg-[#fafafa] text-slate-800 antialiased">
@@ -214,6 +217,7 @@ export default function CourseLibraryPage() {
             [
               ["courses", "Courses"],
               ["videos", "Video library"],
+              ["alerts", "Download alerts"],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -234,7 +238,13 @@ export default function CourseLibraryPage() {
           ))}
         </div>
 
-        {tab === "courses" ? <CoursesTab /> : <VideosTab />}
+        {tab === "courses" ? (
+          <CoursesTab />
+        ) : tab === "videos" ? (
+          <VideosTab />
+        ) : (
+          <DownloadAlertsTab />
+        )}
       </div>
     </div>
   );
