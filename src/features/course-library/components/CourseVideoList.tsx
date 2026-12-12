@@ -8,7 +8,6 @@ import {
   Play,
   RotateCcw,
   Trash2,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,38 +55,34 @@ function TitleEditor({
 
   return (
     <form
-      className="flex items-center gap-1"
+      className="space-y-1.5"
       onSubmit={(e) => {
         e.preventDefault();
         void save();
       }}
     >
-      <Input
-        autoFocus
-        value={title}
-        maxLength={200}
-        onChange={(e) => setTitle(e.target.value)}
-        onKeyDown={(e) => e.key === "Escape" && onDone()}
-        className="h-8"
-      />
-      <Button
-        type="submit"
-        size="icon-sm"
-        variant="ghost"
-        disabled={isLoading}
-        aria-label="Save name"
-      >
-        <Check />
-      </Button>
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="ghost"
-        onClick={onDone}
-        aria-label="Cancel rename"
-      >
-        <X />
-      </Button>
+      <div className="flex items-center gap-2">
+        <Input
+          autoFocus
+          aria-label="Video name"
+          value={title}
+          maxLength={200}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => e.key === "Escape" && onDone()}
+          className="h-9 min-w-0 flex-1 rounded-lg"
+        />
+        <Button type="submit" size="sm" disabled={isLoading || !title.trim()}>
+          <Check /> {isLoading ? "Saving…" : "Save"}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+      <p className="text-xs text-slate-500">
+        The new name shows in every course that uses this video. Enter to save,
+        Esc to cancel.
+      </p>
     </form>
   );
 }
@@ -207,99 +202,109 @@ export default function CourseVideoList({
                 <td className="px-1 py-2 text-xs tabular-nums text-slate-400">
                   {index + 1}
                 </td>
-                <td className="max-w-0 px-3 py-2">
-                  {editingId === video._id ? (
+                {editingId === video._id ? (
+                  // While renaming, the editor takes the rest of the row.
+                  <td colSpan={4} className="px-3 py-2">
                     <TitleEditor
                       video={video}
                       onDone={() => setEditingId(null)}
                     />
-                  ) : (
-                    <p
-                      className="truncate font-medium text-slate-800"
-                      title={video.title}
-                    >
-                      {video.title}
-                    </p>
-                  )}
-                  {stalled && (
-                    <p className="text-xs text-amber-700">
-                      Not being uploaded from this tab. If nobody else is
-                      uploading it, remove it and upload the file again.
-                    </p>
-                  )}
-                </td>
-                <td className="px-3 py-2">
-                  <VideoStatusBadge status={video.status} stalled={stalled} />
-                </td>
-                <td className="px-3 py-2 text-right text-xs tabular-nums text-slate-500">
-                  {video.status === "ready"
-                    ? formatDuration(video.durationSeconds)
-                    : "—"}
-                </td>
-                <td className="px-3 py-2">
-                  <div className="flex justify-end gap-0.5">
-                    {video.status === "ready" && (
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label="Preview"
-                        title="Preview"
-                        onClick={() => onPreview(video._id)}
+                  </td>
+                ) : (
+                  <>
+                    <td className="max-w-0 px-3 py-2">
+                      <p
+                        className="truncate font-medium text-slate-800"
+                        title={video.title}
                       >
-                        <Play />
-                      </Button>
-                    )}
-                    {video.status === "failed" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={isRetrying}
-                        onClick={() => void retryVideo(video)}
-                      >
-                        <RotateCcw /> Retry
-                      </Button>
-                    )}
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label="Rename"
-                      title="Rename"
-                      onClick={() => setEditingId(video._id)}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label="Move up"
-                      title="Move up"
-                      disabled={isSaving || index === 0}
-                      onClick={() => move(index, -1)}
-                    >
-                      <ArrowUp />
-                    </Button>
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label="Move down"
-                      title="Move down"
-                      disabled={isSaving || index === course.videos.length - 1}
-                      onClick={() => move(index, 1)}
-                    >
-                      <ArrowDown />
-                    </Button>
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label="Remove from course"
-                      title="Remove from course"
-                      disabled={isSaving}
-                      onClick={() => remove(video)}
-                    >
-                      <Trash2 className="text-rose-600" />
-                    </Button>
-                  </div>
-                </td>
+                        {video.title}
+                      </p>
+                      {stalled && (
+                        <p className="text-xs text-amber-700">
+                          Not being uploaded from this tab. If nobody else is
+                          uploading it, remove it and upload the file again.
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      <VideoStatusBadge
+                        status={video.status}
+                        stalled={stalled}
+                      />
+                    </td>
+                    <td className="px-3 py-2 text-right text-xs tabular-nums text-slate-500">
+                      {video.status === "ready"
+                        ? formatDuration(video.durationSeconds)
+                        : "—"}
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="flex justify-end gap-0.5">
+                        {video.status === "ready" && (
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label="Preview"
+                            title="Preview"
+                            onClick={() => onPreview(video._id)}
+                          >
+                            <Play />
+                          </Button>
+                        )}
+                        {video.status === "failed" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={isRetrying}
+                            onClick={() => void retryVideo(video)}
+                          >
+                            <RotateCcw /> Retry
+                          </Button>
+                        )}
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Rename"
+                          title="Rename"
+                          onClick={() => setEditingId(video._id)}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Move up"
+                          title="Move up"
+                          disabled={isSaving || index === 0}
+                          onClick={() => move(index, -1)}
+                        >
+                          <ArrowUp />
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Move down"
+                          title="Move down"
+                          disabled={
+                            isSaving || index === course.videos.length - 1
+                          }
+                          onClick={() => move(index, 1)}
+                        >
+                          <ArrowDown />
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Remove from course"
+                          title="Remove from course"
+                          disabled={isSaving}
+                          onClick={() => remove(video)}
+                        >
+                          <Trash2 className="text-rose-600" />
+                        </Button>
+                      </div>
+                    </td>
+                  </>
+                )}
               </tr>
             );
           })}
