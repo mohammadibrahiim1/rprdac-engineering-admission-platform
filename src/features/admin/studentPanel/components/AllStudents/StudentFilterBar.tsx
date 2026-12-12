@@ -1,6 +1,24 @@
 import { Search, X, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRef, useEffect } from 'react';
+import { DEPARTMENTS } from '@/features/course-library/types/courseLibrary.types';
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'All Statuses' },
+  { value: 'active', label: 'Active' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'dropped', label: 'Dropped' },
+  { value: 'graduated', label: 'Graduated' },
+  { value: 'rejected', label: 'Rejected' },
+];
+
+const DEPARTMENT_OPTIONS = [
+  { value: '', label: 'All Departments' },
+  ...DEPARTMENTS.map((d) => ({ value: d, label: d })),
+];
 
 interface Batch {
   _id: string;
@@ -21,6 +39,10 @@ interface FilterBarProps {
   isBatchDropdownOpen: boolean;
   onBatchDropdownToggle: (open: boolean) => void;
   sessions: string[];
+  selectedStatus?: string;
+  onStatusChange?: (v: string) => void;
+  selectedDepartment?: string;
+  onDepartmentChange?: (v: string) => void;
   hasActiveFilters: boolean;
   onClearAll: () => void;
 }
@@ -39,6 +61,10 @@ export const StudentFilterBar = ({
   isBatchDropdownOpen,
   onBatchDropdownToggle,
   sessions,
+  selectedStatus,
+  onStatusChange,
+  selectedDepartment,
+  onDepartmentChange,
   hasActiveFilters,
   onClearAll,
 }: FilterBarProps) => {
@@ -78,9 +104,27 @@ export const StudentFilterBar = ({
         <Select
           value={selectedSession}
           onChange={onSessionChange}
-          options={['All Sessions', ...sessions]}
-          placeholder="All Sessions"
+          options={[
+            { value: '', label: 'All Sessions' },
+            ...sessions.map((s) => ({ value: s, label: s })),
+          ]}
         />
+
+        {onDepartmentChange && (
+          <Select
+            value={selectedDepartment ?? ''}
+            onChange={onDepartmentChange}
+            options={DEPARTMENT_OPTIONS}
+          />
+        )}
+
+        {onStatusChange && (
+          <Select
+            value={selectedStatus ?? ''}
+            onChange={onStatusChange}
+            options={STATUS_OPTIONS}
+          />
+        )}
 
         {/* Batch Search & Selector Dropdown */}
         <div className="relative min-w-[180px]" ref={batchDropdownRef}>
@@ -185,24 +229,21 @@ const Select = ({
   value,
   onChange,
   options,
-  placeholder,
 }: {
   value: string;
   onChange: (v: string) => void;
-  options: string[];
-  placeholder: string;
+  /** The option with value '' means "no filter". */
+  options: { value: string; label: string }[];
 }) => (
   <div className="relative">
     <select
       value={value}
-      onChange={(e) =>
-        onChange(e.target.value === placeholder ? '' : e.target.value)
-      }
+      onChange={(e) => onChange(e.target.value)}
       className="appearance-none pl-3 pr-8 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 text-slate-700 cursor-pointer min-w-[140px]"
     >
       {options.map((opt) => (
-        <option key={opt} value={opt === placeholder ? '' : opt}>
-          {opt}
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
         </option>
       ))}
     </select>

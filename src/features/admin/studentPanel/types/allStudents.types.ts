@@ -76,6 +76,8 @@ export interface GetStudentsParams {
   batch?: string;
   session?: string;
   status?: string;
+  /** Department code, e.g. "CSE" or "ME/IPE/MME". */
+  department?: string;
   startStudentId?: string;
   endStudentId?: string;
 }
