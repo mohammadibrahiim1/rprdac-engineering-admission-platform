@@ -16,6 +16,8 @@ import {
   FileText,
   Printer,
   X,
+  KeyRound,
+  UserCog,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import useStudentManager from "../hooks/useStudentManager";
@@ -26,6 +28,16 @@ import { StudentSessionCard } from "../components/AllStudents/StudentSessionCard
 import { StudentFilterBar } from "../components/AllStudents/StudentFilterBar";
 
 import { generateAttendanceSheetPDF } from "../utils/generateAttendanceSheetPDF";
+import { useAppSelector } from "@/hooks/storeHooks";
+import StudentCourseAccessDialog, {
+  type AccessStudent,
+} from "@/features/course-library/components/access/StudentCourseAccessDialog";
+import BulkCourseAccessDialog, {
+  type BulkAccessMode,
+} from "@/features/course-library/components/access/BulkCourseAccessDialog";
+import BulkStatusDialog from "@/features/course-library/components/access/BulkStatusDialog";
+
+const ADMIN_TYPES = ["admin", "superadmin"];
 
 const pageVariants = {
   hidden: { opacity: 0 },
@@ -196,6 +208,15 @@ const AllStudents = () => {
     selectedIds,
     handleSelectId,
     handleSelectAll,
+    allMatching,
+    isFetchingMatching,
+    handleSelectAllMatching,
+    handleClearSelection,
+    targetIds,
+    selectedStatus,
+    handleStatusChange,
+    selectedDepartment,
+    handleDepartmentChange,
     debouncedSearch,
     setDebouncedSearch,
     handleClearAll,
@@ -204,6 +225,23 @@ const AllStudents = () => {
     // handleDeleteOne,
     refetch,
   } = useStudentManager();
+
+  const userType = useAppSelector((state) => state.auth.user?.userType);
+  const isAdmin = ADMIN_TYPES.includes(userType ?? "");
+  const [accessStudent, setAccessStudent] = useState<AccessStudent | null>(
+    null,
+  );
+  const [bulkAccessMode, setBulkAccessMode] = useState<BulkAccessMode | null>(
+    null,
+  );
+  const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
+
+  const totalItems = meta?.totalItems ?? 0;
+  const isWholePageSelected =
+    students.length > 0 &&
+    students.every((student) => selectedIds.includes(student._id));
+  const canSelectAllMatching =
+    !allMatching && isWholePageSelected && totalItems > students.length;
 
   // Excel Modal State
   const [isExcelModalOpen, setIsExcelModalOpen] = useState(false);
@@ -589,7 +627,7 @@ const AllStudents = () => {
                 </button>
               </div>
 
-              {selectedIds?.length > 0 && (
+              {selectedIds?.length > 0 && !allMatching && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-500 font-medium">
                     {selectedIds.length} selected
@@ -625,12 +663,77 @@ const AllStudents = () => {
               isBatchDropdownOpen={isBatchDropdownOpen}
               onBatchDropdownToggle={setIsBatchDropdownOpen}
               sessions={sessionCards?.map((c) => c.id)}
+              selectedStatus={selectedStatus}
+              onStatusChange={handleStatusChange}
+              selectedDepartment={selectedDepartment}
+              onDepartmentChange={handleDepartmentChange}
               hasActiveFilters={hasActiveFilters}
               onClearAll={handleClearAll}
             />
           </div>
 
           <div className="p-5">
+            {targetIds.length > 0 && (
+              <div className="mb-4 flex flex-col gap-3 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
+                  <span className="font-medium">
+                    {allMatching
+                      ? `All ${allMatching.total.toLocaleString()} matching students are selected.`
+                      : `${selectedIds.length.toLocaleString()} selected${
+                          isWholePageSelected ? " on this page" : ""
+                        }.`}
+                  </span>
+                  {canSelectAllMatching && (
+                    <button
+                      type="button"
+                      onClick={() => void handleSelectAllMatching()}
+                      disabled={isFetchingMatching}
+                      className="font-semibold text-blue-700 hover:underline disabled:opacity-50"
+                    >
+                      {isFetchingMatching
+                        ? "Selecting…"
+                        : `Select all ${totalItems.toLocaleString()} matching students`}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleClearSelection}
+                    className="text-slate-500 hover:text-slate-800 hover:underline"
+                  >
+                    Clear selection
+                  </button>
+                </div>
+
+                {isAdmin && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBulkAccessMode("give")}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                    >
+                      <KeyRound className="h-3.5 w-3.5" />
+                      Give course access
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBulkAccessMode("remove")}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                      Remove course access
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsStatusDialogOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                      <UserCog className="h-3.5 w-3.5" />
+                      Change status
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <StudentTable
               students={students}
               isLoading={isLoading}
@@ -640,6 +743,7 @@ const AllStudents = () => {
               onSelectId={handleSelectId}
               onSelectAll={handleSelectAll}
               // onDelete={handleDeleteOne}
+              {...(isAdmin ? { onCourseAccess: setAccessStudent } : {})}
               isDeleting={isDeleting}
               currentPage={currentPage}
               totalPages={totalPages}
@@ -651,6 +755,22 @@ const AllStudents = () => {
           </div>
         </motion.section>
       </div>
+
+      <StudentCourseAccessDialog
+        student={accessStudent}
+        onClose={() => setAccessStudent(null)}
+      />
+      <BulkCourseAccessDialog
+        mode={bulkAccessMode}
+        studentIds={targetIds}
+        onClose={() => setBulkAccessMode(null)}
+      />
+      <BulkStatusDialog
+        open={isStatusDialogOpen}
+        studentIds={targetIds}
+        onClose={() => setIsStatusDialogOpen(false)}
+        onChanged={() => void refetch()}
+      />
 
       {/* Excel Column Selection Modal */}
       <AnimatePresence>

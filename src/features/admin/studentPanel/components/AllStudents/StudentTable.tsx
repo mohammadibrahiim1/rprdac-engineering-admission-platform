@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Edit3,
   FileText,
+  KeyRound,
   Loader2,
   Trash2,
   Users,
@@ -22,6 +23,8 @@ interface StudentTableProps {
   onSelectId: (id: string) => void;
   onSelectAll: () => void;
   onDelete?: (ids: string[]) => void;
+  /** Shown to admins: open this student's course access. */
+  onCourseAccess?: (student: Student) => void;
   isDeleting: boolean;
   currentPage: number;
   totalPages: number;
@@ -138,6 +141,7 @@ export default function StudentTable({
   onSelectId,
   onSelectAll,
   onDelete,
+  onCourseAccess,
   isDeleting,
   currentPage,
   totalPages,
@@ -374,6 +378,16 @@ export default function StudentTable({
                         >
                           <Edit3 className="w-4 h-4" />
                         </Link>
+                        {onCourseAccess && (
+                          <button
+                            type="button"
+                            onClick={() => onCourseAccess(student)}
+                            className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                            title="Course access"
+                          >
+                            <KeyRound className="w-4 h-4" />
+                          </button>
+                        )}
                         {onDelete && (
                           <button
                             type="button"

@@ -21,6 +21,8 @@ import {
 import { useGetBatchesQuery } from "@/features/control-panel/control-panel-services/batch/batchApi";
 import { computeStudentStats } from "../components/Studentstats";
 import { BatchRecord } from "@/features/control-panel/control-panel-types/batch/Batch.types";
+import { useLazyGetMatchingStudentIdsQuery } from "@/features/course-library/services/accessApi";
+import { errorMessage } from "@/features/course-library/utils/format";
 
 interface UseStudentManagerOptions {
   initialLimit?: number | string;
@@ -44,9 +46,16 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
   const [batchQuery, setBatchQuery] = useState<string>("");
   const [selectedSession, setSelectedSession] = useState<string>("");
   const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedDepartment, setSelectedDepartment] = useState<string>("");
 
   // ─── UI State ─────────────────────────────────────────────
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Set by "Select all N matching": every student matching the filters,
+  // across all pages. Cleared when the filters or the ticks change.
+  const [allMatching, setAllMatching] = useState<{
+    ids: string[];
+    total: number;
+  } | null>(null);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [paymentStudent, setPaymentStudent] = useState<Student | null>(null);
   const [studentsToDownload, setStudentsToDownload] = useState<Student[]>([]);
@@ -93,7 +102,21 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
     batch: selectedBatch,
     session: selectedSession,
     status: selectedStatus,
+    department: selectedDepartment,
   });
+
+  const [fetchMatchingIds, { isFetching: isFetchingMatching }] =
+    useLazyGetMatchingStudentIdsQuery();
+
+  useEffect(() => {
+    setAllMatching(null);
+  }, [
+    debouncedSearch,
+    selectedBatch,
+    selectedSession,
+    selectedStatus,
+    selectedDepartment,
+  ]);
 
   const { data: batchesResponse } = useGetBatchesQuery(batchQuery);
 
@@ -137,7 +160,11 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
   );
 
   const hasActiveFilters: boolean = Boolean(
-    debouncedSearch || selectedBatch || selectedSession || selectedStatus,
+    debouncedSearch ||
+    selectedBatch ||
+    selectedSession ||
+    selectedStatus ||
+    selectedDepartment,
   );
 
   const exportableFields: string[] = useMemo(
@@ -147,16 +174,48 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
 
   // ─── Selection Handlers ───────────────────────────────────
   const handleSelectId = useCallback((id: string) => {
+    setAllMatching(null);
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
     );
   }, []);
 
   const handleSelectAll = useCallback(() => {
+    setAllMatching(null);
     setSelectedIds((prev) =>
       prev.length === students.length ? [] : students.map((s) => s._id),
     );
   }, [students]);
+
+  const handleSelectAllMatching = useCallback(async () => {
+    try {
+      const res = await fetchMatchingIds({
+        search: debouncedSearch,
+        batch: selectedBatch,
+        session: selectedSession,
+        status: selectedStatus,
+        department: selectedDepartment,
+      }).unwrap();
+      setAllMatching(res.data);
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't select all matching students"));
+    }
+  }, [
+    fetchMatchingIds,
+    debouncedSearch,
+    selectedBatch,
+    selectedSession,
+    selectedStatus,
+    selectedDepartment,
+  ]);
+
+  const handleClearSelection = useCallback(() => {
+    setAllMatching(null);
+    setSelectedIds([]);
+  }, []);
+
+  /** Who bulk actions apply to: all matching students, or the ticked ones. */
+  const targetIds: string[] = allMatching?.ids ?? selectedIds;
 
   // ─── Filter Handlers ──────────────────────────────────────
   const handleBatchSelect = useCallback((title: string) => {
@@ -179,6 +238,7 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
     setBatchQuery("");
     setSelectedSession("");
     setSelectedStatus("");
+    setSelectedDepartment("");
     setCurrentPage(1);
     setLimit(10);
     setSelectedIds([]);
@@ -191,6 +251,11 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
 
   const handleStatusChange = useCallback((status: string) => {
     setSelectedStatus(status);
+    setCurrentPage(1);
+  }, []);
+
+  const handleDepartmentChange = useCallback((department: string) => {
+    setSelectedDepartment(department);
     setCurrentPage(1);
   }, []);
 
@@ -338,6 +403,7 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
     selectedSession,
     setSelectedSession,
     selectedStatus,
+    selectedDepartment,
     hasActiveFilters,
     isBatchDropdownOpen,
     setIsBatchDropdownOpen,
@@ -345,6 +411,11 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
     selectedIds,
     handleSelectId,
     handleSelectAll,
+    allMatching,
+    isFetchingMatching,
+    handleSelectAllMatching,
+    handleClearSelection,
+    targetIds,
     selectedFields,
     editingStudent,
     setEditingStudent,
@@ -361,6 +432,7 @@ const useStudentManager = (options: UseStudentManagerOptions = {}) => {
     handleClearAll,
     handleSessionChange,
     handleStatusChange,
+    handleDepartmentChange,
     handleLimitChange,
     handleDeleteSelected,
     // handleDeleteOne,
