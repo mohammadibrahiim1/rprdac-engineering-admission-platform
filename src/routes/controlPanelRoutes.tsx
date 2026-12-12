@@ -8,6 +8,8 @@ import Notice from "@/features/admin/controlPanel/pages/Notice";
 import UploadSolutionCopy from "@/features/admin/controlPanel/pages/UploadSolutionCopy";
 import SystemLockPage from "@/features/admin/controlPanel/systemLock/pages/SystemLockPage";
 import AdminCoursePage from "@/features/admin/courses/pages/AdminCoursePage";
+import CourseEditorPage from "@/features/course-library/pages/CourseEditorPage";
+import CourseLibraryPage from "@/features/course-library/pages/CourseLibraryPage";
 import CombinedMeritPortal from "@/features/meritlist/pages/CombinedMeritPortal";
 import MeritList from "@/features/meritlist/pages/MeritList";
 import MeritRegistryDashboard from "@/features/meritlist/pages/MeritRegistryDashboard";
@@ -32,6 +34,17 @@ export const ControlPanelRoutes = [
       // </AdmissionPrivateRoute>
     ),
     handle: { title: "Institutional Notice Board" },
+  },
+  {
+    // New course system: courses are priced playlists from one video library.
+    path: "admin/video-courses",
+    element: <CourseLibraryPage />,
+    handle: { title: "Video Courses" },
+  },
+  {
+    path: "admin/video-courses/:courseId",
+    element: <CourseEditorPage />,
+    handle: { title: "Edit Video Course" },
   },
   {
     path: "admin/billing",

@@ -55,6 +55,8 @@ export const TAG_TYPES = [
   "Shipping",
   "AdmissionStaff",
   "ResultSheets",
+  "LibraryCourse",
+  "LibraryVideo",
 ] as const;
 
 const CSRF_ENDPOINT = "/csrf/token/get";
